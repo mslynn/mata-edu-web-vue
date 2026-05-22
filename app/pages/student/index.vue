@@ -1,5 +1,5 @@
 <template>
-  <div class="student-home-page">
+  <div ref="studentHomePageRef" class="student-home-page" :style="pageAdaptiveStyle">
     <!-- 上课通知弹窗 -->
     <Teleport to="body">
       <div v-if="showClassNotification" class="class-notification-overlay">
@@ -17,8 +17,14 @@
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
           </div>
-          <h2 class="notification-title">老师开始上课啦！</h2>
-          <p class="notification-desc">{{ classInfo.className || "课堂" }} 正在进行中</p>
+          <h2 class="notification-title">{{ $t("studentHome.notificationTitle") }}</h2>
+          <p class="notification-desc">
+            {{
+              $t("studentHome.notificationDesc", {
+                className: classInfo.className || $t("studentHome.notificationClassFallback"),
+              })
+            }}
+          </p>
           <!-- <div class="notification-actions">
             <button class="btn-later" @click="laterEnter">稍后进入</button>
             <button class="btn-enter" @click="enterClassroom">立即进入</button>
@@ -27,22 +33,73 @@
       </div>
     </Teleport>
 
-    <div class="student-home-shell">
-      <header class="student-home-header">
+    <header class="student-home-header">
+      <div class="student-home-header__inner">
         <NuxtLink to="/student" class="student-home-logo">
           <img :src="studentLogo" alt="玛塔创想AI智学云" />
         </NuxtLink>
 
         <div class="student-home-actions">
+          <div ref="studentLangDropdownRef" class="student-lang-entry">
+            <button
+              type="button"
+              class="student-lang-trigger"
+              :aria-expanded="showStudentLangDropdown ? 'true' : 'false'"
+              @click.stop="toggleStudentLangDropdown"
+            >
+              <span class="student-lang-trigger__value">{{ currentStudentLanguageLabel }}</span>
+              <svg
+                class="student-lang-trigger__arrow"
+                :class="{ 'is-open': showStudentLangDropdown }"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+
+            <Transition name="dropdown">
+              <div v-if="showStudentLangDropdown" class="student-lang-dropdown">
+                <button
+                  v-for="option in studentLanguageOptions"
+                  :key="option.value"
+                  type="button"
+                  class="student-lang-dropdown__item"
+                  :class="{ 'is-active': currentStudentLocale === option.value }"
+                  @click.stop="switchStudentLocale(option.value)"
+                >
+                  <span>{{ option.label }}</span>
+                  <svg
+                    v-if="currentStudentLocale === option.value"
+                    class="student-lang-dropdown__check"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                </button>
+              </div>
+            </Transition>
+          </div>
+
           <div class="student-user-entry" ref="dropdownRef">
             <button type="button" class="student-user-trigger" @click="toggleDropdown">
+              <div class="student-user-meta">
+                <p class="student-user-meta__welcome">{{ $t("studentHome.welcomeBack") }}</p>
+                <p class="student-user-meta__name">
+                  {{ displayUserName }} {{ $t("studentHome.classmateSuffix") }}
+                </p>
+              </div>
               <img
                 :src="resolvedAvatar"
                 alt="用户头像"
                 class="student-user-avatar"
                 @error="handleAvatarError"
               />
-              <span class="student-user-name">{{ displayUserName }}</span>
             </button>
 
             <Transition name="dropdown">
@@ -57,160 +114,233 @@
                   class="student-user-dropdown-item"
                   @click="handleModuleSwitch"
                 >
-                  模块切换
+                  {{ $t("sidebar.moduleSwitch") }}
                 </button>
                 <button
                   type="button"
                   class="student-user-dropdown-item"
                   @click="handleProfile"
                 >
-                  个人中心
+                  {{ $t("sidebar.personalCenter") }}
                 </button>
                 <button
                   type="button"
                   class="student-user-dropdown-item student-user-dropdown-item--danger"
                   @click="handleLogout"
                 >
-                  退出登录
+                  {{ $t("sidebar.logout") }}
                 </button>
               </div>
             </Transition>
           </div>
         </div>
-      </header>
-
-      <!-- 两栏布局容器 -->
-      <div class="main-content">
-        <!-- 左侧 - 学习与任务中心 -->
-        <aside class="left-panel">
-          <div
-            class="learning-center-card"
-            :style="learningCenterCardStyle"
-            @click="goLessonsRecord"
-          >
-            <div class="learning-center-title">学习与任务中心</div>
-
-            <div class="learning-center-stack">
-              <div class="learning-center-item">
-                <div class="learning-center-label">上次课程</div>
-                <div class="learning-center-value learning-center-value--chapter">
-                  {{ learningCenterData.chapterName }}
-                </div>
-              </div>
-
-              <div class="learning-center-item">
-                <div class="learning-center-label">未完成任务</div>
-                <div class="learning-center-value">
-                  {{ learningCenterData.unCommitTaskNum }} 个
-                </div>
-              </div>
-
-              <div class="learning-center-item">
-                <div class="learning-center-label">未完成评测</div>
-                <div class="learning-center-value">
-                  {{ learningCenterData.unCommitTestNum }} 个
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <!-- 右侧大区域 -->
-        <div class="right-area">
-          <div class="student-top-panels">
-            <div class="tool-card student-panel-card">
-              <div class="student-panel-title">玛塔工具中心</div>
-              <div class="student-panel-icons">
-                <button
-                  v-for="item in studentDashboardToolCards"
-                  :key="item.key"
-                  type="button"
-                  class="student-panel-icon"
-                  @click="handleOpenTool(item.key)"
-                >
-                  <div class="student-panel-icon-figure">
-                    <img :src="item.image" :alt="item.label" />
-                  </div>
-                  <span class="student-panel-icon-label">{{ item.label }}</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="tool-card student-panel-card">
-              <div class="student-panel-title">AI实践中心</div>
-              <div class="student-panel-icons">
-                <button
-                  v-for="item in studentDashboardAICards"
-                  :key="item.key"
-                  type="button"
-                  class="student-panel-icon"
-                  @click="handleOpenStudentAIModal(item.key)"
-                >
-                  <div class="student-panel-icon-figure">
-                    <img :src="item.image" :alt="item.label" />
-                  </div>
-                  <span class="student-panel-icon-label">{{ item.label }}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="center-cards">
-            <NuxtLink to="/student/course" class="center-card student-panel-card">
-              <div class="center-card-title">课程中心</div>
-              <div class="center-icon">
-                <img
-                  :src="studentCourseCenterIcon"
-                  alt="课程中心"
-                  class="w-full h-full object-contain"
-                />
-              </div>
-            </NuxtLink>
-
-            <div
-              class="center-card student-panel-card"
-              @click="handleUnavailableCenterClick"
-            >
-              <div class="center-card-title">测评中心</div>
-              <div class="center-icon">
-                <img
-                  :src="studentEvaluationCenterIcon"
-                  alt="测评中心"
-                  class="w-full h-full object-contain"
-                />
-              </div>
-            </div>
-
-            <div
-              class="center-card student-panel-card"
-              @click="goStudyCenter"
-            >
-              <div class="center-card-title">学情中心</div>
-              <div class="center-icon">
-                <img
-                  :src="studentStudyCenterIcon"
-                  alt="学情中心"
-                  class="w-full h-full object-contain"
-                />
-              </div>
-            </div>
-
-            <div
-              class="center-card student-panel-card"
-              @click="handleUnavailableCenterClick"
-            >
-              <div class="center-card-title">拓展中心</div>
-              <div class="center-icon">
-                <img
-                  :src="studentExpandCenterIcon"
-                  alt="拓展中心"
-                  class="w-full h-full object-contain"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
+    </header>
+
+    <div class="student-home-shell">
+      <main class="student-home-main">
+        <section
+          class="student-home-hero"
+          :style="learningCenterCardStyle"
+          @click="goLessonsRecord"
+        >
+          <div class="student-home-hero__copy">
+            <h1 class="student-home-hero__title">{{ studentGreetingText }}</h1>
+            <h2 class="student-home-hero__section-title">{{ $t("studentHome.learningCenterTitle") }}</h2>
+            <p class="student-home-hero__desc">
+              {{ $t("studentHome.learningCenterDesc") }}
+            </p>
+
+            <div class="student-home-hero__stats">
+              <article class="student-home-hero-stat student-home-hero-stat--course">
+                <span class="student-home-hero-stat__label">{{ $t("studentHome.lastLesson") }}</span>
+                <div class="student-home-hero-stat__value-row">
+                  <span class="student-home-hero-stat__accent"></span>
+                  <strong class="student-home-hero-stat__value student-home-hero-stat__value--ellipsis">
+                    {{ learningCenterData.chapterName }}
+                  </strong>
+                </div>
+              </article>
+
+              <article class="student-home-hero-stat">
+                <span class="student-home-hero-stat__label">{{ $t("studentHome.unfinishedTask") }}</span>
+                <div class="student-home-hero-stat__value-row">
+                  <strong class="student-home-hero-stat__value student-home-hero-stat__value--primary">
+                    {{ learningCenterData.unCommitTaskNum }}
+                  </strong>
+                  <span class="student-home-hero-stat__value-note">{{ $t("studentHome.taskUnit") }}</span>
+                </div>
+              </article>
+
+              <article class="student-home-hero-stat">
+                <span class="student-home-hero-stat__label">{{ $t("studentHome.unfinishedTest") }}</span>
+                <div class="student-home-hero-stat__value-row">
+                  <strong class="student-home-hero-stat__value">
+                    {{ learningCenterData.unCommitTestNum }}
+                  </strong>
+                  <span class="student-home-hero-stat__value-note">{{ $t("studentHome.testUnit") }}</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="student-home-hero__visual" :style="studentHeroVisualStyle" aria-hidden="true">
+            <img
+              :src="heroBannerIllustration"
+              alt=""
+              class="student-home-hero__image"
+            />
+          </div>
+
+          <div class="student-home-hero__glow student-home-hero__glow--top"></div>
+          <div class="student-home-hero__glow student-home-hero__glow--bottom"></div>
+        </section>
+
+        <section class="student-home-shortcuts">
+          <button
+            type="button"
+            class="student-shortcut-card student-shortcut-card--course"
+            @click="router.push('/student/course')"
+          >
+            <div class="student-shortcut-card__icon-wrap">
+              <div class="student-shortcut-card__icon">
+                <img :src="studentCourseCenterIcon" :alt="$t('studentHome.courseCenterTitle')" />
+              </div>
+            </div>
+            <div class="student-shortcut-card__content">
+              <h2 class="student-shortcut-card__title">{{ $t("studentHome.courseCenterTitle") }}</h2>
+              <p class="student-shortcut-card__desc">{{ $t("studentHome.courseCenterDesc") }}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="student-shortcut-card student-shortcut-card--study"
+            @click="goStudyCenter"
+          >
+            <div class="student-shortcut-card__icon-wrap">
+              <div class="student-shortcut-card__icon">
+                <img :src="studentStudyCenterIcon" :alt="$t('studentHome.studyCenterTitle')" />
+              </div>
+            </div>
+            <div class="student-shortcut-card__content">
+              <h2 class="student-shortcut-card__title">{{ $t("studentHome.studyCenterTitle") }}</h2>
+              <p class="student-shortcut-card__desc">{{ $t("studentHome.studyCenterDesc") }}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="student-shortcut-card student-shortcut-card--event"
+            @click="goEventCenter"
+          >
+            <div class="student-shortcut-card__icon-wrap">
+              <div class="student-shortcut-card__icon">
+                <img :src="studentCompetitionCenterIcon" :alt="$t('studentHome.eventCenterTitle')" />
+              </div>
+            </div>
+            <div class="student-shortcut-card__content">
+              <h2 class="student-shortcut-card__title">{{ $t("studentHome.eventCenterTitle") }}</h2>
+              <p class="student-shortcut-card__desc">{{ $t("studentHome.eventCenterDesc") }}</p>
+            </div>
+          </button>
+        </section>
+
+        <section class="student-home-section student-home-section--tools">
+          <div class="teacher2-section__header">
+            <div>
+              <h2 class="teacher2-section__title">{{ $t("studentHome.toolCenterTitle") }}</h2>
+              <p class="teacher2-section__subtitle">{{ $t("studentHome.toolCenterDesc") }}</p>
+            </div>
+            <button class="teacher2-section__link" type="button" @click="goToStudentToolCenter">
+              <span>{{ $t("studentHome.viewMore") }}</span>
+              <svg
+                class="teacher2-section__link-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="teacher2-tool-grid">
+            <article
+              v-for="item in studentDashboardToolCards"
+              :key="item.key"
+              class="teacher2-tool-card"
+              @click="handleOpenTool(item.key)"
+            >
+              <div class="teacher2-tool-card__media">
+                <img
+                  :src="item.image"
+                  :alt="item.label"
+                  class="teacher2-tool-card__logo"
+                />
+              </div>
+
+              <div class="teacher2-tool-card__content">
+                <h3 class="teacher2-tool-card__title">
+                  {{ studentToolTitleMap[item.key] }}
+                  <span class="teacher2-tool-card__subtitle">{{ studentToolSubtitleMap[item.key] }}</span>
+                </h3>
+                <p class="teacher2-tool-card__desc">{{ studentToolDescriptions[item.key] }}</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="student-home-section student-home-section--ai">
+          <div class="teacher2-section__header">
+            <div>
+              <h2 class="teacher2-section__title">{{ $t("studentHome.aiCenterTitle") }}</h2>
+              <p class="teacher2-section__subtitle">{{ $t("studentHome.aiCenterDesc") }}</p>
+            </div>
+            <button class="teacher2-section__link" type="button" @click="goToStudentAICenter">
+              <span>{{ $t("studentHome.viewMore") }}</span>
+              <svg
+                class="teacher2-section__link-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="teacher2-ai-grid">
+            <article
+              v-for="item in studentDashboardAICards"
+              :key="item.key"
+              class="teacher2-ai-card"
+              @click="handleOpenStudentAIModal(item.key)"
+            >
+              <div
+                class="teacher2-ai-card__cover"
+                :style="{ background: studentAiBackgroundMap[item.key] }"
+              >
+                <img
+                  :src="item.image"
+                  :alt="item.label"
+                  class="teacher2-ai-card__image"
+                />
+                <div
+                  class="teacher2-ai-card__overlay"
+                  :style="{ background: studentAiOverlayMap[item.key] }"
+                ></div>
+              </div>
+
+              <div class="teacher2-ai-card__body">
+                <h3 class="teacher2-ai-card__title">{{ item.label }}</h3>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
     </div>
 
     <div
@@ -395,13 +525,14 @@
       >
         <path d="M15 18l-6-6 6-6" />
       </svg>
-      <span>返回课堂</span>
+      <span>{{ $t("studentHome.returnToClassroom") }}</span>
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { ElMessageBox } from "element-plus";
 import { useAuth } from "~/composables/api/useAuth";
 import { aiAdmin } from "~/composables/api/ai";
@@ -411,6 +542,7 @@ import { useIframeFileBridge } from "~/composables/useIframeFileBridge";
 import { ElMessage } from "~/components/ui";
 import defaultAvatar from "~/assets/newimages/user.png";
 import studentLogo from "~/assets/newimages/logo.svg";
+import heroBannerIllustration from "~/assets/images/banner.svg";
 import tool2Icon from "~/assets/images/tool2.png";
 import tool1Icon from "~/assets/images/tool1.png";
 import tool4Icon from "~/assets/images/too4.png";
@@ -419,9 +551,8 @@ import aigcCover2 from "~/assets/images/2.svg";
 import aigcCover3 from "~/assets/images/3.svg";
 import aigcCover4 from "~/assets/images/4.svg";
 import studentCourseCenterIcon from "~/assets/newimages/1.png";
-import studentEvaluationCenterIcon from "~/assets/newimages/2.png";
 import studentStudyCenterIcon from "~/assets/newimages/3.png";
-import studentExpandCenterIcon from "~/assets/newimages/4.png";
+import studentCompetitionCenterIcon from "~/assets/newimages/4.png";
 import learningCenterBg from "~/assets/newimages/bg3.png";
 
 definePageMeta({
@@ -429,6 +560,7 @@ definePageMeta({
 });
 
 const config = useRuntimeConfig();
+const { t } = useI18n();
 const { logout, user } = useAuth();
 const { ssoLogin, getAiList, createAi, updateAi, deleteAi, deleteOss } = aiAdmin();
 const { addOpus, uploadOSS } = personalcenterApi();
@@ -501,11 +633,77 @@ const learningCenterData = reactive({
   unCommitTaskNum: 0,
   unCommitTestNum: 0,
 });
+const studentHeroVisualStyle = {
+  "--student-home-hero-art": `url("${heroBannerIllustration}")`,
+} as Record<string, string>;
 const learningCenterCardStyle = {
   "--learning-center-bg": `url(${learningCenterBg})`,
 } as Record<string, string>;
+const studentHomePageRef = ref<HTMLElement | null>(null);
+let studentHomeResizeObserver: ResizeObserver | null = null;
+const studentHomeLayoutWidth = ref(1360);
+
+const getStudentHomeLayoutWidth = () => {
+  if (typeof window === "undefined") {
+    return 1360;
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0;
+  const pageClientWidth = studentHomePageRef.value?.clientWidth || 0;
+  const outerWidth = window.outerWidth || 0;
+  const innerWidth = window.innerWidth || 0;
+  const referenceWidth =
+    outerWidth ||
+    innerWidth ||
+    clientWidth ||
+    1360;
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(width => width > 0);
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth;
+  const boundedWidth = Math.min(referenceWidth, visibleWidth);
+  return Math.max(1280, Math.round(boundedWidth));
+};
+
+const syncStudentHomeLayoutWidth = () => {
+  studentHomeLayoutWidth.value = getStudentHomeLayoutWidth();
+};
+
+const studentHomeShellWidth = computed(() => {
+  if (studentHomeLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(studentHomeLayoutWidth.value))}px`;
+  }
+
+  return `${Math.min(
+    1920,
+    Math.max(1280, Math.round(studentHomeLayoutWidth.value * 0.9))
+  )}px`;
+});
+
+const pageAdaptiveStyle = computed(() => ({
+  "--student-home-shell-width": studentHomeShellWidth.value,
+}));
 const showDropdown = ref(false);
 const dropdownRef = ref<HTMLElement | null>(null);
+const { $i18n } = useNuxtApp();
+const currentStudentLocale = computed(() => $i18n.locale.value);
+const studentLanguageOptions = [
+  { value: "zh", label: "中文" },
+  { value: "en", label: "English" },
+] as const;
+const currentStudentLanguageLabel = computed(() => {
+  return studentLanguageOptions.find((item) => item.value === currentStudentLocale.value)?.label || "中文";
+});
+const showStudentLangDropdown = ref(false);
+const studentLangDropdownRef = ref<HTMLElement | null>(null);
+const toggleStudentLangDropdown = () => {
+  showStudentLangDropdown.value = !showStudentLangDropdown.value;
+};
+const switchStudentLocale = (lang: "zh" | "en") => {
+  $i18n.locale.value = lang;
+  localStorage.setItem("locale", lang);
+  showStudentLangDropdown.value = false;
+};
 const studentDashboardToolCards: Array<{
   key: StudentDashboardToolKey;
   label: string;
@@ -527,34 +725,64 @@ const studentDashboardToolCards: Array<{
     image: tool4Icon,
   },
 ];
-const studentDashboardAICards: StudentDashboardAICardItem[] = [
+const studentToolTitleMap: Record<StudentDashboardToolKey, string> = {
+  vincibot: "MatataCode",
+  nous: "MatataCode",
+  talemap: "MatataCode",
+};
+const studentToolSubtitleMap: Record<StudentDashboardToolKey, string> = {
+  vincibot: "(VinciBot)",
+  nous: "(Nous)",
+  talemap: "(TaleMap)",
+};
+const studentToolDescriptions = computed<Record<StudentDashboardToolKey, string>>(() => ({
+  vincibot: t("teacher.homePage.tools.vincibotDesc"),
+  nous: t("teacher.homePage.tools.nousDesc"),
+  talemap: t("teacher.homePage.tools.talemapDesc"),
+}));
+const studentDashboardAICards = computed<StudentDashboardAICardItem[]>(() => [
   {
     key: "imageClassModel",
-    label: "图像分类训练",
+    label: t("teacher.homePage.aiCards.imageClassModel"),
     image: aigcCover1,
   },
   {
     key: "gestureClassModel",
-    label: "手势分类训练",
+    label: t("teacher.homePage.aiCards.gestureClassModel"),
     image: aigcCover2,
   },
   {
     key: "voiceClassModel",
-    label: "语音分类训练",
+    label: t("teacher.homePage.aiCards.voiceClassModel"),
     image: aigcCover3,
   },
   {
     key: "poseClassModel",
-    label: "姿态分类训练",
+    label: t("teacher.homePage.aiCards.poseClassModel"),
     image: aigcCover4,
   },
-];
+]);
 const studentDashboardToolCardMap = Object.fromEntries(
   studentDashboardToolCards.map((item) => [item.key, item])
 ) as Record<StudentDashboardToolKey, typeof studentDashboardToolCards[number]>;
-const studentDashboardAICardMap = Object.fromEntries(
-  studentDashboardAICards.map((item) => [item.key, item])
-) as Record<StudentDashboardAIKey, typeof studentDashboardAICards[number]>;
+const studentDashboardAICardMap = computed(() =>
+  Object.fromEntries(studentDashboardAICards.value.map((item) => [item.key, item])) as Record<
+    StudentDashboardAIKey,
+    StudentDashboardAICardItem
+  >
+);
+const studentAiBackgroundMap: Record<StudentDashboardAIKey, string> = {
+  imageClassModel: "#E4DFFF",
+  gestureClassModel: "#A4C1FF",
+  voiceClassModel: "#FFA44F",
+  poseClassModel: "#F56965",
+};
+const studentAiOverlayMap: Record<StudentDashboardAIKey, string> = {
+  imageClassModel: "linear-gradient(180deg, transparent 0%, rgba(89, 72, 211, 0.4) 100%)",
+  gestureClassModel: "linear-gradient(180deg, transparent 0%, rgba(0, 91, 194, 0.4) 100%)",
+  voiceClassModel: "linear-gradient(180deg, transparent 0%, rgba(144, 78, 0, 0.4) 100%)",
+  poseClassModel: "linear-gradient(180deg, transparent 0%, rgba(172, 52, 52, 0.4) 100%)",
+};
 const STUDENT_HOME_AI_TYPE_MAP: Record<StudentDashboardAIKey, number> = {
   imageClassModel: 1,
   gestureClassModel: 2,
@@ -619,6 +847,15 @@ const displayUserName = computed(() => {
     user.value?.user_name ||
     "用户"
   );
+});
+
+const studentGreetingText = computed(() => {
+  const hour = new Date().getHours();
+  const name = displayUserName.value || "同学";
+  if (hour < 11) return `上午好，${name}`;
+  if (hour < 14) return `中午好，${name}`;
+  if (hour < 18) return `下午好，${name}`;
+  return `晚上好，${name}`;
 });
 
 const showModuleSwitch = computed(() => {
@@ -832,7 +1069,7 @@ const getStudentAICacheKey = (toolKey: StudentDashboardAIKey, modelId: string) =
   `ai:${toolKey}:${modelId}`;
 
 const getSavedStudentAIModelCover = (toolKey: StudentDashboardAIKey) => {
-  return studentDashboardAICardMap[toolKey]?.image || aigcCover1;
+  return studentDashboardAICardMap.value[toolKey]?.image || aigcCover1;
 };
 
 const formatSavedStudentAIModelTime = (timestamp: number) => {
@@ -1081,7 +1318,7 @@ const handleOpenTool = (toolId: StudentDashboardToolKey) => {
 };
 
 const handleOpenStudentAIModal = (key: StudentDashboardAIKey) => {
-  const aiCard = studentDashboardAICardMap[key];
+  const aiCard = studentDashboardAICardMap.value[key];
   if (!aiCard) {
     return;
   }
@@ -1682,6 +1919,13 @@ const handleClickOutside = (event: MouseEvent) => {
   if (dropdownRef.value && !dropdownRef.value.contains(event.target as Node)) {
     showDropdown.value = false;
   }
+
+  if (
+    studentLangDropdownRef.value &&
+    !studentLangDropdownRef.value.contains(event.target as Node)
+  ) {
+    showStudentLangDropdown.value = false;
+  }
 };
 
 const handleAvatarError = (event: Event) => {
@@ -1692,6 +1936,14 @@ const handleAvatarError = (event: Event) => {
 
 // 连接 WebSocket 监听上课通知
 onMounted(() => {
+  syncStudentHomeLayoutWidth();
+  window.addEventListener("resize", syncStudentHomeLayoutWidth);
+  if (window.ResizeObserver && studentHomePageRef.value) {
+    studentHomeResizeObserver = new ResizeObserver(() => {
+      syncStudentHomeLayoutWidth();
+    });
+    studentHomeResizeObserver.observe(studentHomePageRef.value);
+  }
   connectNotifyWebSocket();
   loadLearningCenterData();
   updateBackToClassroomEntry();
@@ -1700,6 +1952,11 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  window.removeEventListener("resize", syncStudentHomeLayoutWidth);
+  if (studentHomeResizeObserver) {
+    studentHomeResizeObserver.disconnect();
+    studentHomeResizeObserver = null;
+  }
   clearStoredClassroomValidationTimer();
   clearNotifyHeartbeatTimer();
   if (notifyWs) {
@@ -1802,31 +2059,73 @@ const goStudyCenter = () => {
   router.push("/system/study");
 };
 
-const handleUnavailableCenterClick = () => {
-  ElMessage.info("暂未开放");
+const goEventCenter = () => {
+  router.push("/system/event");
 };
+
+const goToStudentToolCenter = () => {
+  router.push("/student/tool-center");
+};
+
+const goToStudentAICenter = () => {
+  router.push("/student/ai-center");
+};
+
 </script>
 
 <style scoped>
 .student-home-page {
-  min-height: 100vh;
+  --student-home-min-width: 1280px;
+  --student-home-max-width: 1920px;
+  --student-home-shell-width: var(--student-home-min-width);
+  --student-home-side-padding: clamp(28px, 2.2vw, 40px);
+  min-height: 100dvh;
   overflow-y: auto;
-  background: linear-gradient(180deg, #eef4ff 0%, #f7f9ff 26%, #edf4ff 100%);
+  overflow-x: auto;
+  background:
+    radial-gradient(circle at top right, rgba(160, 202, 255, 0.28), transparent 24%),
+    radial-gradient(circle at left center, rgba(74, 142, 255, 0.14), transparent 22%),
+    linear-gradient(180deg, #eef4ff 0%, #f7f9ff 26%, #edf4ff 100%);
+  color: #26354d;
+  font-family: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 .student-home-shell {
-  width: min(1660px, calc(100% - 48px));
+  width: min(
+    var(--student-home-max-width),
+    max(var(--student-home-min-width), calc(100% - (var(--student-home-side-padding) * 2)))
+  );
+  max-width: var(--student-home-shell-width, 1360px);
+  min-width: var(--student-home-min-width);
   margin: 0 auto;
-  padding: 20px 0 40px;
+  padding: 28px 0 52px;
   box-sizing: border-box;
 }
 
 .student-home-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-width: var(--student-home-min-width);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(226, 233, 243, 0.92);
+}
+
+.student-home-header__inner {
+  width: min(
+    var(--student-home-max-width),
+    max(var(--student-home-min-width), calc(100% - (var(--student-home-side-padding) * 2)))
+  );
+  max-width: var(--student-home-shell-width, 1360px);
+  min-width: var(--student-home-min-width);
+  height: 84px;
+  margin: 0 auto;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 40px;
+  gap: 24px;
 }
 
 .student-home-logo {
@@ -1835,8 +2134,8 @@ const handleUnavailableCenterClick = () => {
 }
 
 .student-home-logo img {
-  width: 200px;
-  height: 32px;
+  width: 184px;
+  height: 30px;
   display: block;
   object-fit: contain;
 }
@@ -1845,6 +2144,94 @@ const handleUnavailableCenterClick = () => {
   display: inline-flex;
   align-items: center;
   gap: 16px;
+}
+
+.student-lang-entry {
+  position: relative;
+}
+
+.student-lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #dbe4ef;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4a5568;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.student-lang-trigger:hover {
+  border-color: #005bc2;
+  color: #005bc2;
+  box-shadow: 0 8px 18px rgba(0, 91, 194, 0.08);
+}
+
+.student-lang-trigger__value {
+  white-space: nowrap;
+}
+
+.student-lang-trigger__arrow {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.student-lang-trigger__arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.student-lang-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 152px;
+  padding: 6px;
+  border: 1px solid #e7edf4;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  z-index: 30;
+}
+
+.student-lang-dropdown__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 10px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a5568;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.student-lang-dropdown__item:hover {
+  background: #f4f8ff;
+  color: #005bc2;
+}
+
+.student-lang-dropdown__item.is-active {
+  background: #edf4ff;
+  color: #005bc2;
+  font-weight: 600;
+}
+
+.student-lang-dropdown__check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .student-home-info {
@@ -1862,53 +2249,77 @@ const handleUnavailableCenterClick = () => {
 .student-user-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 40px;
+  gap: 12px;
+  min-height: 56px;
   padding: 0;
   border: none;
   border-radius: 999px;
   background: transparent;
+  box-shadow: none;
   cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.student-user-trigger:hover {
+  transform: translateY(-1px);
+}
+
+.student-user-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.student-user-meta__welcome {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #7f8ea9;
+}
+
+.student-user-meta__name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #17212f;
 }
 
 .student-user-avatar {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
   display: block;
+  border: 2px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(92, 124, 177, 0.18);
 }
 
 .student-user-dropdown {
   position: absolute;
   top: calc(100% + 12px);
   right: 0;
-  width: 176px;
-  border-radius: 12px;
+  width: 196px;
+  border-radius: 18px;
   background: #ffffff;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-  border: 1px solid #f0f0f0;
-  padding: 8px 0;
+  box-shadow: 0 18px 44px rgba(112, 140, 187, 0.22);
+  border: 1px solid rgba(218, 228, 244, 0.92);
+  padding: 10px 0;
   z-index: 30;
 }
 
 .student-user-dropdown-head {
-  padding: 10px 16px 12px;
-  border-bottom: 1px solid #f2f2f2;
+  padding: 10px 18px 14px;
+  border-bottom: 1px solid rgba(231, 236, 245, 0.96);
 }
 
 .student-user-dropdown-name {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1.4;
-  color: #303133;
-}
-
-.student-user-dropdown-role {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #909399;
+  color: #30435f;
 }
 
 .student-user-dropdown-item {
@@ -1916,29 +2327,20 @@ const handleUnavailableCenterClick = () => {
   border: none;
   background: transparent;
   text-align: left;
-  padding: 12px 16px;
+  padding: 12px 18px;
   font-size: 14px;
-  color: #4d4d4d;
+  color: #51657f;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .student-user-dropdown-item:hover {
-  background: #f8f8f8;
-  color: #ff9900;
+  background: #f2f7ff;
+  color: #005bc2;
 }
 
 .student-user-dropdown-item--danger:hover {
-  color: #f56c6c;
-}
-
-.main-content {
-  display: flex;
-  align-items: stretch;
-  gap: 40px;
-  width: 100%;
-  max-width: 1660px;
-  margin: 0 auto;
+  color: #ea4335;
 }
 
 .back-classroom-entry {
@@ -1949,181 +2351,679 @@ const handleUnavailableCenterClick = () => {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
-  padding: 0 14px;
+  height: 42px;
+  padding: 0 16px;
   border: none;
-  border-radius: 20px;
-  background: #ff9900;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #005bc2, #3d82ef);
   color: #fff;
   font-size: 14px;
-  box-shadow: 0 8px 20px rgba(255, 153, 0, 0.28);
+  box-shadow: 0 12px 28px rgba(61, 130, 239, 0.32);
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 .back-classroom-entry:hover {
-  background: #e68a00;
+  background: linear-gradient(135deg, #0a66cf, #4a8eff);
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(255, 153, 0, 0.36);
+  box-shadow: 0 14px 32px rgba(61, 130, 239, 0.38);
 }
 
-.left-panel {
-  order: 2;
-  width: 500px;
-  min-width: 500px;
-  flex-shrink: 0;
-  padding: 0;
+.student-home-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 34px;
 }
 
-.learning-center-card {
-  min-height: 500px;
-  padding: 30px 36px;
-  border-radius: 34px;
-  background-color: #9f8cff;
-  background-image: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.05),
-      rgba(84, 55, 191, 0.06)
-    ),
-    var(--learning-center-bg);
+.student-home-section {
+  min-width: 0;
+}
+
+.student-home-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: stretch;
+  gap: 18px;
+  min-height: 246px;
+  padding: 34px 36px;
+  border-radius: 24px;
+  background: #005bc2;
   background-repeat: no-repeat;
-  background-position: right bottom;
-  background-size: 500px auto;
-  box-shadow: 0 20px 40px rgba(150, 164, 208, 0.2);
+  background-size: cover;
+  box-shadow: 0 18px 46px rgba(38, 121, 255, 0.12);
+  overflow: hidden;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.learning-center-card:hover {
+.student-home-hero:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 44px rgba(150, 164, 208, 0.24);
+  box-shadow: 0 30px 58px rgba(89, 130, 197, 0.3);
 }
 
-.learning-center-title {
-  font-size: 18px;
-  font-weight: 600;
+.student-home-hero__copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.student-home-hero__title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 500;
   color: #ffffff;
 }
 
-.learning-center-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-  margin-top: 28px;
+.student-home-hero__section-title {
+  margin: 12px 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
 }
 
-.learning-center-item {
+.student-home-hero__desc {
+  max-width: 620px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: rgba(243, 248, 255, 0.84);
+}
+
+.student-home-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.student-home-hero-stat {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-height: 92px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(241, 246, 255, 0.12);
+  box-shadow: 0 10px 24px rgba(12, 54, 121, 0.1);
 }
 
-.learning-center-label {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
+.student-home-hero-stat__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.68);
 }
 
-.learning-center-value {
+.student-home-hero-stat__value-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 24px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #5e6b83;
-  font-size: 18px;
-  font-weight: 500;
-  text-align: center;
-  box-shadow: inset 0 0 0 1px rgba(226, 233, 248, 0.9);
+  gap: 12px;
 }
 
-.learning-center-value--chapter {
+.student-home-hero-stat__value {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.student-home-hero-stat__value--primary {
+  color: #2679ff;
+}
+
+.student-home-hero-stat__value--ellipsis {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.right-area {
-  order: 1;
-  flex: 1;
-  min-width: 0;
-  max-width: 1120px;
+.student-home-hero-stat__value-note {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
 }
 
-.student-top-panels {
+.student-home-hero-stat__accent {
+  width: 6px;
+  height: 24px;
+  border-radius: 999px;
+  background: #2679ff;
+  flex-shrink: 0;
+}
+
+.student-home-hero__visual {
+  position: relative;
+  z-index: 2;
   display: flex;
-  gap: 40px;
-  margin-bottom: 40px;
-}
-
-.student-panel-card {
-  border-radius: 32px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(212, 225, 245, 0.98);
-  box-shadow: 0 18px 38px rgba(176, 192, 222, 0.18);
-}
-
-.tool-card {
-  width: calc((100% - 40px) / 2);
-  min-width: 0;
-  min-height: 230px;
-  padding: 28px 30px;
-  box-sizing: border-box;
-}
-
-.student-panel-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #556178;
-}
-
-.student-panel-icons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 24px 36px;
-  margin-top: 42px;
+  min-width: 0;
 }
 
-.student-panel-icon {
+.student-home-hero__image {
+  width: 100%;
+  max-width: 236px;
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 14px 28px rgba(13, 45, 102, 0.16));
+}
+
+.student-home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  gap: 18px;
+}
+
+.student-shortcut-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 0;
+  justify-content: center;
+  gap: 18px;
+  min-height: 168px;
+  padding: 22px 18px;
   border: none;
-  background: transparent;
+  border-radius: 18px;
+  text-align: center;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  box-shadow: 0 10px 40px -10px rgba(38, 121, 255, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.student-panel-icon:hover {
-  transform: translateY(-4px);
+.student-shortcut-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 42px rgba(126, 156, 204, 0.24);
 }
 
-.student-panel-icon:hover .student-panel-icon-figure {
-  box-shadow: 0 14px 24px rgba(176, 192, 222, 0.24);
+.student-shortcut-card--course {
+  background: linear-gradient(135deg, #256cf1 0%, #3f85ff 100%);
 }
 
-.student-panel-icon-figure {
-  width: 87px;
-  height: 87px;
-  border-radius: 22px;
+.student-shortcut-card--study {
+  background: linear-gradient(135deg, #27b96e 0%, #4fd98f 100%);
+}
+
+.student-shortcut-card--event {
+  background: linear-gradient(135deg, #ff983a 0%, #ffb04f 100%);
+}
+
+.student-shortcut-card__icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 999px;
   overflow: hidden;
-  box-shadow: 0 10px 20px rgba(176, 192, 222, 0.18);
 }
 
-.student-panel-icon-figure img {
+.student-shortcut-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.student-shortcut-card__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.student-shortcut-card__content {
+  min-width: 0;
+}
+
+.student-shortcut-card__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.student-shortcut-card__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.teacher2-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 22px;
+}
+
+.teacher2-section__title {
+  margin: 0;
+  color: #2e3335;
+  font-family: "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.teacher2-section__subtitle {
+  margin: 4px 0 0;
+  color: #5a6062;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.teacher2-section__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: #005bc2;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.teacher2-section__link-arrow {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.teacher2-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  gap: 18px;
+}
+
+.teacher2-tool-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 132px;
+  height: 132px;
+  padding: 18px 20px;
+  border: 1px solid rgba(174, 179, 181, 0.1);
+  border-radius: 20px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.teacher2-tool-card:hover {
+  background: #005bc2;
+  box-shadow: 0 18px 34px rgba(0, 91, 194, 0.12);
+}
+
+.teacher2-tool-card__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  align-self: stretch;
+}
+
+.teacher2-tool-card__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  overflow: visible;
+  transition: background-color 0.2s ease;
+}
+
+.teacher2-tool-card__logo {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+
+.teacher2-tool-card__title {
+  margin: 0;
+  color: #2e3335;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.1;
+  overflow: hidden;
+  transition: color 0.2s ease;
+}
+
+.teacher2-tool-card:hover .teacher2-tool-card__title,
+.teacher2-tool-card:hover .teacher2-tool-card__desc {
+  color: #ffffff;
+}
+
+.teacher2-tool-card__subtitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.teacher2-tool-card__desc {
+  margin: 0;
+  color: #5a6062;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+}
+
+.teacher2-ai-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  gap: 18px;
+}
+
+.teacher2-ai-card {
+  overflow: hidden;
+  border: 1px solid rgba(174, 179, 181, 0.1);
+  border-radius: 24px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.teacher2-ai-card:hover {
+  box-shadow: 0 20px 40px rgba(46, 51, 53, 0.08);
+}
+
+.teacher2-ai-card__cover {
+  position: relative;
+  height: clamp(224px, 14vw, 248px);
+  overflow: hidden;
+}
+
+.teacher2-ai-card__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s ease;
 }
 
-.student-panel-icon-label {
-  font-size: 15px;
-  color: #5d6a83;
+.teacher2-ai-card:hover .teacher2-ai-card__image {
+  transform: scale(1.1);
+}
+
+.teacher2-ai-card__overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.teacher2-ai-card__body {
+  padding: clamp(20px, 1.5vw, 24px);
+}
+
+.teacher2-ai-card__title {
+  margin: 0;
+  font-size: clamp(20px, 1.35vw, 22px);
+  font-weight: 500;
+  text-align: center;
+}
+
+@media (max-width: 1700px) {
+  .student-home-shell {
+    padding-top: 24px;
+    padding-bottom: 42px;
+  }
+
+  .student-home-header__inner {
+    height: 80px;
+  }
+
+  .student-home-hero {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    min-height: 220px;
+    padding: 28px 30px;
+  }
+
+  .student-home-hero__title {
+    font-size: 26px;
+  }
+
+  .student-home-hero__section-title {
+    font-size: 26px;
+  }
+
+  .student-home-hero__image {
+    max-width: 208px;
+  }
+
+  .student-shortcut-card {
+    min-height: 152px;
+    padding: 20px 16px;
+  }
+
+  .student-shortcut-card__title {
+    font-size: 18px;
+  }
+
+  .student-shortcut-card__desc {
+    font-size: 12px;
+  }
+
+  .teacher2-tool-card {
+    min-height: 122px;
+    height: 122px;
+    padding: 16px 18px;
+    gap: 16px;
+  }
+
+  .teacher2-tool-card__media,
+  .teacher2-tool-card__logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .teacher2-tool-card__title {
+    font-size: 16px;
+  }
+
+  .teacher2-tool-card__desc {
+    font-size: 11px;
+  }
+
+}
+
+@media (max-width: 1500px) {
+  .student-home-page {
+    --student-home-side-padding: 36px;
+  }
+
+  .student-home-shell {
+    padding-top: 20px;
+    padding-bottom: 34px;
+  }
+
+  .student-home-header__inner {
+    height: 72px;
+  }
+
+  .student-home-logo img {
+    width: 164px;
+    height: 28px;
+  }
+
+  .student-home-actions {
+    gap: 12px;
+  }
+
+  .student-lang-trigger {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .student-user-meta__welcome {
+    font-size: 13px;
+  }
+
+  .student-user-meta__name {
+    font-size: 18px;
+  }
+
+  .student-user-avatar {
+    width: 42px;
+    height: 42px;
+  }
+
+  .student-home-main {
+    gap: 28px;
+  }
+
+  .student-home-hero {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    min-height: 198px;
+    padding: 24px 26px;
+    border-radius: 18px;
+  }
+
+  .student-home-hero__title {
+    font-size: 23px;
+  }
+
+  .student-home-hero__section-title {
+    margin-top: 10px;
+    font-size: 23px;
+  }
+
+  .student-home-hero__desc {
+    max-width: 460px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .student-home-hero__stats {
+    gap: 12px;
+    padding-top: 18px;
+  }
+
+  .student-home-hero-stat {
+    min-height: 82px;
+    padding: 16px 16px;
+    border-radius: 16px;
+  }
+
+  .student-home-hero-stat__value {
+    font-size: 18px;
+  }
+
+  .student-home-hero-stat__value-note {
+    font-size: 13px;
+  }
+
+  .student-home-hero__image {
+    max-width: 176px;
+  }
+
+  .student-home-shortcuts,
+  .teacher2-tool-grid,
+  .teacher2-ai-grid {
+    gap: 14px;
+  }
+
+  .student-shortcut-card {
+    min-height: 136px;
+    padding: 18px 14px;
+    border-radius: 16px;
+    gap: 14px;
+  }
+
+  .student-shortcut-card__icon-wrap {
+    width: 78px;
+    height: 78px;
+  }
+
+  .student-shortcut-card__title {
+    font-size: 17px;
+  }
+
+  .student-shortcut-card__desc {
+    font-size: 11px;
+  }
+
+  .teacher2-tool-card {
+    min-height: 112px;
+    height: 112px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    gap: 14px;
+  }
+
+  .teacher2-tool-card__media,
+  .teacher2-tool-card__logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .teacher2-tool-card__title {
+    font-size: 15px;
+  }
+
+  .teacher2-tool-card__desc {
+    font-size: 11px;
+  }
+
+}
+
+@media (max-width: 1199px) {
+  .student-home-shell {
+    min-width: 1280px;
+  }
+}
+
+@media (max-width: 768px) {
+  .model-select-body,
+  .modal-body,
+  .modal-footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .model-select-section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .model-select-create-btn,
+  .btn-confirm,
+  .btn-cancel {
+    width: 100%;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .model-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .model-card-cover {
+    height: 82px;
+  }
 }
 
 .modal-overlay {
@@ -2155,7 +3055,7 @@ const handleUnavailableCenterClick = () => {
   align-items: center;
   justify-content: space-between;
   padding: 16px 24px;
-  background: #ff9900;
+  background: linear-gradient(135deg, #005bc2, #3d82ef);
   color: #ffffff;
 }
 
@@ -2191,10 +3091,10 @@ const handleUnavailableCenterClick = () => {
 }
 
 .model-select-section {
-  border: 1px solid #f0e4d0;
+  border: 1px solid #dbe6f5;
   border-radius: 14px;
   padding: 18px 20px;
-  background: linear-gradient(180deg, #fffdf8 0%, #fff9f0 100%);
+  background: linear-gradient(180deg, #fdfefe 0%, #f5f9ff 100%);
 }
 
 .model-select-section-head {
@@ -2225,7 +3125,7 @@ const handleUnavailableCenterClick = () => {
   margin-top: 6px;
   font-size: 13px;
   line-height: 1.6;
-  color: #8a6a3f;
+  color: #7d8fad;
 }
 
 .model-select-count {
@@ -2233,8 +3133,8 @@ const handleUnavailableCenterClick = () => {
   height: 24px;
   padding: 0 8px;
   border-radius: 999px;
-  background: #fff1d9;
-  color: #ff9900;
+  background: #e9f2ff;
+  color: #005bc2;
   font-size: 12px;
   font-weight: 600;
   display: inline-flex;
@@ -2261,7 +3161,7 @@ const handleUnavailableCenterClick = () => {
 .model-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid #f3d7a7;
+  border: 1px solid #dbe6f5;
   border-radius: 14px;
   background: #ffffff;
   cursor: pointer;
@@ -2270,8 +3170,8 @@ const handleUnavailableCenterClick = () => {
 
 .model-card:hover {
   transform: translateY(-2px);
-  border-color: #ff9900;
-  box-shadow: 0 10px 18px rgba(255, 153, 0, 0.12);
+  border-color: #005bc2;
+  box-shadow: 0 12px 22px rgba(61, 130, 239, 0.14);
 }
 
 .model-card-delete {
@@ -2382,7 +3282,7 @@ const handleUnavailableCenterClick = () => {
 }
 
 .form-input:focus {
-  border-color: #ff9900;
+  border-color: #005bc2;
 }
 
 .modal-footer {
@@ -2401,7 +3301,7 @@ const handleUnavailableCenterClick = () => {
   height: 40px;
   border: none;
   border-radius: 4px;
-  background: #ff9900;
+  background: linear-gradient(135deg, #005bc2, #3d82ef);
   color: #ffffff;
   font-size: 14px;
   cursor: pointer;
@@ -2409,7 +3309,7 @@ const handleUnavailableCenterClick = () => {
 }
 
 .btn-confirm:hover {
-  background: #e68a00;
+  background: linear-gradient(135deg, #0a66cf, #4a8eff);
 }
 
 .btn-cancel {
@@ -2516,7 +3416,7 @@ const handleUnavailableCenterClick = () => {
   width: 36px;
   height: 36px;
   border: 3px solid #f3f3f3;
-  border-top-color: #ff9900;
+  border-top-color: #005bc2;
   border-radius: 50%;
   animation: tool-iframe-spin 0.8s linear infinite;
 }
@@ -2524,352 +3424,6 @@ const handleUnavailableCenterClick = () => {
 .loading-text {
   font-size: 14px;
   color: #666666;
-}
-
-.center-cards {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 35px;
-}
-
-.center-card {
-  flex: 1;
-  min-width: 0;
-  aspect-ratio: 1;
-  max-width: calc((100% - 105px) / 4);
-  padding: 24px 18px;
-  box-sizing: border-box;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.center-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 22px 40px rgba(176, 192, 222, 0.22);
-}
-
-.center-card-title {
-  font-size: 18px;
-  font-weight: 500;
-  color: #56657f;
-  text-align: center;
-}
-
-.center-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 140px;
-  height: 140px;
-  margin: 34px auto 0;
-}
-
-@media (max-width: 1720px) {
-  .student-home-shell {
-    width: min(1660px, calc(100% - 32px));
-  }
-
-  .student-panel-icons {
-    gap: 32px;
-  }
-}
-
-@media (max-width: 1440px), (max-height: 820px) {
-  .student-home-shell {
-    width: min(1500px, calc(100% - 28px));
-    padding: 14px 0 24px;
-  }
-
-  .student-home-header {
-    margin-bottom: 22px;
-  }
-
-  .student-home-logo img {
-    width: 176px;
-    height: 28px;
-  }
-
-  .student-home-info,
-  .student-user-avatar {
-    width: 36px;
-    height: 36px;
-  }
-
-  .student-user-trigger {
-    min-height: 36px;
-    gap: 8px;
-  }
-
-  .student-user-name {
-    max-width: 96px;
-    font-size: 14px;
-  }
-
-  .main-content {
-    gap: 24px;
-  }
-
-  .left-panel {
-    width: 420px;
-    min-width: 420px;
-  }
-
-  .learning-center-card {
-    min-height: 410px;
-    padding: 24px 26px;
-    background-size: 420px auto;
-    border-radius: 28px;
-  }
-
-  .learning-center-title {
-    font-size: 17px;
-  }
-
-  .learning-center-stack {
-    gap: 18px;
-    margin-top: 20px;
-  }
-
-  .learning-center-item {
-    gap: 8px;
-  }
-
-  .learning-center-label {
-    font-size: 13px;
-  }
-
-  .learning-center-value {
-    min-height: 42px;
-    padding: 0 18px;
-    font-size: 17px;
-    border-radius: 14px;
-  }
-
-  .student-top-panels {
-    gap: 24px;
-    margin-bottom: 24px;
-  }
-
-  .tool-card {
-    min-height: 190px;
-    padding: 22px 24px;
-    border-radius: 26px;
-  }
-
-  .student-panel-title,
-  .center-card-title {
-    font-size: 17px;
-  }
-
-  .student-panel-icons {
-    gap: 30px;
-    margin-top: 26px;
-  }
-
-  .student-panel-icon-figure {
-    width: 72px;
-    height: 72px;
-    border-radius: 18px;
-  }
-
-  .student-panel-icon-label {
-    font-size: 14px;
-  }
-
-  .model-select-modal {
-    width: calc(100vw - 48px);
-  }
-
-  .modal-body,
-  .modal-footer {
-    padding-left: 28px;
-    padding-right: 28px;
-  }
-
-  .center-cards {
-    gap: 20px;
-  }
-
-  .center-card {
-    max-width: calc((100% - 60px) / 4);
-    padding: 18px 14px;
-    border-radius: 26px;
-  }
-
-  .center-icon {
-    width: 108px;
-    height: 108px;
-    margin-top: 22px;
-  }
-}
-
-@media (max-width: 1199px) {
-  .student-home-header {
-    margin-bottom: 28px;
-  }
-
-  .main-content {
-    flex-direction: column;
-  }
-
-  .left-panel,
-  .right-area {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-  }
-
-  .left-panel {
-    order: 2;
-  }
-
-  .right-area {
-    order: 1;
-  }
-
-  .student-top-panels {
-    flex-direction: column;
-  }
-
-  .tool-card {
-    width: 100%;
-  }
-
-  .learning-center-card {
-    background-size: min(500px, 100%) auto;
-  }
-
-  .center-cards {
-    flex-wrap: wrap;
-  }
-
-  .center-card {
-    max-width: calc(50% - 17.5px);
-  }
-}
-
-@media (max-width: 1200px) {
-  .student-home-shell {
-    width: calc(100% - 24px);
-    padding-top: 16px;
-  }
-
-  .main-content,
-  .student-top-panels {
-    gap: 24px;
-  }
-
-  .center-cards {
-    gap: 24px;
-  }
-
-  .center-card {
-    max-width: calc(50% - 12px);
-    min-height: 240px;
-  }
-
-  .learning-center-card {
-    min-height: 460px;
-    padding: 26px 24px;
-  }
-
-  .student-panel-icons {
-    gap: 24px;
-  }
-}
-
-@media (max-width: 768px) {
-  .student-home-shell {
-    width: calc(100% - 24px);
-    padding-top: 16px;
-  }
-
-  .student-home-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .student-home-logo {
-    justify-content: center;
-  }
-
-  .student-home-actions {
-    align-self: flex-end;
-  }
-
-  .main-content,
-  .student-top-panels,
-  .center-cards {
-    gap: 20px;
-  }
-
-  .tool-card {
-    min-height: 210px;
-    padding: 24px 18px;
-  }
-
-  .student-panel-title,
-  .center-card-title {
-    font-size: 16px;
-  }
-
-  .student-panel-icons {
-    gap: 18px;
-    margin-top: 30px;
-  }
-
-  .model-select-body,
-  .modal-body,
-  .modal-footer {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  .model-select-section-head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .model-select-create-btn,
-  .btn-confirm,
-  .btn-cancel {
-    width: 100%;
-  }
-
-  .modal-footer {
-    flex-direction: column-reverse;
-  }
-
-  .model-card-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  }
-
-  .model-card-cover {
-    height: 82px;
-  }
-
-  .learning-center-card {
-    min-height: 420px;
-    padding: 24px 20px;
-    background-size: 360px auto;
-  }
-
-  .learning-center-value {
-    font-size: 16px;
-  }
-
-  .center-card {
-    max-width: 100%;
-    aspect-ratio: auto;
-    min-height: 250px;
-  }
-
-  .center-icon {
-    width: 120px;
-    height: 120px;
-    margin-top: 26px;
-  }
 }
 
 .dropdown-enter-active {
@@ -3002,13 +3556,13 @@ const handleUnavailableCenterClick = () => {
   padding: 12px 30px;
   border: none;
   border-radius: 25px;
-  background: linear-gradient(135deg, #ff9900, #ffb347);
+  background: linear-gradient(135deg, #005bc2, #3d82ef);
   color: white;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 4px 15px rgba(255, 153, 0, 0.4);
+  box-shadow: 0 4px 15px rgba(61, 130, 239, 0.32);
 }
 
 .btn-enter:hover {

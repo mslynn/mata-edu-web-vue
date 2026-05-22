@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="zh-CN" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>姿态识别 - AI智学云</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed-dim": "#8fb3ff",
+                        "surface": "#f7f9fb",
+                        "on-primary-container": "#003a81",
+                        "error-dim": "#70030f",
+                        "tertiary-dim": "#005f40",
+                        "on-background": "#2d3337",
+                        "outline-variant": "#acb3b7",
+                        "inverse-primary": "#4d8eff",
+                        "on-tertiary-container": "#005a3c",
+                        "tertiary-container": "#69f6b8",
+                        "surface-container-low": "#f1f4f6",
+                        "secondary-container": "#ffd8e7",
+                        "on-primary-fixed": "#002659",
+                        "primary-fixed": "#a5c1ff",
+                        "secondary-fixed": "#ffd8e7",
+                        "error-container": "#f56965",
+                        "secondary-dim": "#952467",
+                        "surface-container": "#eaeef1",
+                        "surface-container-high": "#e3e9ec",
+                        "primary-container": "#a5c1ff",
+                        "background": "#f7f9fb",
+                        "primary": "#005bc4",
+                        "on-surface": "#2d3337",
+                        "inverse-surface": "#0b0f10",
+                        "tertiary-fixed": "#69f6b8",
+                        "on-secondary": "#fff7f8",
+                        "on-surface-variant": "#596063",
+                        "tertiary-fixed-dim": "#58e7ab",
+                        "surface-tint": "#005bc4",
+                        "on-tertiary-fixed": "#00452d",
+                        "on-primary-fixed-variant": "#004292",
+                        "on-secondary-fixed-variant": "#a02d70",
+                        "on-secondary-fixed": "#7b0852",
+                        "surface-dim": "#d3dbdf",
+                        "surface-container-highest": "#dde3e7",
+                        "surface-bright": "#f7f9fb",
+                        "on-primary": "#f9f8ff",
+                        "outline": "#757c7f",
+                        "surface-container-lowest": "#ffffff",
+                        "error": "#ac3434",
+                        "primary-dim": "#004fad",
+                        "tertiary": "#006d4a",
+                        "secondary": "#a53173",
+                        "surface-variant": "#dde3e7",
+                        "on-error": "#fff7f6",
+                        "on-error-container": "#65000b",
+                        "on-secondary-container": "#942265",
+                        "secondary-fixed-dim": "#ffc4dd",
+                        "on-tertiary-fixed-variant": "#006544",
+                        "inverse-on-surface": "#9a9d9f",
+                        "on-tertiary": "#e6ffee"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "display": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f7f9fb; }
+        .glass-nav { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+        .hero-gradient { background: linear-gradient(135deg, #005bc4 0%, #004fad 100%); }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- SideNavBar (Shared Component Execution) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#f2f4f5] flex flex-col py-6 px-4 z-50 border-r border-slate-100">
+<div class="mb-8 px-4 flex items-center gap-3">
+<img alt="玛塔创想 AI 智学云" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0ug6rIAxaxOMYF5drDyLCHguFyzTM2Vz8pajVfAOv_fvKYsNjrTzXmGKef56f1_f5Ur_Xl4M54gdCnmIHjwbPJB1Wx4i015ttWl5Y10twpAkZ__XlKiEgrfdmr_tZmnezJoednCdbotDQFwKvMDh9rCFdEWU4W7eAtBRYInBfSa1wTgWFHwHcmNVoaO3EyYE3aqKjVLabbXzLtG5iuMsvAkpskHeJLBMGA2Dyd9_YirjmALLweeFd5o2XsiRdXBuPNJ8NzKzAg">
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">home</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">首页</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">group</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">账号管理</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">menu_book</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">课程中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">construction</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">玛塔工具中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#005bc2] font-bold border-r-4 border-[#005bc2] bg-white/50 transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">psychology</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm">AI实践中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">insights</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">学情中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">trending_up</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">教师成长中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">emoji_events</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">赛事中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">smart_toy</span>
+<span class="font-['Plus_Jakarta_Sans','PingFang_SC'] text-sm font-medium">AI助手</span>
+</a>
+</nav>
+<div class="mt-auto px-4 pt-6 border-t border-slate-200">
+<div class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-sm">
+<img alt="张老师" class="w-10 h-10 rounded-full bg-primary-container object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFpyGDyAPBoTYZAsaphMxDt6u-Fh9vVTZh_-LUH9fAPuQkXx1L8EqFBJ_fNFLMQXqZmfA1ND5eqTL8DJsgnETPZ8i-8Djug9o8_WY4ZebvlKRX01jiQqGAA6CDOic6RmensRUszDteoTqtjaUdr8YA7SCiuw1MlP6sX3cwgamGmdsMfhp6-TXDeTzaM97pcv1i76_BvV-EwAmKqNBGvGLHUVq-y5vSzwOHIbeKJ1vHyrK7dqQCv1GYWerQPjVILCvarqCM5UxZ1js">
+<div class="overflow-hidden">
+<p class="text-xs font-bold truncate">张老师</p>
+<p class="text-[10px] text-slate-500">特级教师</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<main class="ml-64 min-h-screen"><div class="flex items-center gap-2 px-[30px] h-16 text-on-surface-variant font-medium">
+<span class="text-sm">AI实践中心</span>
+<span class="material-symbols-outlined text-base">chevron_right</span>
+<span class="text-sm font-bold text-primary">姿态识别</span>
+</div>
+<!-- TopNavBar (Shared Component Execution) -->
+<div class="pb-12 px-[30px] max-w-[1920px]">
+<!-- Hero Section -->
+<div class="col-span-12 bg-primary text-white p-12 rounded-lg flex flex-col justify-between relative overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,91,196,0.2)]" style="background-color: rgb(59, 130, 246); background-image: none;">
+<div class="relative z-10">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 rounded-full text-xs font-bold tracking-wider mb-6">
+<span class="material-symbols-outlined text-sm">visibility</span>
+                            COMPUTER VISION AI
+                        </div>
+<h2 class="text-5xl font-extrabold mb-6 tracking-tight leading-tight">姿态识别</h2>
+<p class="text-lg text-blue-50/80 max-w-xl leading-relaxed mb-10">
+                            精准检测并追踪人体 17 个核心关键点，实时构建人体动作骨架。广泛应用于体育教学分析、舞蹈评估与康复监测，让肢体动作数字化、可视化。
+                        </p>
+<button class="px-8 py-4 bg-white text-primary rounded-full font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-105 active:scale-95">
+                            立即体验
+                        </button>
+</div>
+<div class="absolute right-0 top-0 h-full w-1/2 flex items-center justify-center pointer-events-none">
+<img alt="Human Pose Estimation" class="h-full w-auto object-contain max-h-full max-w-full" src="https://lh3.googleusercontent.com/aida/ADBb0uh20KAViUC4BccS48HkFjUU69J1vWjeEgwW7ndRdZe2Vm4xbUSjQr6mCyp42HEsDu24Yi78jRYz8xx57FvwqVdbk44voNGbwwhQVCpTxZdH45eMsInstdJ9vCtyHfaR37-DkFNO-AffB68kmvCnMOI7YG_GVupeMf_lOy7j9bNueMvqG5iLI5qF863KCtguyeWH042ixq-g_2Fpc6vlcyBw93noNDU6k6SfHeEQxBZQ9m1jJB6svwB9uLA">
+</div>
+</div>
+<!-- Section 1: Recognition Depth -->
+<!-- Section 2: Application Scenarios -->
+<section class="">
+<div class="flex items-center gap-4 my-10">
+<h3 class="text-2xl font-bold text-slate-800">应用场景</h3>
+<div class="h-px flex-1 bg-slate-200"></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Card 1 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 group">
+<div class="h-64 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A professional athlete performing a high-jump in a modern, brightly lit gymnasium. Overlaid on the athlete is a luminous blue digital skeleton representing human pose estimation key points. The aesthetic is clean and high-tech, using a light mode palette with primary blue accents. The lighting is soft and natural, emphasizing a high-end educational technology environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdi_xQ0xCeoHQ2non7HM0A4WF5kZBN7pIAyqoiS2gYHfZacq1Py1ts4hGFhr5CpV0t3OxHiRGXEHCCMD_JaiI9YSJq0V-puTyPDtRs_mzQEXkFm-pYD1XvjQJ5vt_CYNlmSJ3f98iSctWYYqJPBRw54cfQKzZU4rl36KzBDTCmcraaMkdDA7TDwwkPxlNbt2VJFCon4j6r8o1MLSWFY_C2lR6gKHTZgEwiF--uJxxf5PhEH9yt4xHd4-ncchaYpZic9xEHz924XWw">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+<span class="bg-primary text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-widest">Sport Analysis</span>
+</div>
+</div>
+<div class="p-8">
+<h5 class="text-2xl font-bold mb-4">体育动作纠正</h5>
+<p class="text-on-surface-variant leading-relaxed mb-6">实时分析学生跳远、跑步或投篮动作，通过角度计算辅助教师给出科学的姿态改进意见。</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 group">
+<div class="h-64 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A ballet dancer in a minimalist white studio captured in a dynamic pose. Digital tracking lines and circular markers glow in soft magenta and blue on the dancer's limbs, showcasing motion capture and dance assessment technology. The room has high ceilings and soft diffuse lighting, creating a premium editorial EdTech feel. The overall mood is artistic and precise." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfKVaUs8EkGM9T-a47fnNrOcU35awJ1R8-27P_o5DCAeSyONvpp0ZSyYHcDZ4Y_NrC-q03Ym800uWfzDUPZ883Bk2lA6SHqUDKuIzRFS1RMGxaH-eUXZKEGa8Fm_Y90QI67eZIREQtjRpFwsRt17Hc_GsaFsZzZmKhJRmx935w3VY8rD8_Yk8Q59LsZF1RaYl3ehp10JplOv7-Xq1lyXismHn0q3XaGp3xWptTVJj-w0mEb5IYfVP5-Mov6MXqj1vIT2Oank8TfO8">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+<span class="bg-secondary text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-widest">Art Education</span>
+</div>
+</div>
+<div class="p-8">
+<h5 class="text-2xl font-bold mb-4">舞蹈教学评估</h5>
+<p class="text-on-surface-variant leading-relaxed mb-6">对比名师标准舞姿，数字化评估学生的平衡性、延展性与节奏感，实现舞蹈教学标准化。</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 group">
+<div class="h-64 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A person performing rehabilitation exercises in a clean, modern medical facility. The UI vision layers a futuristic grid and 17 skeleton key points over the patient's body in soft green and teal tones. The lighting is sterile yet warm, highlighting a sense of recovery and advanced technology. The background is minimalist and high-end with soft shadow depths." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJ2YXj2XGTFFb5YNIarz_knxTkcN-cFHTpME7YDO9z8TsFuc5dBvIG7NH6Q24nZnmftodzZO4IdtxT5wwUsLSv1jdYgk_Q0zueA5op_jB_EQTd2mLWwimdztA-6Cfc52l9HUsornFoX3ad1Pti1wZlc2aDPFeHc650hkvaQL5deDqObzXHrC2rCly5AYflPfn7oy3on0MahGQfbie-fwX_C0ZzmqjBDwA_5sbmATd3aovqqBD6SnDrLliYUIdm-dtm-LHhBb5iKdw">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+<span class="bg-tertiary text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-widest">Medical Care</span>
+</div>
+</div>
+<div class="p-8">
+<h5 class="text-2xl font-bold mb-4">康复训练监测</h5>
+<p class="text-on-surface-variant leading-relaxed mb-6">监测康复患者的肢体活动度（ROM），自动记录训练频次与动作合规性，辅助医生评估恢复情况。</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Footer Spacer -->
+<footer class="h-24"></footer>
+</main>
+
+
+
+
+</body></html>

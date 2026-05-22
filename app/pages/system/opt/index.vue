@@ -50,7 +50,7 @@
       </template>
       <template v-else>
         <!-- AIGC 区块 (已移除内容，暂隐藏) -->
-        <div class="section" v-if="aigcItems.length > 0">
+        <div class="section" v-if="visibleAigcItems.length > 0">
           <div class="section-header">
             <div class="section-icon-chip section-icon-chip--aigc">
               <span class="ai-material-symbols section-icon">auto_awesome</span>
@@ -80,7 +80,7 @@
             <div class="card-grid-scroll" ref="aigcList" @scroll="handleScroll('aigc')">
               <div
                 class="ai-card"
-                v-for="item in aigcItems"
+                v-for="item in visibleAigcItems"
                 :key="item.key"
                 @click="handleCardClick(item)"
               >
@@ -643,6 +643,7 @@ definePageMeta({
 const router = useRouter();
 const route = useRoute();
 const embedded = computed(() => route.query.embedded === "1");
+const isStudentAICenterView = computed(() => route.path === "/student/ai-center");
 const { locale, t } = useI18n();
 const { getAiList, createAi, updateAi, deleteAi, deleteOss, ssoLogin } = aiAdmin();
 const {
@@ -713,9 +714,14 @@ const aigcItems = ref<AICardItem[]>([
   },
   { key: "aiStory", label: "ai.aiStory", routePath: "/system/opt/story" },
   { key: "aiSong", label: "ai.aiSong", routePath: "/system/opt/music" },
-  // { key: "aiVideo", label: "ai.aiVideo", routePath: "/system/opt/video" },
-  { key: "aiVideo", label: "ai.aiVideo" },
 ]);
+const visibleAigcItems = computed(() => {
+  if (!isStudentAICenterView.value) {
+    return aigcItems.value;
+  }
+
+  return aigcItems.value.filter((item) => item.key !== "aiPainting" && item.key !== "aiSong");
+});
 
 // 视觉智能 数据
 const visionItems = ref<AICardItem[]>([
@@ -797,7 +803,7 @@ const behaviorItems = ref<AICardItem[]>([
     desc: "ai.gestureClassModelDesc",
     cover: aigcCover2,
   },
-  { key: "poseRecognition", label: "ai.poseRecognition" },
+  { key: "poseRecognition", label: "ai.poseRecognition", routePath: "/system/opt/pose" },
   { key: "gestureRecognition", label: "ai.gestureRecognition", routePath: "/system/opt/hand" },
   {
     key: "emotionRecognition",
@@ -820,45 +826,45 @@ const mlItems = ref<AICardItem[]>([
 
 const AI_CARD_COVER_MAP: Record<string, string> = {
   aiPainting:
-    "/images/ai-practice/practice-01-eb90e462.svg",
+    "/images/ai-practice/huatu.webp",
   aiStory:
-    "/images/ai-practice/practice-02-2aa5c253.svg",
+    "/images/ai-practice/gushi.webp",
   aiSong:
-    "/images/ai-practice/practice-03-10ed00a3.svg",
+    "/images/ai-practice/gequ.webp",
   aiVideo:
     "/images/ai-practice/practice-04-71172075.svg",
   imageClassModel:
-    "/images/ai-practice/practice-05-f6a05d9d.svg",
+    "/images/ai-practice/tuxiang.webp",
   faceRecognition:
-    "/images/ai-practice/practice-06-b311ccf2.svg",
+    "/images/ai-practice/renlian.webp",
   imageRecognition:
-    "/images/ai-practice/practice-07-0698f4e2.svg",
+    "/images/ai-practice/shibie.webp",
   handwrittenDigit:
-    "/images/ai-practice/practice-08-31ce93c4.svg",
+    "/images/ai-practice/shuzi.webp",
   doodleRecognition:
-    "/images/ai-practice/practice-09-ed29662c.svg",
+    "/images/ai-practice/tuya.webp",
   voiceClassModel:
-    "/images/ai-practice/practice-10-d1a9f616.svg",
+    "/images/ai-practice/yuyin.webp",
   speechSynthesis:
-    "/images/ai-practice/practice-11-1da4999c.svg",
+    "/images/ai-practice/yuyinhecheng.webp",
   atQA:
-    "/images/ai-practice/practice-12-c48396fd.svg",
+    "/images/ai-practice/screen.webp",
   smartQA:
     "/images/ai-practice/wenda.svg",
   speechTranscription:
-    "/images/ai-practice/practice-13-8cc3f4df.svg",
+    "/images/ai-practice/zhuanxie.webp",
   voiceprintRecognition:
-    "/images/ai-practice/practice-14-6d6e5f8d.svg",
+    "/images/ai-practice/tulin.webp",
   poseClassModel:
-    "/images/ai-practice/practice-15-a0fc8317.svg",
+    "/images/ai-practice/zitai.webp",
   gestureClassModel:
-    "/images/ai-practice/practice-16-3c20b186.svg",
+    "/images/ai-practice/shoushi.webp",
   poseRecognition:
-    "/images/ai-practice/practice-17-a5b3aeef.svg",
+    "/images/ai-practice/zitaishibie.webp",
   gestureRecognition:
-    "/images/ai-practice/practice-18-941e689d.svg",
+    "/images/ai-practice/shoushishibie.webp",
   emotionRecognition:
-    "/images/ai-practice/practice-19-ad61f826.svg",
+    "/images/ai-practice/qingxu.webp",
   mlProcess:
     "/images/ai-practice/practice-20-9b486d3f.svg",
   decisionTree:
@@ -866,7 +872,7 @@ const AI_CARD_COVER_MAP: Record<string, string> = {
   bigData:
     "/images/ai-practice/practice-22-2fa0b7b3.svg",
   turingTest:
-    "/images/ai-practice/practice-22-2fa0b7b3.svg",
+    "/images/ai-practice/tulin.png",
 };
 
 const getAICardCover = (item: AICardItem) =>
@@ -1033,6 +1039,7 @@ const AVAILABLE_AI_CARD_KEYS = new Set([
   "doodleRecognition",
   "emotionRecognition",
   "turingTest",
+  "poseRecognition",
   "gestureRecognition",
 ]);
 
@@ -1055,7 +1062,7 @@ const notifyEmbeddedHostToClose = () => {
 
 const findAIItemByKey = (key: string) => {
   const allItems = [
-    ...aigcItems.value,
+    ...visibleAigcItems.value,
     ...visionItems.value,
     ...languageItems.value,
     ...behaviorItems.value,
@@ -1701,6 +1708,15 @@ const handleCardClick = async (item: AICardItem) => {
   if (isComingSoon(item)) return;
 
   if (item.routePath) {
+    if (isStudentAICenterView.value) {
+      const [path, queryString = ""] = item.routePath.split("?");
+      const nextQuery = new URLSearchParams(queryString);
+      nextQuery.set("studentView", "1");
+      nextQuery.set("embedded", "1");
+      await router.push(`${path}?${nextQuery.toString()}`);
+      return;
+    }
+
     await router.push(item.routePath);
     return;
   }

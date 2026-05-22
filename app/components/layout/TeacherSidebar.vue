@@ -22,20 +22,50 @@
       </button>
     </nav>
 
-    <!-- 语言切换（测试用） -->
-    <div class="teacher2-lang-switch">
+    <div ref="langDropdownRef" class="teacher2-lang-switch">
       <button
         type="button"
-        class="teacher2-lang-btn"
-        :class="{ 'is-active': currentLocale === 'zh' }"
-        @click="switchLocale('zh')"
-      >中文</button>
-      <button
-        type="button"
-        class="teacher2-lang-btn"
-        :class="{ 'is-active': currentLocale === 'en' }"
-        @click="switchLocale('en')"
-      >EN</button>
+        class="teacher2-lang-trigger"
+        :aria-expanded="showLangDropdown ? 'true' : 'false'"
+        @click.stop="toggleLangDropdown"
+      >
+        <span class="teacher2-lang-trigger__value">{{ currentLanguageLabel }}</span>
+        <svg
+          class="teacher2-lang-trigger__arrow"
+          :class="{ 'is-open': showLangDropdown }"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+
+      <Transition name="teacher2-lang-dropdown">
+        <div v-if="showLangDropdown" class="teacher2-lang-dropdown">
+          <button
+            v-for="option in languageOptions"
+            :key="option.value"
+            type="button"
+            class="teacher2-lang-dropdown__item"
+            :class="{ 'is-active': currentLocale === option.value }"
+            @click.stop="switchLocale(option.value)"
+          >
+            <span>{{ option.label }}</span>
+            <svg
+              v-if="currentLocale === option.value"
+              class="teacher2-lang-dropdown__check"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+          </button>
+        </div>
+      </Transition>
     </div>
 
     <div class="teacher2-profile-wrap">
@@ -127,9 +157,22 @@ const router = useRouter();
 const { $i18n } = useNuxtApp();
 const { t } = useI18n();
 const currentLocale = computed(() => $i18n.locale.value);
+const languageOptions = [
+  { value: "zh", label: "中文" },
+  { value: "en", label: "English" },
+] as const;
+const currentLanguageLabel = computed(() => {
+  return languageOptions.find((item) => item.value === currentLocale.value)?.label || "中文";
+});
+const showLangDropdown = ref(false);
+const langDropdownRef = ref<HTMLElement | null>(null);
+const toggleLangDropdown = () => {
+  showLangDropdown.value = !showLangDropdown.value;
+};
 const switchLocale = (lang: 'zh' | 'en') => {
   $i18n.locale.value = lang;
   localStorage.setItem('locale', lang);
+  showLangDropdown.value = false;
 };
 const { user, logout } = useAuth();
 const { menuItems, loadMenus } = useTeacherNav();
@@ -558,6 +601,13 @@ const handleProfileClickOutside = (event: MouseEvent) => {
   ) {
     showProfileDropdown.value = false;
   }
+
+  if (
+    langDropdownRef.value &&
+    !langDropdownRef.value.contains(event.target as Node)
+  ) {
+    showLangDropdown.value = false;
+  }
 };
 
 onMounted(() => {
@@ -776,18 +826,21 @@ onBeforeUnmount(() => {
 }
 
 .teacher2-lang-switch {
-  display: flex;
-  gap: 4px;
+  position: relative;
   padding: 0 12px;
   margin-bottom: 8px;
 }
 
-.teacher2-lang-btn {
-  flex: 1;
+.teacher2-lang-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   border: 1px solid #dee3e5;
-  border-radius: 8px;
-  background: transparent;
-  padding: 6px 0;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 8px 12px;
   font-size: 12px;
   font-weight: 500;
   color: #5a6062;
@@ -795,16 +848,83 @@ onBeforeUnmount(() => {
   transition: all 0.2s ease;
 }
 
-.teacher2-lang-btn:hover {
+.teacher2-lang-trigger:hover {
   border-color: #005bc2;
+  color: #005bc2;
+  box-shadow: 0 8px 18px rgba(0, 91, 194, 0.08);
+}
+
+.teacher2-lang-trigger__value {
+  white-space: nowrap;
+}
+
+.teacher2-lang-trigger__arrow {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.teacher2-lang-trigger__arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.teacher2-lang-dropdown {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  padding: 6px;
+  border: 1px solid #e7edf4;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  z-index: 20;
+}
+
+.teacher2-lang-dropdown__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 10px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5a6062;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.teacher2-lang-dropdown__item:hover {
+  background: #f4f8ff;
   color: #005bc2;
 }
 
-.teacher2-lang-btn.is-active {
-  background: #005bc2;
-  border-color: #005bc2;
-  color: #fff;
+.teacher2-lang-dropdown__item.is-active {
+  background: #edf4ff;
+  color: #005bc2;
   font-weight: 600;
+}
+
+.teacher2-lang-dropdown__check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.teacher2-lang-dropdown-enter-active,
+.teacher2-lang-dropdown-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.teacher2-lang-dropdown-enter-from,
+.teacher2-lang-dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
 }
 
 @media (min-width: 1536px) {

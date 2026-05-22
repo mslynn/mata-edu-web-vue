@@ -1,117 +1,133 @@
 <template>
-  <div class="lessonsrecord-page flex-1 flex flex-col overflow-hidden">
-    <!-- 返回按钮 -->
-    <div class="shrink-0 max-w-[1100px] w-full mx-auto px-6 py-3">
-      <button
-        class="w-8 h-8 rounded-full bg-[#B8D4E8]/60 flex items-center justify-center hover:bg-[#B8D4E8] transition-colors"
-        @click="$router.back()"
-      >
-        <svg
-          class="w-5 h-5 text-gray-600"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
-      </button>
-    </div>
+  <div
+    ref="lessonsRecordPageRef"
+    class="lessonsrecord-page"
+    :style="pageAdaptiveStyle"
+  >
+    <div class="lessonsrecord-shell">
+      <div class="lessonsrecord-topbar">
+        <button class="lessonsrecord-back" type="button" @click="router.back()">
+          <svg
+            class="lessonsrecord-back__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          <span class="lessonsrecord-back__text">返回</span>
+        </button>
+      </div>
 
-    <div class="flex-1 overflow-y-auto px-6 pb-6">
-      <div class="max-w-[1100px] w-full mx-auto">
-        <!-- 课程封面轮播区 -->
-        <div class="relative mb-6 carousel-shell">
-          <div class="flex items-center relative z-[2]">
-            <!-- 左箭头 -->
-            <button
-              class="shrink-0 w-8 h-8 rounded-full bg-white shadow flex items-center justify-center hover:bg-gray-50 transition-colors z-10"
-              @click="scrollCarousel(-1)"
-            >
-              <svg
-                class="w-4 h-4 text-gray-500"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
+      <div class="lessonsrecord-main">
+        <section class="lessonsrecord-section">
+          <div class="lessonsrecord-section__header">
+            <h2 class="lessonsrecord-section__title">我的课程</h2>
+            <span class="lessonsrecord-section__underline"></span>
+          </div>
 
-            <!-- 轮播内容 -->
-            <div ref="carouselRef" class="flex-1 overflow-hidden mx-3 py-1">
-              <div v-if="isCarouselLoading" class="flex gap-4">
-                <div
-                  v-for="idx in 5"
-                  :key="`skeleton-${idx}`"
-                  class="shrink-0 w-[160px] h-[200px] rounded-lg skeleton-card"
-                  :class="idx === 1 ? 'scale-[1.06]' : ''"
-                ></div>
-              </div>
-              <div
-                v-else
-                class="flex gap-4 carousel-track"
-                :style="{ transform: `translateX(-${carouselOffset}px)` }"
+          <div class="carousel-shell">
+            <div class="carousel-frame">
+              <button
+                class="carousel-arrow"
+                type="button"
+                aria-label="上一门课程"
+                @click="scrollCarousel(-1)"
               >
+                <svg
+                  class="carousel-arrow__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+
+              <div ref="carouselRef" class="carousel-viewport">
+                <div v-if="isCarouselLoading" class="carousel-skeleton-list">
+                  <div
+                    v-for="idx in 5"
+                    :key="`skeleton-${idx}`"
+                    class="carousel-skeleton-card skeleton-card"
+                    :class="idx === 2 ? 'is-emphasis' : ''"
+                  ></div>
+                </div>
                 <div
-                  v-for="course in carouselCourses"
-                  :key="course.courseId"
-                  class="carousel-item shrink-0 w-[160px] cursor-pointer group"
-                  :class="
-                    String(course.courseId) === selectedCourseId
-                      ? 'carousel-item--active z-20'
-                      : 'carousel-item--inactive'
-                  "
-                  @click="selectCourse(String(course.courseId))"
+                  v-else-if="carouselCourses.length > 0"
+                  class="carousel-track"
+                  :class="carouselCourses.length <= 2 ? 'carousel-track--compact' : ''"
+                  :style="{ transform: `translateX(-${carouselOffset}px)` }"
                 >
                   <div
-                    class="course-card relative w-[160px] h-[200px] rounded-lg overflow-hidden shadow-md group-hover:shadow-lg transition-shadow"
+                    v-for="course in carouselCourses"
+                    :key="course.courseId"
+                    class="carousel-item"
                     :class="
                       String(course.courseId) === selectedCourseId
-                        ? 'course-card--active'
-                        : 'course-card--inactive'
+                        ? 'carousel-item--active'
+                        : 'carousel-item--inactive'
                     "
+                    @click="selectCourse(String(course.courseId))"
                   >
-                    <!-- 任务状态角标 -->
-                    <div v-if="course.taskStatus === 1" class="task-unsubmitted-badge">
-                      <span>任务未提交</span>
+                    <div
+                      class="course-card"
+                      :class="
+                        String(course.courseId) === selectedCourseId
+                          ? 'course-card--active'
+                          : 'course-card--inactive'
+                      "
+                    >
+                      <div v-if="course.taskStatus === 1" class="task-unsubmitted-badge">
+                        <span>任务未提交</span>
+                      </div>
+                      <div class="course-card__media" :class="course.bgClass">
+                        <img
+                          v-if="course.coverUrl"
+                          :src="course.coverUrl"
+                          alt=""
+                          class="course-card__image"
+                        />
+                        <div v-else class="course-card__placeholder">
+                          {{ course.title }}
+                        </div>
+                      </div>
                     </div>
-                    <!-- 封面图 -->
-                    <div class="relative w-full h-full" :class="course.bgClass">
-                      <img
-                        v-if="course.coverUrl"
-                        :src="course.coverUrl"
-                        alt=""
-                        class="absolute inset-0 w-full h-full object-cover"
-                      />
-                      <div class="absolute inset-0"></div>
-                    </div>
+                    <p class="course-card__caption">
+                      {{ course.title }}
+                    </p>
                   </div>
                 </div>
+                <div v-else class="lessonsrecord-empty-state lessonsrecord-empty-state--carousel">
+                  暂无课程
+                </div>
               </div>
-            </div>
 
-            <!-- 右箭头 -->
-            <button
-              class="shrink-0 w-8 h-8 rounded-full bg-white shadow flex items-center justify-center hover:bg-gray-50 transition-colors z-10"
-              @click="scrollCarousel(1)"
-            >
-              <svg
-                class="w-4 h-4 text-gray-500"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
+              <button
+                class="carousel-arrow"
+                type="button"
+                aria-label="下一门课程"
+                @click="scrollCarousel(1)"
               >
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </button>
+                <svg
+                  class="carousel-arrow__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <!-- 上课记录 / 课程测评 Tab -->
-        <div class="mb-3">
+        <div class="lessonsrecord-divider"></div>
+
+        <section class="lessonsrecord-panel">
           <div class="record-tabs">
             <button
               class="record-tab"
@@ -129,9 +145,8 @@
               课程测评
             </button>
           </div>
-        </div>
 
-        <div class="lesson-record-panel">
+          <div class="lesson-record-panel">
           <template v-if="activeTab === 'lessons'">
             <!-- 记录骨架屏 -->
             <div v-if="lessonRecordLoading && lessonSkeletonCount > 0" class="lesson-grid">
@@ -166,7 +181,35 @@
 
                 <h3 class="lesson-title">{{ record.title }}</h3>
 
-                <div class="lesson-meta">{{ record.teacher }} {{ record.time }}</div>
+                <div class="lesson-meta">
+                  <span class="lesson-meta__item">
+                    <svg
+                      class="lesson-meta__icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M20 21a8 8 0 1 0-16 0" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>{{ record.teacher }}</span>
+                  </span>
+                  <span class="lesson-meta__divider">|</span>
+                  <span class="lesson-meta__item">
+                    <svg
+                      class="lesson-meta__icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 3" />
+                    </svg>
+                    <span>{{ record.time }}</span>
+                  </span>
+                </div>
 
                 <span
                   class="lesson-task-tag"
@@ -180,7 +223,13 @@
                     v-for="(btn, bIdx) in record.actions"
                     :key="bIdx"
                     class="lesson-btn"
-                    :class="btn.primary ? 'lesson-btn--primary' : 'lesson-btn--secondary'"
+                    :class="
+                      btn.disabled
+                        ? 'lesson-btn--disabled'
+                        : btn.primary
+                          ? 'lesson-btn--primary'
+                          : 'lesson-btn--secondary'
+                    "
                     @click="handleLessonAction(btn, record)"
                   >
                     {{ btn.label }}
@@ -191,7 +240,7 @@
 
             <div
               v-else-if="!lessonRecordLoading"
-              class="h-[140px] rounded-lg border border-dashed border-gray-200 text-gray-400 text-sm flex items-center justify-center"
+              class="lessonsrecord-empty-state"
             >
               暂无上课记录
             </div>
@@ -199,7 +248,7 @@
 
           <div
             v-else-if="evaluationLoading"
-            class="h-[140px] rounded-lg border border-dashed border-gray-200 text-gray-400 text-sm flex items-center justify-center"
+            class="lessonsrecord-empty-state"
           >
             测评加载中...
           </div>
@@ -258,11 +307,12 @@
 
           <div
             v-else
-            class="h-[140px] rounded-lg border border-dashed border-gray-200 text-gray-400 text-sm flex items-center justify-center"
+            class="lessonsrecord-empty-state"
           >
             暂无课程测评
           </div>
         </div>
+        </section>
       </div>
     </div>
 
@@ -350,23 +400,66 @@ import StarRating from "~/components/ui/StarRating.vue";
 import { scoreToStars } from "~/utils/star-rating";
 
 definePageMeta({
-  layout: "default",
+  layout: "blank",
 });
 
 const { t } = useI18n();
 const { getStudentCourseList, getStudentChapterList, getStudentCourseTest } = student();
 const route = useRoute();
 const router = useRouter();
+const lessonsRecordPageRef = ref<HTMLElement | null>(null);
+let lessonsRecordResizeObserver: ResizeObserver | null = null;
+const lessonsRecordLayoutWidth = ref(1360);
 const activeTab = ref<"lessons" | "evaluation">(
   String(route.query.tab || "") === "evaluation" ? "evaluation" : "lessons"
 );
+
+const getLessonsRecordLayoutWidth = () => {
+  if (typeof window === "undefined") {
+    return 1360;
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0;
+  const pageClientWidth = lessonsRecordPageRef.value?.clientWidth || 0;
+  const outerWidth = window.outerWidth || 0;
+  const innerWidth = window.innerWidth || 0;
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360;
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter((width) => width > 0);
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth;
+  const boundedWidth = Math.min(referenceWidth, visibleWidth);
+
+  return Math.max(1280, Math.round(boundedWidth));
+};
+
+const syncLessonsRecordLayoutWidth = () => {
+  lessonsRecordLayoutWidth.value = getLessonsRecordLayoutWidth();
+};
+
+const lessonsRecordShellWidth = computed(() => {
+  if (lessonsRecordLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(lessonsRecordLayoutWidth.value))}px`;
+  }
+
+  return `${Math.min(
+    1920,
+    Math.max(1280, Math.round(lessonsRecordLayoutWidth.value * 0.9))
+  )}px`;
+});
+
+const pageAdaptiveStyle = computed(() => ({
+  "--lessonsrecord-shell-width": lessonsRecordShellWidth.value,
+}));
 
 // 轮播
 const carouselRef = ref<HTMLElement | null>(null);
 const carouselOffset = ref(0);
 const selectedCourseId = ref("");
-const carouselStep = 176;
-const carouselSidePadding = 12;
+const carouselCardWidth = 204;
+const carouselGap = 26;
+const carouselStep = carouselCardWidth + carouselGap;
+const carouselSidePadding = 0;
 const isCarouselLoading = ref(false);
 
 const getMaxOffset = () => {
@@ -378,11 +471,21 @@ const getMaxOffset = () => {
 };
 
 const scrollCarousel = (dir: number) => {
-  const maxOffset = getMaxOffset();
-  carouselOffset.value = Math.max(
-    0,
-    Math.min(maxOffset, carouselOffset.value + dir * carouselStep)
+  if (carouselCourses.value.length <= 1) return;
+
+  const currentIndex = carouselCourses.value.findIndex(
+    (item) => String(item.courseId) === selectedCourseId.value
   );
+  const safeCurrentIndex = currentIndex >= 0 ? currentIndex : 0;
+  const targetIndex = Math.max(
+    0,
+    Math.min(carouselCourses.value.length - 1, safeCurrentIndex + dir)
+  );
+  const targetCourse = carouselCourses.value[targetIndex];
+  if (!targetCourse) return;
+
+  selectedCourseId.value = String(targetCourse.courseId);
+  scrollToCourse(String(targetCourse.courseId));
 };
 
 const scrollToCourse = (courseId: string) => {
@@ -392,7 +495,7 @@ const scrollToCourse = (courseId: string) => {
   if (index < 0) return;
   const containerWidth = carouselRef.value?.clientWidth || 600;
   const maxOffset = getMaxOffset();
-  const cardCenter = index * carouselStep + 80 + carouselSidePadding;
+  const cardCenter = index * carouselStep + carouselCardWidth / 2 + carouselSidePadding;
   const targetOffset = cardCenter - containerWidth / 2;
   carouselOffset.value = Math.max(0, Math.min(maxOffset, targetOffset));
 };
@@ -413,10 +516,11 @@ const getInitialCourseId = (list: StudentCourseItem[]) => {
   ) {
     return externalCourseId;
   }
-  return list.length > 0 ? String(list[0].courseId) : "";
+  return list.length > 0 ? String(list[0]?.courseId || "") : "";
 };
 
 // 轮播课程背景渐变
+const defaultCourseBgClass = "from-teal-400 to-cyan-500";
 const bgClasses = [
   "from-teal-400 to-cyan-500",
   "from-purple-400 to-indigo-500",
@@ -436,6 +540,7 @@ interface StudentCourseItem {
 
 interface CarouselCourse {
   courseId: string | number;
+  title: string;
   coverUrl: string;
   taskStatus: number;
   bgClass: string;
@@ -450,9 +555,10 @@ interface LessonRecordItem {
   isLastLesson: boolean;
   taskStatus: 0 | 1 | 2 | 3;
   actions: {
-    type: "doTask" | "viewCourseResource";
+    type: "doTask" | "viewCourseResource" | "taskDone";
     label: string;
     primary: boolean;
+    disabled?: boolean;
   }[];
 }
 
@@ -487,7 +593,7 @@ const evaluationAnswerReadonly = ref(false);
 const resumeEvaluationRecord = ref<EvaluationRecordItem | null>(null);
 let lessonRecordRequestSeq = 0;
 let evaluationRequestSeq = 0;
-let evaluationCountdownTimer: ReturnType<typeof setInterval> | null = null;
+let evaluationCountdownTimer: number | null = null;
 const lessonSkeletonCount = computed(() => lessonRecords.value.length);
 const shownExamStartRecordIds = new Set<string>();
 const showEvaluationTab = computed(() => {
@@ -503,9 +609,10 @@ const loadStudentCourseList = async () => {
     const list = Array.isArray(data) ? data : [];
     carouselCourses.value = list.map((item: StudentCourseItem, index: number) => ({
       courseId: item.courseId,
+      title: String(item.courseName || `课程 ${index + 1}`),
       coverUrl: String(item.courseCoverUrl || ""),
       taskStatus: Number(item.taskStatus ?? 0),
-      bgClass: bgClasses[index % bgClasses.length],
+      bgClass: bgClasses[index % bgClasses.length] || defaultCourseBgClass,
     }));
     const initialCourseId = getInitialCourseId(list);
     selectedCourseId.value = initialCourseId;
@@ -609,6 +716,20 @@ const normalizeLessonRecord = (item: any, index: number): LessonRecordItem => {
               primary: false,
             },
           ]
+        : taskStatus === 3
+          ? [
+              {
+                type: "taskDone",
+                label: "任务已完成",
+                primary: true,
+                disabled: true,
+              },
+              {
+                type: "viewCourseResource",
+                label: t("lessonsRecord.viewCourseResource"),
+                primary: false,
+              },
+            ]
         : [
             {
               type: "viewCourseResource",
@@ -623,6 +744,7 @@ const handleLessonAction = (
   action: LessonRecordItem["actions"][number],
   record: LessonRecordItem
 ) => {
+  if (action.disabled) return;
   if (!selectedCourseId.value || !record.chapterId) return;
 
   if (action.type === "doTask") {
@@ -910,6 +1032,15 @@ const syncEvaluationRecordsByCourse = async (courseId: string) => {
 };
 
 onMounted(() => {
+  syncLessonsRecordLayoutWidth();
+  window.addEventListener("resize", syncLessonsRecordLayoutWidth);
+  window.visualViewport?.addEventListener("resize", syncLessonsRecordLayoutWidth);
+  if (window.ResizeObserver && lessonsRecordPageRef.value) {
+    lessonsRecordResizeObserver = new window.ResizeObserver(() => {
+      syncLessonsRecordLayoutWidth();
+    });
+    lessonsRecordResizeObserver.observe(lessonsRecordPageRef.value);
+  }
   loadStudentCourseList();
   evaluationCountdownTimer = window.setInterval(() => {
     nowTimestamp.value = Date.now();
@@ -917,6 +1048,10 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("resize", syncLessonsRecordLayoutWidth);
+  window.visualViewport?.removeEventListener("resize", syncLessonsRecordLayoutWidth);
+  lessonsRecordResizeObserver?.disconnect();
+  lessonsRecordResizeObserver = null;
   if (evaluationCountdownTimer) {
     clearInterval(evaluationCountdownTimer);
     evaluationCountdownTimer = null;
@@ -978,293 +1113,751 @@ watch(
 
 <style scoped>
 .lessonsrecord-page {
-  height: calc(100vh - 70px);
+  --lessonsrecord-min-width: 1280px;
+  --lessonsrecord-max-width: 1920px;
+  --lessonsrecord-shell-width: var(--lessonsrecord-min-width);
+  --lessonsrecord-side-padding: clamp(48px, 4vw, 92px);
+  min-width: var(--lessonsrecord-min-width);
+  min-height: 100vh;
+  overflow-x: auto;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lessonsrecord-page::-webkit-scrollbar,
+.carousel-viewport::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.lessonsrecord-page::-webkit-scrollbar-track,
+.carousel-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lessonsrecord-page::-webkit-scrollbar-thumb,
+.carousel-viewport::-webkit-scrollbar-thumb {
+  background-color: rgba(174, 179, 181, 0.32);
+  border-radius: 999px;
+}
+
+.lessonsrecord-shell {
+  width: min(
+    var(--lessonsrecord-max-width),
+    max(var(--lessonsrecord-min-width), calc(100% - (var(--lessonsrecord-side-padding) * 2)))
+  );
+  max-width: var(--lessonsrecord-shell-width);
+  min-width: var(--lessonsrecord-min-width);
+  margin: 0 auto;
+  padding: 18px 0 46px;
+  box-sizing: border-box;
+}
+
+.lessonsrecord-topbar {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 0 10px;
+}
+
+.lessonsrecord-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.lessonsrecord-back:hover {
+  color: #005bc2;
+}
+
+.lessonsrecord-back__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.lessonsrecord-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 26px;
+}
+
+.lessonsrecord-section__header {
+  margin-bottom: 16px;
+}
+
+.lessonsrecord-section__title {
+  margin: 0;
+  color: #111827;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.lessonsrecord-section__underline {
+  display: block;
+  width: 22px;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: #005bc2;
 }
 
 .carousel-shell {
-  padding-bottom: 14px;
+  position: relative;
+  min-height: 326px;
+  padding: 8px 12px 10px;
+}
+
+.carousel-frame {
+  position: relative;
+  padding: 0 52px;
+}
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border: 1px solid rgba(203, 213, 225, 0.86);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.98);
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.carousel-frame > .carousel-arrow:first-child {
+  left: 0;
+}
+
+.carousel-frame > .carousel-arrow:last-child {
+  right: 0;
+}
+
+.carousel-arrow:hover {
+  color: #005bc2;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(0, 91, 194, 0.12);
+}
+
+.carousel-arrow__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.carousel-viewport {
+  overflow: hidden;
+  padding: 20px 0 0;
+}
+
+.carousel-skeleton-list,
+.carousel-track {
+  display: flex;
+  width: max-content;
+  gap: 26px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin: 0 auto;
+  padding: 0 0 20px;
+  box-sizing: border-box;
+}
+
+.carousel-track--compact {
+  justify-content: center;
 }
 
 .carousel-track {
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-  padding: 4px 12px 4px 12px;
-  box-sizing: border-box;
+}
+
+.carousel-skeleton-card,
+.carousel-item {
+  width: 204px;
+  flex: 0 0 204px;
+}
+
+.carousel-skeleton-card {
+  height: 286px;
+  border-radius: 28px;
+}
+
+.carousel-skeleton-card.is-emphasis {
+  transform: scale(1.03);
 }
 
 .carousel-item {
+  cursor: pointer;
   transition: transform 220ms ease-out, opacity 220ms ease-out;
   transform-origin: center center;
-  will-change: transform, opacity;
 }
 
 .carousel-item--active {
-  transform: scale(1.06) translateZ(0);
+  transform: translateY(-8px) scale(1.08);
   opacity: 1;
+  z-index: 3;
 }
 
 .carousel-item--inactive {
-  transform: scale(0.95) translateZ(0);
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .course-card {
-  transition: border-color 360ms cubic-bezier(0.2, 0.9, 0.2, 1),
-    box-shadow 360ms cubic-bezier(0.2, 0.9, 0.2, 1);
-  border: 3px solid transparent;
+  position: relative;
+  width: 204px;
+  height: 276px;
+  overflow: hidden;
+  border: 1px solid rgba(191, 219, 254, 0.96);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #eaf3ff 0%, #dcecff 100%);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+  transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease;
+}
+
+.course-card--inactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 26px rgba(0, 91, 194, 0.1);
 }
 
 .course-card--active {
-  border-color: #ff9900;
-  box-shadow: 0 10px 20px rgba(255, 153, 0, 0.16), 0 4px 10px rgba(255, 153, 0, 0.12);
+  border-color: #005bc2;
+  box-shadow:
+    0 0 0 2px rgba(0, 91, 194, 0.22),
+    0 20px 38px rgba(0, 91, 194, 0.16);
 }
 
 .course-card--active::after {
   content: "";
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
-  bottom: -18px;
+  bottom: -16px;
   width: 0;
   height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  border-top: 14px solid #ff9900;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid #2f88ff;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 4px 10px rgba(0, 91, 194, 0.26));
 }
 
-.course-card--active::before {
-  content: "";
+.course-card__media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.course-card__image {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: -28px;
-  width: 18px;
-  height: 8px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.course-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px;
+  color: #33538c;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(125, 164, 255, 0.78) 0 22%, transparent 23%),
+    linear-gradient(180deg, #dfe9ff 0%, #edf3ff 100%);
+}
+
+.course-card__placeholder::before {
+  content: "";
+  width: 88px;
+  height: 88px;
   border-radius: 999px;
-  background: #ffb84d;
+  background: rgba(115, 149, 244, 0.28);
+}
+
+.course-card__caption {
+  margin: 16px 0 0;
+  color: #0f172a;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 700;
+  text-align: center;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: initial;
+  transition: color 0.2s ease;
+}
+
+.carousel-item--active .course-card__caption {
+  color: #005bc2;
+  font-weight: 800;
+  font-size: 15px;
 }
 
 .task-unsubmitted-badge {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 8px;
+  right: 8px;
   z-index: 10;
-  padding: 6px 20px 6px 14px;
+  padding: 4px 10px;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1;
   font-weight: 600;
-  background: linear-gradient(90deg, #ff5f8a 0%, #ff7eb7 100%);
-  clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
-  box-shadow: 0 6px 14px rgba(255, 95, 138, 0.34);
+  background: linear-gradient(90deg, #ff623d 0%, #ef3b2d 100%);
+  border-radius: 999px;
+  box-shadow: 0 8px 16px rgba(255, 111, 151, 0.16);
 }
 
-.lesson-record-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #5bd995 0%, #4dce86 100%);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
+.lessonsrecord-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(203, 213, 225, 0.78);
+}
+
+.lessonsrecord-panel {
+  overflow: visible;
+  background: transparent;
 }
 
 .record-tabs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 18px;
+  padding: 6px 0 0;
 }
 
 .record-tab {
-  min-width: 112px;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 10px 10px 0 0;
-  font-size: 14px;
+  min-width: 76px;
+  height: 24px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12px;
   line-height: 1;
   font-weight: 600;
   transition: all 0.2s ease;
 }
 
 .record-tab--active {
-  background: linear-gradient(180deg, #5bd995 0%, #4dce86 100%);
+  background: #005bc2;
   color: #ffffff;
-  box-shadow: 0 8px 18px rgba(77, 206, 134, 0.22);
+  border-color: #005bc2;
+  box-shadow: 0 12px 24px rgba(0, 91, 194, 0.14);
 }
 
 .record-tab--inactive {
-  background: #ffffff;
-  color: #4b5563;
-  border: 1px solid #dfe6ee;
-  border-bottom: none;
+  background: transparent;
+  color: #475569;
 }
 
 .lesson-record-panel {
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid #dfe6ee;
-  background: #eef2f5;
+  min-height: 254px;
+  padding: 12px 0 0;
+  border-top: 0;
+  background: transparent;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 372px);
+  gap: 18px;
+  justify-content: flex-start;
+  align-items: stretch;
 }
 
 .evaluation-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 396px));
+  grid-template-columns: repeat(auto-fit, 372px);
   gap: 18px;
-  align-items: start;
+  justify-content: flex-start;
+  align-items: stretch;
 }
 
+.lesson-card {
+  min-height: 128px;
+}
+
+.lesson-card,
 .evaluation-card {
   position: relative;
-  min-height: 230px;
-  padding: 26px 22px 20px;
-  border-radius: 16px;
-  border: 1px solid #e2e8ef;
+  padding: 14px 16px 14px;
+  border: 2px solid #2679ff;
+  border-radius: 24px;
   background: #ffffff;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(38, 121, 255, 0.06);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
 }
 
-.evaluation-title {
-  margin: 0;
-  color: #111827;
-  font-size: 18px;
-  line-height: 1.4;
-  font-weight: 600;
+.lesson-card:hover,
+.evaluation-card:hover {
+  transform: translateY(-2px);
+  border-color: #1269ea;
+  box-shadow: 0 16px 32px rgba(38, 121, 255, 0.1);
 }
 
-.evaluation-time {
-  margin-top: 18px;
-  color: #6f7e94;
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.evaluation-status {
-  margin-top: 22px;
-  width: fit-content;
-  min-width: 64px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 8px;
+.lesson-last-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 56px;
+  height: 20px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #edf4ff;
+  color: #005bc2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 10px;
   line-height: 1;
   font-weight: 600;
 }
 
-.evaluation-status--ongoing {
-  background: #ddf8d9;
-  color: #58c64e;
+.lesson-title,
+.evaluation-title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 800;
 }
 
-.evaluation-status--upcoming {
-  background: #e4f5ff;
-  color: #3ea8ff;
+.lesson-title {
+  margin-top: 4px;
+  padding-right: 64px;
 }
 
-.evaluation-status--finished {
-  background: #eceff3;
-  color: #a0acba;
+.lesson-meta,
+.evaluation-time {
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.7;
 }
 
-.evaluation-status--unfinished {
-  background: #fff0f0;
-  color: #ff6b6b;
-}
-
-.evaluation-footer {
-  margin-top: auto;
-  padding-top: 26px;
+.lesson-meta {
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 14px;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-.evaluation-actions {
-  display: flex;
-  justify-content: flex-end;
+.lesson-meta__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.evaluation-btn {
-  min-width: 104px;
-  height: 40px;
-  padding: 0 20px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ddf8df 0%, #cbeed0 100%);
-  color: #35c37a;
-  font-size: 14px;
+.lesson-meta__icon {
+  width: 12px;
+  height: 12px;
+  color: #94a3b8;
+  flex: 0 0 auto;
+}
+
+.lesson-meta__divider {
+  color: #cbd5e1;
+}
+
+.lesson-task-tag,
+.evaluation-status {
+  margin-top: 14px;
+  width: fit-content;
+  min-width: 50px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
   line-height: 1;
   font-weight: 600;
+}
+
+.lesson-task-tag--unfinished {
+  background: #fff1f1;
+  color: #ef4444;
+}
+
+.lesson-task-tag--partial {
+  background: #fff1df;
+  color: #f08b2b;
+}
+
+.lesson-task-tag--done {
+  background: #edf4ff;
+  color: #5b7ec7;
+}
+
+.lesson-task-tag--none {
+  background: #eef2f5;
+  color: #93a0ad;
+}
+
+.evaluation-status--unfinished {
+  background: #fff0f4;
+  color: #ff5f8d;
+}
+
+.evaluation-status--ongoing {
+  background: #e8f8ee;
+  color: #2fa36d;
+}
+
+.evaluation-status--finished {
+  background: #eef2f5;
+  color: #93a0ad;
+}
+
+.evaluation-status--upcoming {
+  background: #edf4ff;
+  color: #005bc2;
+}
+
+.lesson-actions,
+.evaluation-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lesson-btn,
+.evaluation-btn {
+  min-width: 102px;
+  height: 24px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 
+.lesson-btn--primary {
+  border: 1px solid #2f88ff;
+  background: #ffffff;
+  color: #005bc2;
+}
+
+.evaluation-btn {
+  border: 1px solid #005bc2;
+  background: #005bc2;
+  color: #ffffff;
+}
+
+.lesson-btn--primary:hover {
+  background: #f7fbff;
+  border-color: #005bc2;
+}
+
 .evaluation-btn:hover {
-  background: linear-gradient(180deg, #d1f4d8 0%, #bce8c3 100%);
+  background: #0050ab;
+  border-color: #0050ab;
+}
+
+.lesson-btn--secondary {
+  border: 1px solid #dbeafe;
+  background: #edf4ff;
+  color: #005bc2;
+}
+
+.lesson-btn--secondary:hover {
+  background: #e0eeff;
+  border-color: #c7ddff;
+}
+
+.lesson-btn--disabled {
+  border: 1px solid #dbe7f7;
+  background: #eef4fb;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.evaluation-actions,
+.evaluation-score-stars {
+  display: flex;
+  align-items: center;
 }
 
 .evaluation-score-stars {
-  margin-top: 22px;
+  margin-top: 18px;
+}
+
+.lessonsrecord-empty-state {
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: 24px;
+  border: 1px dashed rgba(148, 163, 184, 0.42);
+  border-radius: 24px;
+  background: #ffffff;
+  color: #7a838b;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.lessonsrecord-empty-state--carousel {
+  min-height: 214px;
+}
+
+.lesson-card--skeleton {
+  pointer-events: none;
+}
+
+.lesson-card--skeleton:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(146, 191, 255, 0.86);
+}
+
+.lesson-skeleton-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.lesson-skeleton-corner {
+  width: 54px;
+  height: 24px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+.lesson-skeleton-title {
+  width: 58%;
+  height: 20px;
+  border-radius: 10px;
+  margin-top: 18px;
+}
+
+.lesson-skeleton-meta {
+  width: 48%;
+  height: 14px;
+  border-radius: 10px;
+  margin-top: 14px;
+}
+
+.lesson-skeleton-tag {
+  width: 84px;
+  height: 28px;
+  border-radius: 999px;
+  margin-top: 16px;
+}
+
+.lesson-skeleton-actions {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.lesson-skeleton-btn {
+  width: 88px;
+  height: 32px;
+  border-radius: 999px;
+}
+
+.lesson-skeleton-btn--primary {
+  width: 76px;
+}
+
+.lesson-card--skeleton :deep(.el-skeleton__item) {
+  border-radius: inherit;
 }
 
 .evaluation-countdown-floating {
   position: fixed;
-  left: 44px;
+  left: 40px;
   bottom: 28px;
   z-index: 50;
-  min-height: 64px;
+  min-height: 60px;
   padding: 0 14px 0 18px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: linear-gradient(90deg, #79ec58 0%, #48d18b 100%);
-  box-shadow: 0 14px 24px rgba(72, 209, 139, 0.22);
+  background: linear-gradient(90deg, #2679ff 0%, #005bc2 100%);
+  box-shadow: 0 18px 28px rgba(0, 91, 194, 0.2);
 }
 
 .evaluation-countdown-label {
   color: #ffffff;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .evaluation-countdown-box {
-  min-width: 68px;
-  height: 54px;
+  min-width: 62px;
+  height: 48px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.98);
-  color: #4dd08a;
-  font-size: 30px;
+  color: #005bc2;
+  font-size: 26px;
   line-height: 1;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .evaluation-countdown-separator {
   color: #ffffff;
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1;
   font-weight: 700;
 }
 
 .evaluation-countdown-float-enter-active,
-.evaluation-countdown-float-leave-active {
+.evaluation-countdown-float-leave-active,
+.evaluation-resume-float-enter-active,
+.evaluation-resume-float-leave-active,
+.evaluation-start-modal-enter-active,
+.evaluation-start-modal-leave-active {
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -1277,29 +1870,29 @@ watch(
 .evaluation-resume-floating {
   position: fixed;
   left: 0;
-  bottom: 168px;
+  bottom: 156px;
   z-index: 55;
-  min-width: 164px;
-  height: 68px;
-  padding: 0 22px 0 26px;
-  border-radius: 0 34px 34px 0;
+  min-width: 160px;
+  height: 64px;
+  padding: 0 22px 0 24px;
+  border-radius: 0 32px 32px 0;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  background: linear-gradient(90deg, #79ec58 0%, #48d18b 100%);
+  gap: 12px;
+  background: linear-gradient(90deg, #2679ff 0%, #005bc2 100%);
   color: #ffffff;
-  box-shadow: 0 16px 30px rgba(73, 212, 138, 0.26);
+  box-shadow: 0 18px 32px rgba(0, 91, 194, 0.2);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .evaluation-resume-floating:hover {
   transform: translateX(6px);
-  box-shadow: 0 18px 34px rgba(73, 212, 138, 0.32);
+  box-shadow: 0 20px 36px rgba(0, 91, 194, 0.24);
 }
 
 .evaluation-resume-text {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1;
   font-weight: 700;
   white-space: nowrap;
@@ -1319,28 +1912,23 @@ watch(
 }
 
 .evaluation-resume-bar:nth-child(1) {
-  height: 18px;
+  height: 16px;
   animation-delay: 0s;
 }
 
 .evaluation-resume-bar:nth-child(2) {
-  height: 26px;
+  height: 24px;
   animation-delay: 0.12s;
 }
 
 .evaluation-resume-bar:nth-child(3) {
-  height: 22px;
+  height: 20px;
   animation-delay: 0.24s;
 }
 
 .evaluation-resume-bar:nth-child(4) {
-  height: 16px;
+  height: 14px;
   animation-delay: 0.36s;
-}
-
-.evaluation-resume-float-enter-active,
-.evaluation-resume-float-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .evaluation-resume-float-enter-from,
@@ -1373,17 +1961,18 @@ watch(
 .exam-start-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(12, 15, 16, 0.32);
 }
 
 .exam-start-modal {
   position: relative;
   z-index: 1;
   width: min(420px, calc(100vw - 32px));
-  border-radius: 16px;
-  background: #fff;
+  border-radius: 24px;
+  background: #ffffff;
   padding: 30px 34px 28px;
-  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+  border: 1px solid rgba(174, 179, 181, 0.18);
+  box-shadow: 0 24px 60px rgba(12, 15, 16, 0.16);
   text-align: center;
 }
 
@@ -1391,330 +1980,157 @@ watch(
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #999;
-  border-radius: 50%;
+  color: #8d9496;
+  border-radius: 999px;
   transition: all 0.2s ease;
 }
 
 .exam-start-close:hover {
-  background: #f5f5f5;
-  color: #666;
+  background: #f2f4f5;
+  color: #2e3335;
 }
 
 .exam-start-title {
   margin: 0;
-  color: #1f2937;
+  color: #202733;
   font-size: 18px;
   line-height: 1.4;
   font-weight: 700;
 }
 
 .exam-start-content {
-  margin-top: 40px;
+  margin-top: 30px;
 }
 
 .exam-start-line {
-  color: #374151;
-  font-size: 15px;
+  color: #5a6062;
+  font-size: 14px;
   line-height: 1.8;
 }
 
 .exam-start-btn {
   min-width: 130px;
   height: 40px;
-  margin-top: 36px;
+  margin-top: 32px;
   padding: 0 24px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #72e85d 0%, #66dd55 100%);
-  color: #fff;
-  font-size: 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2679ff 0%, #005bc2 100%);
+  color: #ffffff;
+  font-size: 14px;
   line-height: 1;
   font-weight: 600;
-  box-shadow: 0 10px 20px rgba(102, 221, 85, 0.22);
+  box-shadow: 0 12px 22px rgba(0, 91, 194, 0.18);
   transition: all 0.2s ease;
 }
 
 .exam-start-btn:hover {
-  background: linear-gradient(180deg, #67df56 0%, #5fd34f 100%);
-}
-
-.evaluation-start-modal-enter-active,
-.evaluation-start-modal-leave-active {
-  transition: opacity 0.2s ease;
+  background: linear-gradient(135deg, #1f70f2 0%, #0050ab 100%);
 }
 
 .evaluation-start-modal-enter-from,
 .evaluation-start-modal-leave-to {
   opacity: 0;
+  transform: translateY(8px);
 }
 
-.lesson-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
+@media (max-width: 1500px) {
+  .lessonsrecord-page {
+    --lessonsrecord-side-padding: 44px;
+  }
 
-.lesson-card {
-  position: relative;
-  min-height: 228px;
-  padding: 18px 18px 16px;
-  border-radius: 12px;
-  border: 1px solid #e2e8ef;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
-}
+  .lessonsrecord-shell {
+    padding-bottom: 28px;
+  }
 
-.lesson-card:hover {
-  transform: translateY(-4px);
-  border-color: #d5dfea;
-  box-shadow: 0 14px 24px rgba(15, 23, 42, 0.12);
-}
+  .lessonsrecord-main {
+    gap: 18px;
+  }
 
-.lesson-last-corner {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: 64px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 0 12px 0 12px;
-  background: #ddf0d6;
-  color: #53bf46;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  line-height: 1;
-  font-weight: 600;
-}
+  .carousel-shell {
+    min-height: 308px;
+    padding: 8px 0 8px;
+  }
 
-.lesson-title {
-  margin: 0;
-  color: #111827;
-  font-size: 20px;
-  line-height: 1.35;
-  font-weight: 600;
-  transform-origin: left top;
-  margin-bottom: 10px;
-  margin-top: 10px;
-}
+  .carousel-frame {
+    padding: 0 46px;
+  }
 
-.lesson-meta {
-  margin-bottom: 20px;
-  color: #6f7e94;
-  font-size: 16px;
-  line-height: 1.35;
+  .carousel-skeleton-list,
+  .carousel-track {
+    gap: 20px;
+  }
 
-  transform-origin: left top;
-}
+  .carousel-skeleton-card,
+  .carousel-item {
+    width: 188px;
+    flex-basis: 188px;
+  }
 
-.lesson-task-tag {
-  margin-top: 10px;
-  width: fit-content;
-  height: 34px;
-  padding: 10px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  line-height: 1;
-  font-weight: 400;
+  .course-card {
+    width: 188px;
+    height: 252px;
+    border-radius: 24px;
+  }
 
-  transform-origin: left top;
-}
+  .course-card__caption {
+    font-size: 13px;
+  }
 
-.lesson-task-tag--unfinished {
-  background: #ffd9ef;
-  color: #ff58ad;
-}
+  .record-tabs {
+    padding: 8px 0 0;
+  }
 
-.lesson-task-tag--partial {
-  background: #ffe8cc;
-  color: #fa8c16;
-}
+  .lesson-record-panel {
+    padding: 16px 0 0;
+  }
 
-.lesson-task-tag--done {
-  background: #e8f8ee;
-  color: #2fb96f;
-}
-
-.lesson-task-tag--none {
-  background: #eceff3;
-  color: #b5bcc7;
-}
-
-.lesson-actions {
-  margin-top: auto;
-  padding-top: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  flex-wrap: nowrap;
-}
-
-.lesson-btn {
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 8px;
-  font-size: 12px;
-  line-height: 1;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.lesson-btn--primary {
-  border: 1px solid #9fe5bf;
-  color: #35c37a;
-  background: #ffffff;
-}
-
-.lesson-btn--primary:hover {
-  background: #f5fff9;
-}
-
-.lesson-btn--secondary {
-  border: 1px solid #c6ead7;
-  color: #35c37a;
-  background: #ccefdc;
-}
-
-.lesson-btn--secondary:hover {
-  background: #bfe7d0;
-}
-
-.lesson-card--skeleton {
-  pointer-events: none;
-}
-
-.lesson-card--skeleton:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: #e2e8ef;
-}
-
-.lesson-skeleton-inner {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.lesson-skeleton-corner {
-  width: 64px;
-  height: 30px;
-  border-radius: 0 12px 0 12px;
-  margin-left: auto;
-}
-
-.lesson-skeleton-title {
-  width: 68%;
-  height: 22px;
-  border-radius: 8px;
-  margin-top: 14px;
-}
-
-.lesson-skeleton-meta {
-  width: 72%;
-  height: 14px;
-  border-radius: 8px;
-  margin-top: 12px;
-}
-
-.lesson-skeleton-tag {
-  width: 84px;
-  height: 34px;
-  border-radius: 10px;
-  margin-top: 12px;
-}
-
-.lesson-skeleton-actions {
-  margin-top: auto;
-  padding-top: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-}
-
-.lesson-skeleton-btn {
-  width: 86px;
-  height: 32px;
-  border-radius: 8px;
-}
-
-.lesson-skeleton-corner,
-.lesson-skeleton-title,
-.lesson-skeleton-meta,
-.lesson-skeleton-tag,
-.lesson-skeleton-btn {
-  overflow: hidden;
-}
-
-.lesson-card--skeleton :deep(.el-skeleton__item) {
-  border-radius: inherit;
-}
-
-.lesson-skeleton-btn--primary {
-  width: 78px;
-}
-
-@media (max-width: 1024px) {
   .lesson-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, 352px);
+    gap: 14px;
   }
 
   .evaluation-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, 352px);
+    gap: 14px;
+  }
+
+  .lesson-card,
+  .evaluation-card {
+    min-height: 208px;
+    padding: 14px 15px 14px;
+    border-radius: 24px;
+  }
+
+  .lesson-title,
+  .evaluation-title {
+    font-size: 14px;
+  }
+
+  .lesson-meta,
+  .evaluation-time {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+
+  .lesson-task-tag,
+  .evaluation-status {
+    margin-top: 16px;
+  }
+
+  .lesson-actions,
+  .evaluation-footer {
+    padding-top: 14px;
   }
 }
 
-@media (max-width: 768px) {
-  .lesson-record-panel {
-    padding: 12px;
-  }
-
-  .lesson-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .lesson-card {
-    min-height: 206px;
-    padding: 16px 14px 14px;
-  }
-
-  .lesson-title {
-    font-size: 29px;
-  }
-
-  .lesson-meta {
-    font-size: 27px;
-  }
-
-  .lesson-task-tag {
-    font-size: 24px;
-  }
-
-  .lesson-btn {
-    height: 30px;
-    padding: 0 10px;
-    font-size: 11px;
-    border-radius: 8px;
-  }
-
-  .lesson-skeleton-btn {
-    height: 30px;
-    border-radius: 8px;
+@media (max-width: 1199px) {
+  .lessonsrecord-shell {
+    min-width: 1280px;
   }
 }
 

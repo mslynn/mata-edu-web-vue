@@ -11,12 +11,13 @@
     "datacenter:capture:4k": "powershell -ExecutionPolicy Bypass -File .\\scripts\\capture-datacenter-large-screen.ps1 -Width 3840 -Height 2160",
     "dev": "set \"NODE_OPTIONS=--require=./scripts/nuxt-fs-watch-patch.cjs %NODE_OPTIONS%\"&& set CHOKIDAR_USEPOLLING=1&& set CHOKIDAR_INTERVAL=300&& nuxt dev --dotenv .env.development",
     "generate": "nuxt generate",
-    "preview": "nuxt preview --dotenv .env.production",
+    "preview": "set PORT=3002&& nuxt preview --dotenv .env.production",
     "translate": "node scripts/translation_tool.js",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
     "@mediapipe/hands": "^0.4.1675469240",
+    "@mediapipe/pose": "^0.5.1675469404",
     "@nuxtjs/i18n": "^10.2.1",
     "@pinia/nuxt": "^0.11.3",
     "@stomp/stompjs": "^7.2.1",
