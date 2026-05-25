@@ -2,11 +2,21 @@
   <div
     ref="storyPageRef"
     class="story-page"
-    :class="{ 'story-page--embedded': embedded }"
+    :class="{
+      'story-page--embedded': embedded,
+      'story-page--student': isStudentView,
+    }"
     :style="pageAdaptiveStyle"
   >
-    <div class="story-shell">
-      <header v-if="!embedded" class="story-header">
+    <div class="story-shell" :class="{ 'story-shell--student': isStudentView }">
+      <div v-if="isStudentView" class="story-student-topbar">
+        <button type="button" class="story-student-back" @click="goToAICenter">
+          <span class="material-symbols-outlined">arrow_back</span>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <header v-if="!embedded && !isStudentView" class="story-header">
         <div class="story-breadcrumb">
           <button
             type="button"
@@ -20,8 +30,8 @@
         </div>
       </header>
 
-      <main class="story-canvas">
-        <section class="story-hero">
+      <main class="story-canvas" :class="{ 'story-canvas--student': isStudentView }">
+        <section class="story-hero" :class="{ 'story-hero--student': isStudentView }">
           <div class="story-hero__image"></div>
           <div class="story-hero__shade"></div>
           <div class="story-hero__content">
@@ -34,8 +44,8 @@
           </div>
         </section>
 
-        <section class="story-workflow">
-          <div class="story-workflow__header">
+        <section class="story-workflow" :class="{ 'story-workflow--student': isStudentView }">
+          <div class="story-workflow__header" :class="{ 'story-workflow__header--student': isStudentView }">
             <div>
               <h2>{{ t("story.personalizeTitle") }}</h2>
               <p>{{ t("story.personalizeDesc") }}</p>
@@ -275,9 +285,11 @@ import { resolveStoryBookshelfCover } from "~/utils/storyBookshelfCover";
 const props = withDefaults(
   defineProps<{
     embedded?: boolean;
+    studentView?: boolean;
   }>(),
   {
     embedded: false,
+    studentView: false,
   }
 );
 
@@ -288,7 +300,10 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const { creatBook, getBookList, createAiChatChapters } = aiAdmin();
+const route = useRoute();
 const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
+const backToAICenterPath = computed(() => (isStudentView.value ? "/student/ai-center" : "/system/opt"));
 
 useHead({
   title: computed(() => t("story.heroTitle")),
@@ -429,8 +444,21 @@ const pageAdaptiveStyle = computed(() => ({
   "--story-hero-image": `url(${HERO_IMAGE})`,
 }));
 
+const buildStoryRouteQuery = (extraQuery: Record<string, string> = {}) => {
+  const nextQuery: Record<string, string> = { ...extraQuery };
+
+  if (isStudentView.value) {
+    nextQuery.studentView = "1";
+    if (String(route.query.embedded || "").trim() === "1") {
+      nextQuery.embedded = "1";
+    }
+  }
+
+  return nextQuery;
+};
+
 const goToAICenter = () => {
-  router.push("/system/opt");
+  router.push(backToAICenterPath.value);
 };
 
 const addKeyword = () => {
@@ -600,7 +628,7 @@ const normalizeBookshelfList = (rows: unknown): BookshelfItem[] => {
         date: formatBookshelfDate(
           pickByKeys(rowMap, ["createTime", "createdAt", "updateTime", "updatedAt", "time"])
         ),
-        coverUrl: resolveStoryBookshelfCover(item, index, title),
+        coverUrl: resolveStoryBookshelfCover(item, index, title) || "",
       };
     });
 };
@@ -645,9 +673,9 @@ const handleOpenBookshelfBook = async (book: BookshelfItem) => {
     }
     await router.push({
       path: "/system/opt/story/storyreading",
-      query: {
+      query: buildStoryRouteQuery({
         bookId: book.id,
-      },
+      }),
     });
   } catch (error) {
     console.error("story 打开书架故事失败:", error);
@@ -739,9 +767,9 @@ const handleGenerate = async () => {
 
     await router.push({
       path: "/system/opt/story/storyreading",
-      query: {
+      query: buildStoryRouteQuery({
         bookId,
-      },
+      }),
     });
   } catch (error) {
     console.error("story 创建故事书失败:", error);
@@ -824,9 +852,11 @@ onBeforeUnmount(() => {
 }
 
 .story-page {
-  min-height: calc(100vh - 70px);
+  min-height: 100vh;
   overflow: visible;
-  background: #f7f9fb;
+  background:
+    radial-gradient(circle at top left, rgba(165, 193, 255, 0.18), transparent 28%),
+    linear-gradient(180deg, #f8fbff 0%, #f5f8fb 48%, #f7f9fb 100%);
   color: #2d3337;
   font-family: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
@@ -850,6 +880,46 @@ onBeforeUnmount(() => {
   min-width: 1024px;
   margin: 0 auto;
   box-sizing: border-box;
+}
+
+.story-shell--student {
+  width: min(1920px, var(--story-shell-width), calc(100vw - 48px));
+  max-width: var(--story-shell-width);
+  min-width: 0;
+  padding: 24px 0 28px;
+}
+
+.story-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 40px;
+}
+
+.story-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.story-student-back:hover {
+  color: #005bc2;
+}
+
+.story-student-back .material-symbols-outlined {
+  width: auto;
+  height: auto;
+  font-size: 18px;
 }
 
 .story-header {
@@ -897,6 +967,10 @@ onBeforeUnmount(() => {
   padding: 0 40px 56px;
 }
 
+.story-canvas--student {
+  padding-bottom: 28px;
+}
+
 .story-hero {
   position: relative;
   width: 100%;
@@ -905,6 +979,11 @@ onBeforeUnmount(() => {
   border-radius: 40px;
   background: #0f172a;
   box-shadow: 0 24px 56px rgba(15, 23, 42, 0.1);
+}
+
+.story-hero--student {
+  border-radius: 36px;
+  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.08);
 }
 
 .story-hero__image {
@@ -990,12 +1069,22 @@ onBeforeUnmount(() => {
   margin-top: 48px;
 }
 
+.story-workflow--student {
+  margin-top: 36px;
+}
+
 .story-workflow__header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 32px;
+}
+
+.story-workflow__header--student {
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 2px;
 }
 
 .story-workflow__header h2 {
@@ -1044,6 +1133,32 @@ onBeforeUnmount(() => {
   border-radius: 32px;
   background: #ffffff;
   box-shadow: 0 12px 32px rgba(45, 51, 55, 0.045);
+}
+
+.story-page--student .story-grid {
+  gap: 20px;
+}
+
+.story-page--student .story-card {
+  border-color: rgba(191, 219, 254, 0.56);
+  box-shadow: 0 18px 40px rgba(29, 78, 145, 0.06);
+}
+
+.story-page--student .story-card__title-row {
+  margin-bottom: 28px;
+}
+
+.story-page--student .story-field input,
+.story-page--student .story-field textarea {
+  background: #f3f7fb;
+}
+
+.story-page--student .generate-button {
+  box-shadow: 0 18px 34px rgba(0, 91, 196, 0.16);
+}
+
+.story-page--student .story-bookshelf-modal__panel {
+  box-shadow: 0 32px 72px rgba(0, 91, 194, 0.12);
 }
 
 .story-card--character {
@@ -1636,8 +1751,14 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1360px) {
+  .story-shell--student {
+    width: min(1920px, var(--story-shell-width), calc(100vw - 40px));
+    padding-top: 20px;
+  }
+
   .story-canvas,
-  .story-header {
+  .story-header,
+  .story-student-topbar {
     padding-left: 32px;
     padding-right: 32px;
   }
@@ -1658,12 +1779,19 @@ onBeforeUnmount(() => {
     min-width: 0;
   }
 
+  .story-shell--student {
+    width: 100%;
+    min-width: 0;
+    padding-top: 18px;
+  }
+
   .story-page {
     min-height: 100vh;
   }
 
   .story-header,
-  .story-canvas {
+  .story-canvas,
+  .story-student-topbar {
     padding-left: 18px;
     padding-right: 18px;
   }
@@ -1686,6 +1814,10 @@ onBeforeUnmount(() => {
 @media (max-width: 768px) {
   .story-header {
     height: 64px;
+  }
+
+  .story-student-topbar {
+    margin-bottom: 10px;
   }
 
   .story-canvas {

@@ -7,7 +7,7 @@
   >
     <main class="graffiti-workbench-shell">
       <nav
-        v-if="!embedded"
+        v-if="!embedded && !isStudentView"
         class="graffiti-workbench-breadcrumb"
         :aria-label="t('graffitiWorkbench.breadcrumbAria')"
       >
@@ -16,6 +16,13 @@
           {{ t("graffitiWorkbench.back") }}
         </button>
       </nav>
+
+      <div v-if="!embedded && isStudentView" class="graffiti-workbench-student-topbar">
+        <button type="button" @click="handleBackToSpot">
+          <span class="material-symbols-outlined">chevron_left</span>
+          {{ t("common.back") }}
+        </button>
+      </div>
 
       <div class="graffiti-workbench-head">
         <h1>{{ t("graffitiWorkbench.title") }}</h1>
@@ -136,14 +143,16 @@ import { useDoodleRecognizer } from "~/composables/graffiti/useDoodleRecognizer"
 const props = withDefaults(
   defineProps<{
     embedded?: boolean;
+    studentView?: boolean;
   }>(),
   {
     embedded: false,
+    studentView: false,
   }
 );
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 type ProbabilityItem = {
@@ -155,8 +164,10 @@ type ProbabilityItem = {
 };
 
 const router = useRouter();
+const route = useRoute();
 const { t, locale } = useI18n();
 const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
 const workbenchPageRef = ref<HTMLElement | null>(null);
 const canvasBoardRef = ref<HTMLDivElement | null>(null);
 const workbenchLayoutWidth = ref(1360);
@@ -245,6 +256,17 @@ const workbenchShellWidth = computed(() => {
 const pageAdaptiveStyle = computed(() => ({
   "--graffiti-workbench-shell-width": workbenchShellWidth.value,
 }));
+
+const graffitiWorkbenchRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
 
 const { recognizeCanvas } = useDoodleRecognizer();
 const recognitionThreshold = 0.18;
@@ -461,7 +483,10 @@ const handleBackToSpot = async () => {
   if (embedded.value) {
     return;
   }
-  await router.push("/system/opt/graffiti/spot");
+  await router.push({
+    path: "/system/opt/graffiti/spot",
+    query: graffitiWorkbenchRouteQuery.value,
+  });
 };
 
 onMounted(async () => {
@@ -565,6 +590,11 @@ onBeforeUnmount(() => {
   gap: 6px;
   color: #7d8790;
   font-size: 13px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.graffiti-workbench-student-topbar {
   margin-bottom: 12px;
   flex-shrink: 0;
 }

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>手势识别 - AI智学云</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body { font-family: 'Plus Jakarta Sans', 'PingFang SC', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .no-line-rule { border: none !important; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#005bc4",
+                        "on-primary": "#f9f8ff",
+                        "primary-container": "#a5c1ff",
+                        "on-primary-container": "#003a81",
+                        "secondary": "#a53173",
+                        "on-secondary": "#fff7f8",
+                        "secondary-container": "#ffd8e7",
+                        "on-secondary-container": "#942265",
+                        "tertiary": "#006d4a",
+                        "on-tertiary": "#e6ffee",
+                        "tertiary-container": "#69f6b8",
+                        "on-tertiary-container": "#005a3c",
+                        "surface": "#f7f9fb",
+                        "on-surface": "#2d3337",
+                        "surface-variant": "#dde3e7",
+                        "on-surface-variant": "#596063",
+                        "outline": "#757c7f",
+                        "outline-variant": "#acb3b7",
+                        "surface-container-low": "#f1f4f6",
+                        "surface-container": "#eaeef1",
+                        "surface-container-high": "#e3e9ec",
+                        "surface-container-highest": "#dde3e7",
+                        "surface-container-lowest": "#ffffff",
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- SideNavBar Shell -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#f2f4f5] flex flex-col py-6 px-4 z-50 border-r border-slate-100">
+<div class="mb-8 px-4 flex items-center gap-3">
+<img alt="玛塔创想 AI 智学云" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0ug6rIAxaxOMYF5drDyLCHguFyzTM2Vz8pajVfAOv_fvKYsNjrTzXmGKef56f1_f5Ur_Xl4M54gdCnmIHjwbPJB1Wx4i015ttWl5Y10twpAkZ__XlKiEgrfdmr_tZmnezJoednCdbotDQFwKvMDh9rCFdEWU4W7eAtBRYInBfSa1wTgWFHwHcmNVoaO3EyYE3aqKjVLabbXzLtG5iuMsvAkpskHeJLBMGA2Dyd9_YirjmALLweeFd5o2XsiRdXBuPNJ8NzKzAg"/>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">home</span>
+<span class="text-sm font-medium">首页</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">group</span>
+<span class="text-sm font-medium">账号管理</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">menu_book</span>
+<span class="text-sm font-medium">课程中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">construction</span>
+<span class="text-sm font-medium">玛塔工具中心</span>
+</a>
+<!-- Active: AI实践中心 -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#005bc2] font-bold border-r-4 border-[#005bc2] bg-white/50 transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="text-sm">AI实践中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">insights</span>
+<span class="text-sm font-medium">学情中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">trending_up</span>
+<span class="text-sm font-medium">教师成长中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">emoji_events</span>
+<span class="text-sm font-medium">赛事中心</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-[#2e3335] hover:bg-[#dee3e5] transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">smart_toy</span>
+<span class="text-sm font-medium">AI助手</span>
+</a>
+</nav>
+<div class="mt-auto px-4 pt-6 border-t border-slate-200">
+<div class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-sm">
+<img alt="张老师" class="w-10 h-10 rounded-full bg-primary-container object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFpyGDyAPBoTYZAsaphMxDt6u-Fh9vVTZh_-LUH9fAPuQkXx1L8EqFBJ_fNFLMQXqZmfA1ND5eqTL8DJsgnETPZ8i-8Djug9o8_WY4ZebvlKRX01jiQqGAA6CDOic6RmensRUszDteoTqtjaUdr8YA7SCiuw1MlP6sX3cwgamGmdsMfhp6-TXDeTzaM97pcv1i76_BvV-EwAmKqNBGvGLHUVq-y5vSzwOHIbeKJ1vHyrK7dqQCv1GYWerQPjVILCvarqCM5UxZ1js"/>
+<div class="overflow-hidden">
+<p class="text-xs font-bold truncate">张老师</p>
+<p class="text-[10px] text-slate-500">特级教师</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 min-h-screen">
+<!-- Breadcrumb Navigation - Transparent and Clean -->
+<div class="flex items-center gap-2 px-[30px] h-16 text-on-surface-variant font-medium">
+<span class="text-sm">AI实践中心</span>
+<span class="material-symbols-outlined text-base">chevron_right</span>
+<span class="text-sm font-bold text-primary">手势识别</span>
+</div>
+<!-- Content Canvas -->
+<div class="pb-12 px-[30px] max-w-[1920px]">
+<!-- Hero Section -->
+<section class="grid grid-cols-12 gap-8 mb-12">
+<div class="col-span-12 text-white p-12 rounded-lg flex flex-col justify-between relative overflow-hidden shadow-[0_20px_60px_-15px_rgba(59,130,246,0.2)] min-h-[460px]" style="background-color: #0052D9;">
+<div class="relative z-10 my-auto">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 rounded-full text-xs font-bold tracking-wider mb-6">
+<span class="material-symbols-outlined text-sm">visibility</span>
+                            COMPUTER VISION AI
+                        </div>
+<h2 class="text-5xl font-extrabold mb-6 tracking-tight leading-tight">手势识别</h2>
+<p class="text-lg text-blue-50/80 max-w-xl leading-relaxed mb-10">
+                            基于领先的手部特征提取算法，实时追踪 21 个手部关键点。支持自定义手势学习与多手掌检测，为教学互动提供精准的视觉反馈。
+                        </p>
+<button class="px-8 py-4 bg-white text-[#0052D9] rounded-full font-bold text-lg shadow-xl hover:shadow-2xl transition-all hover:scale-105 active:scale-95">
+                            立即体验
+                        </button>
+</div>
+<div class="absolute right-0 top-0 h-full w-1/2 flex items-center justify-center pointer-events-none">
+<img alt="Hand Landmark Detection" class="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida/ADBb0ujC77x5QbZfzqJ8lWs8dHbHdevtu20IAicYar6GBABb1OMl00cj5kC8_0-ccBU0fBGj-Fb8WE33E_OY59m4lR3PvPZ0JNZxbYeXEnc5EDMjawaCIxpzHYdhkwHiTr2NIwxUBQEbTB7Xs5XmxNR80T0oLJknfUkQVMpS4p3JLob1z2aBzypYEIfBQ-90Zv7J_0XZ_yJ6tBlUABAFXW2jnOrkwwuaUzl5zhyTQOYcujUowQ78U7TQeZRY9Ww"/>
+</div>
+</div>
+</section>
+<!-- Application Scenarios Section -->
+<section>
+<div class="flex items-center gap-4 mb-10">
+<h3 class="text-2xl font-bold text-slate-800">应用场景</h3>
+<div class="h-px flex-1 bg-slate-200"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Scenario 1 -->
+<div class="bg-surface-container-lowest rounded-lg overflow-hidden border border-slate-100 group shadow-sm hover:shadow-2xl transition-all duration-300">
+<div class="h-56 relative overflow-hidden">
+<img alt="Virtual Interactive Education" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjTFFbO8TPDB7q4uHQ6yoGxdfH_l0GTAWYyMOf0Xd2MKDRYefDYtpV4izzR6_zPj2npLgCvMh2JVspGmcUY3Vhlt8oLNTKl2HNlmmXwK0_32YTJ_b-3R8Szg4VycD-ik7kipvAaPEJyZV7MCu0DP_wFCH5eFAat68Y3yOm4diqbOIknMs8IgNdgJzBZo1rYFBOc2c9stLpj2KQdu2zlaVyzz7q9Fd59DiyrdaSJEwzM7WjKnToV9MD0S2fyHih4gmU1mEfS-yKe5I"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<span class="px-3 py-1 bg-primary text-white text-[10px] font-bold rounded-full uppercase tracking-tighter">Interaction</span>
+</div>
+</div>
+<div class="p-8">
+<h5 class="text-xl font-bold mb-3">智能课件控制</h5>
+<p class="text-on-surface-variant text-sm leading-relaxed">老师无需受限于鼠标和翻页笔，通过凌空挥动即可实现课件翻页、缩放与重点标注，提升课堂讲解的连贯性。</p>
+</div>
+</div>
+<!-- Scenario 2 -->
+<div class="bg-surface-container-lowest rounded-lg overflow-hidden border border-slate-100 group shadow-sm hover:shadow-2xl transition-all duration-300">
+<div class="h-56 relative overflow-hidden">
+<img alt="Sign Language Aid" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2pjhiw8eomiTOVeqZM7p7nUzauKkMp72prW2KsGzsbEWc6jXBN68hNBlKN38ZDLSUStCu92NhL_c-307HcpWf-AUv4Nq9kcMJ66_z_qF7YsRiiwrSrwpoaLKcdho3j7P0_yNCk48YJH2JvmCYhrJwq0TgHXl_LwontSv7OfUQxR8TC0zhGVZKZF9eIale7--MTYqJ3QiE_WUFtdFJWrygIn0aRrr--JAcmirTDJdR1nV7M4B79kvDs3zb4f2mEWW5DH6ZTEZknyI"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<span class="px-3 py-1 bg-secondary text-white text-[10px] font-bold rounded-full uppercase tracking-tighter">Accessibility</span>
+</div>
+</div>
+<div class="p-8">
+<h5 class="text-xl font-bold mb-3">手语识别辅助</h5>
+<p class="text-on-surface-variant text-sm leading-relaxed">为特殊教育提供科技赋能。实时将手语转化为文字或语音，搭建起无障碍沟通的桥梁，让爱与科技同行。</p>
+</div>
+</div>
+<!-- Scenario 3 -->
+<div class="bg-surface-container-lowest rounded-lg overflow-hidden border border-slate-100 group shadow-sm hover:shadow-2xl transition-all duration-300">
+<div class="h-56 relative overflow-hidden">
+<img alt="Virtual Lab Experiment" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtpdLh4iSax0bDN9viKqwk3L2RKl1diGBiffmDDKERFVymheTm1QVpCZhFU_LDrA3PZgR9Gao05soBz9EmSU6SNmp45kpxEzb8WXQVz3mHOsIiQR2SoJehewIRPWXr_n4xkioeabqdaSIMgFLTYmw81mIuL4LvJBVZEwJ7p3BH3JSZMJ1PyCFKeXJZpZlb8_s00AWw9PPr7f8YBF8izC7xKPX36uMDiHKeaLxzE5u2ARukLnyd3EUsH5UtcSkbEwAAg8NOM41Lu4g"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<span class="px-3 py-1 bg-tertiary text-white text-[10px] font-bold rounded-full uppercase tracking-tighter">Virtual Lab</span>
+</div>
+</div>
+<div class="p-8">
+<h5 class="text-xl font-bold mb-3">虚拟实验交互</h5>
+<p class="text-on-surface-variant text-sm leading-relaxed">在虚拟实验室中，通过自然手势模拟抓取、倾倒药剂等精细动作。无需昂贵器材，也能获得身临其境的操作体验。</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

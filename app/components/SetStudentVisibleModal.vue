@@ -397,7 +397,7 @@ const handleConfirm = async () => {
 .modal-title {
   font-size: 16px;
   font-weight: 500;
-  color: #FF9900;
+  color: #005bc2;
 }
 
 .close-btn {
@@ -449,7 +449,7 @@ const handleConfirm = async () => {
   outline: none;
 }
 
-.search-box input:focus { border-color: #FF9900; }
+.search-box input:focus { border-color: #005bc2; }
 
 .search-icon {
   position: absolute;
@@ -458,7 +458,7 @@ const handleConfirm = async () => {
   transform: translateY(-50%);
   width: 18px;
   height: 18px;
-  color: #FF9900;
+  color: #005bc2;
 }
 
 .resource-tree {
@@ -482,7 +482,7 @@ const handleConfirm = async () => {
   width: 32px;
   height: 32px;
   border: 3px solid #f0f0f0;
-  border-top-color: #FF9900;
+  border-top-color: #005bc2;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-bottom: 12px;
@@ -687,11 +687,11 @@ const handleConfirm = async () => {
   transition: all 0.2s;
 }
 
-.btn-cancel:hover { border-color: #FF9900; color: #FF9900; }
+.btn-cancel:hover { border-color: #005bc2; color: #005bc2; background: #f4f8ff; }
 
 .btn-confirm {
   padding: 10px 40px;
-  background: #FF9900;
+  background: linear-gradient(135deg, #0c6ad6 0%, #005bc2 100%);
   border: none;
   border-radius: 20px;
   color: white;
@@ -700,7 +700,7 @@ const handleConfirm = async () => {
   transition: all 0.2s;
 }
 
-.btn-confirm:hover { background: #E68A00; }
+.btn-confirm:hover { background: linear-gradient(135deg, #095bb8 0%, #004da6 100%); }
 .btn-confirm:disabled { background: #ccc; cursor: not-allowed; }
 
 .item-checkbox {
@@ -717,8 +717,8 @@ const handleConfirm = async () => {
 }
 
 .item-checkbox.checked {
-  background: #FF9900;
-  border-color: #FF9900;
+  background: #005bc2;
+  border-color: #005bc2;
 }
 
 .item-checkbox.disabled {

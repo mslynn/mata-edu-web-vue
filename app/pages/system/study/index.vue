@@ -34,7 +34,135 @@
         </button>
       </div>
 
-      <div class="filter-bar">
+      <div v-if="activeTab === 'report' && isClassPage && !isStudentSelfView" class="study-report-page">
+        <div class="study-report-filter-row">
+          <div class="study-report-filter study-report-filter--target">
+            <div
+              ref="targetPickerRef"
+              class="class-target-picker"
+            >
+              <button
+                type="button"
+                class="class-target-trigger"
+                :class="{ open: isCascadeTargetOpen }"
+                @click="toggleCascadeTargetOpen"
+              >
+                <span class="class-target-text">{{ selectedTargetLabel }}</span>
+                <svg
+                  class="class-target-arrow"
+                  :class="{ open: isCascadeTargetOpen }"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4.25 9.5L8 5.75L11.75 9.5"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div
+                v-if="isCascadeTargetOpen"
+                class="class-target-dropdown"
+              >
+                <div class="class-target-groups">
+                  <button
+                    v-for="group in classTargetGroups"
+                    :key="group.value"
+                    type="button"
+                    class="class-target-group"
+                    :class="{ active: selectedClassGroup === group.value }"
+                    @click="selectClassGroup(group.value)"
+                  >
+                    <span>{{ group.label }}</span>
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M6 4L10 8L6 12"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="class-target-options">
+                  <button
+                    v-for="option in activeClassGroup?.children || []"
+                    :key="option.value"
+                    type="button"
+                    class="class-target-option"
+                    :class="{ active: selectedTarget === option.value }"
+                    @click="selectCascadeTarget(option)"
+                  >
+                    <span>{{ option.label }}</span>
+                    <svg
+                      v-if="selectedTarget === option.value"
+                      class="class-target-check"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3.5 8.25L6.5 11.25L12.5 5.25"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="study-report-filter">
+            <MSelect
+              v-model="selectedReportCourseId"
+              :options="classCourseOptions"
+              value-key="value"
+              label-key="label"
+              :placeholder="studyReportCoursePlaceholder"
+              class="study-filter-select study-report-select"
+            />
+          </div>
+
+          <div class="study-report-filter">
+            <MSelect
+              v-model="selectedStudyReportId"
+              :options="studyReportSelectOptions"
+              value-key="value"
+              label-key="label"
+              :placeholder="t('study.homePage.reportPage.selectReportPlaceholder')"
+              class="study-filter-select study-report-select"
+            />
+          </div>
+
+          <button
+            type="button"
+            class="study-report-search-btn"
+            @click="handleSearchStudyReport"
+          >
+            {{ t("study.homePage.reportPage.search") }}
+          </button>
+
+          <button
+            type="button"
+            class="study-report-generate-btn"
+            @click="openGenerateStudyReportModal"
+          >
+            {{ t("study.homePage.reportPage.generateButton") }}
+          </button>
+        </div>
+      </div>
+
+      <div v-else class="filter-bar">
         <div v-if="!isStudentSelfView" class="filter-group">
           <span class="filter-label">{{ t("study.homePage.pageLabel") }}</span>
           <div class="filter-control-mselect">
@@ -231,7 +359,7 @@
         </div>
       </div>
 
-      <div class="metric-grid">
+      <div v-if="activeTab !== 'report'" class="metric-grid">
         <article
           v-for="metric in displayMetrics"
           :key="metric.label"
@@ -247,6 +375,7 @@
       </div>
 
       <div
+        v-if="activeTab !== 'report'"
         class="main-grid"
         :class="{
           'main-grid-school': activeTab === 'data' && isSchoolPage,
@@ -687,7 +816,7 @@
         </section>
       </div>
 
-      <div class="bottom-grid">
+      <div v-if="activeTab !== 'report'" class="bottom-grid">
         <section class="panel">
           <div class="panel-header">
             <div class="panel-title">{{ displayAttendanceTitle }}</div>
@@ -1186,6 +1315,90 @@
       </Teleport>
     </div>
 
+    <Teleport to="body">
+      <div
+        v-if="showGenerateStudyReportModal"
+        class="study-report-modal-mask"
+        @click.self="closeGenerateStudyReportModal"
+      >
+        <div class="study-report-modal">
+          <button
+            type="button"
+            class="study-report-modal__close"
+            @click="closeGenerateStudyReportModal"
+            aria-label="关闭"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <div class="study-report-modal__header">
+            <h3>{{ t("study.homePage.reportPage.modal.title") }}</h3>
+          </div>
+
+          <div class="study-report-modal__body">
+            <p>{{ t("study.homePage.reportPage.modal.desc1") }}</p>
+            <p>{{ t("study.homePage.reportPage.modal.desc2") }}</p>
+            <p class="study-report-modal__tip">{{ t("study.homePage.reportPage.modal.tip1") }}</p>
+            <p class="study-report-modal__tip">{{ t("study.homePage.reportPage.modal.tip2") }}</p>
+
+            <div class="study-report-modal__form">
+              <MSelect
+                v-model="generateStudyReportForm.classValue"
+                :options="generateStudyReportClassOptions"
+                value-key="value"
+                label-key="label"
+                :placeholder="t('study.homePage.reportPage.modal.selectClassPlaceholder')"
+                class="study-filter-select study-report-modal__select"
+              />
+
+              <MSelect
+                v-model="generateStudyReportForm.courseValue"
+                :options="generateStudyReportCourseOptions"
+                value-key="value"
+                label-key="label"
+                :placeholder="t('study.homePage.reportPage.modal.selectCoursePlaceholder')"
+                class="study-filter-select study-report-modal__select"
+              />
+
+              <MSelect
+                v-model="generateStudyReportForm.stageValue"
+                :options="generateStudyReportStageOptions"
+                value-key="value"
+                label-key="label"
+                :placeholder="t('study.homePage.reportPage.modal.selectStagePlaceholder')"
+                class="study-filter-select study-report-modal__select"
+              />
+            </div>
+          </div>
+
+          <div class="study-report-modal__footer">
+            <button
+              type="button"
+              class="study-report-modal__btn study-report-modal__btn--ghost"
+              @click="closeGenerateStudyReportModal"
+            >
+              {{ t("common.cancel") }}
+            </button>
+            <button
+              type="button"
+              class="study-report-modal__btn study-report-modal__btn--primary"
+              @click="handleGenerateStudyReport"
+            >
+              {{ t("study.homePage.reportPage.modal.generate") }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
     <SemesterSettingsModal
       v-model="showSemesterSettingsModal"
       :items="semesterItems"
@@ -1214,6 +1427,7 @@ import type {
 
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import VChart from "vue-echarts";
+import { ElMessage } from "element-plus";
 import { use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { BarChart, LineChart, PieChart, RadarChart } from "echarts/charts";
@@ -1516,6 +1730,25 @@ interface DashboardConfig {
   practice: RatioItem[];
 }
 
+interface StudyReportHighlightItem {
+  label: string;
+  value: string;
+}
+
+interface StudyReportCardItem {
+  id: string;
+  title: string;
+  summary: string;
+  date: string;
+  classValue: string;
+  classLabel: string;
+  courseValue: string;
+  courseLabel: string;
+  stageValue: string;
+  stageLabel: string;
+  highlights: StudyReportHighlightItem[];
+}
+
 const tabs = computed<Array<{ key: DashboardTab; label: string }>>(() => [
   { key: "data", label: t("study.homePage.tabs.data") },
   { key: "report", label: t("study.homePage.tabs.report") },
@@ -1800,9 +2033,61 @@ const selectedStudentExerciseCourseId = ref(SCHOOL_ALL_COURSE_VALUE);
 const selectedStudentTaskCourseId = ref(SCHOOL_ALL_COURSE_VALUE);
 const selectedCourse = ref("");
 const selectedDateRange = ref<[string, string]>(["2021-04-27", today]);
+const selectedReportCourseId = ref(SCHOOL_ALL_COURSE_VALUE);
+const selectedStudyReportId = ref("");
 const isCascadeTargetOpen = ref(false);
 const showBackToTop = ref(false);
+const showGenerateStudyReportModal = ref(false);
 const targetPickerRef = ref<HTMLElement | null>(null);
+
+const generateStudyReportForm = reactive({
+  classValue: "",
+  courseValue: "",
+  stageValue: "",
+});
+
+const generateStudyReportStageOptions = computed<OptionItem[]>(() => [
+  { label: t("study.homePage.reportPage.stages.chapter1"), value: "chapter1" },
+  { label: t("study.homePage.reportPage.stages.midterm"), value: "midterm" },
+  { label: t("study.homePage.reportPage.stages.final"), value: "final" },
+]);
+
+const studyReportCards = ref<StudyReportCardItem[]>([
+  {
+    id: "report-2026-spring-a",
+    title: "1年级A1班春季阶段学情报告",
+    summary: "整体课堂投入较好，任务完成率稳定，建议继续加强创作表达与问题拆解能力。",
+    date: "2026-03-10",
+    classValue: "class-a1",
+    classLabel: "1年级 / 1年级A1 / 李一",
+    courseValue: "ai-python-exp",
+    courseLabel: "AI的幕后英雄-Python（体验课）",
+    stageValue: "chapter1",
+    stageLabel: "第一章",
+    highlights: [
+      { label: "任务完成率", value: "89%" },
+      { label: "课堂互动度", value: "82%" },
+      { label: "重点关注学生", value: "3人" },
+    ],
+  },
+  {
+    id: "report-2026-spring-b",
+    title: "创新实验班项目学习报告",
+    summary: "班级在项目合作与作品产出上表现突出，但知识迁移速度存在分层差异。",
+    date: "2026-03-08",
+    classValue: "class-lab",
+    classLabel: "2年级 / 创新实验班 / 张老师",
+    courseValue: "ai-lab",
+    courseLabel: "AI未来实验室（硬件版）",
+    stageValue: "midterm",
+    stageLabel: "期中阶段",
+    highlights: [
+      { label: "作品完成度", value: "93%" },
+      { label: "协作表现", value: "88%" },
+      { label: "重点关注学生", value: "2人" },
+    ],
+  },
+]);
 
 if (import.meta.client) {
   watch(
@@ -5566,6 +5851,126 @@ const selectedTargetLabel = computed(() => {
   );
 });
 
+const studyReportCoursePlaceholder = computed(() =>
+  classCourseOptions.value.length
+    ? t("study.homePage.selectCoursePlaceholder")
+    : t("study.homePage.selectCourse")
+);
+
+const filteredStudyReportCards = computed(() => {
+  return studyReportCards.value.filter((item) => {
+    const matchesClass = !selectedTarget.value || item.classValue === selectedTarget.value;
+    const matchesCourse =
+      !selectedReportCourseId.value ||
+      selectedReportCourseId.value === SCHOOL_ALL_COURSE_VALUE ||
+      item.courseValue === selectedReportCourseId.value;
+    return matchesClass && matchesCourse;
+  });
+});
+
+const studyReportSelectOptions = computed<OptionItem[]>(() =>
+  filteredStudyReportCards.value.map((item) => ({
+    label: item.title,
+    value: item.id,
+  }))
+);
+
+const selectedStudyReportCard = computed(() => {
+  const firstItem = filteredStudyReportCards.value[0] || null;
+  if (!selectedStudyReportId.value) {
+    return firstItem;
+  }
+  return (
+    filteredStudyReportCards.value.find((item) => item.id === selectedStudyReportId.value) ||
+    firstItem
+  );
+});
+
+const generateStudyReportClassOptions = computed<OptionItem[]>(() =>
+  classTargetGroups.value.flatMap((group) =>
+    group.children.map((item) => ({
+      label: `${group.label} / ${item.label}`,
+      value: item.value,
+    }))
+  )
+);
+
+const generateStudyReportCourseOptions = computed<OptionItem[]>(() =>
+  classCourseOptions.value.filter((item) => item.value !== SCHOOL_ALL_COURSE_VALUE)
+);
+
+const openGenerateStudyReportModal = () => {
+  generateStudyReportForm.classValue =
+    selectedTarget.value || generateStudyReportClassOptions.value[0]?.value || "";
+  generateStudyReportForm.courseValue =
+    selectedReportCourseId.value && selectedReportCourseId.value !== SCHOOL_ALL_COURSE_VALUE
+      ? selectedReportCourseId.value
+      : generateStudyReportCourseOptions.value[0]?.value || "";
+  generateStudyReportForm.stageValue = generateStudyReportStageOptions.value[0]?.value || "";
+  showGenerateStudyReportModal.value = true;
+};
+
+const closeGenerateStudyReportModal = () => {
+  showGenerateStudyReportModal.value = false;
+};
+
+const handleSearchStudyReport = () => {
+  const matched = filteredStudyReportCards.value[0];
+  selectedStudyReportId.value = matched?.id || "";
+};
+
+const handleGenerateStudyReport = () => {
+  if (!generateStudyReportForm.classValue) {
+    ElMessage.warning(t("study.homePage.reportPage.modal.selectClassPlaceholder"));
+    return;
+  }
+
+  if (!generateStudyReportForm.courseValue) {
+    ElMessage.warning(t("study.homePage.reportPage.modal.selectCoursePlaceholder"));
+    return;
+  }
+
+  if (!generateStudyReportForm.stageValue) {
+    ElMessage.warning(t("study.homePage.reportPage.modal.selectStagePlaceholder"));
+    return;
+  }
+
+  const classOption = generateStudyReportClassOptions.value.find(
+    (item) => item.value === generateStudyReportForm.classValue
+  );
+  const courseOption = generateStudyReportCourseOptions.value.find(
+    (item) => item.value === generateStudyReportForm.courseValue
+  );
+  const stageOption = generateStudyReportStageOptions.value.find(
+    (item) => item.value === generateStudyReportForm.stageValue
+  );
+
+  const newReport: StudyReportCardItem = {
+    id: `report-${Date.now()}`,
+    title: `${classOption?.label || "班级"}${stageOption?.label || ""}${t("study.homePage.reportPage.generatedSuffix")}`,
+    summary: t("study.homePage.reportPage.generatedSummary"),
+    date: new Date().toISOString().slice(0, 10),
+    classValue: generateStudyReportForm.classValue,
+    classLabel: classOption?.label || "",
+    courseValue: generateStudyReportForm.courseValue,
+    courseLabel: courseOption?.label || "",
+    stageValue: generateStudyReportForm.stageValue,
+    stageLabel: stageOption?.label || "",
+    highlights: [
+      { label: t("study.homePage.reportPage.highlights.taskCompletion"), value: "86%" },
+      { label: t("study.homePage.reportPage.highlights.interaction"), value: "79%" },
+      { label: t("study.homePage.reportPage.highlights.focusStudents"), value: "2人" },
+    ],
+  };
+
+  studyReportCards.value = [newReport, ...studyReportCards.value];
+  selectedTarget.value = generateStudyReportForm.classValue;
+  selectedReportCourseId.value = generateStudyReportForm.courseValue;
+  selectedStudyReportId.value = newReport.id;
+  closeGenerateStudyReportModal();
+  ElMessage.success(t("study.homePage.reportPage.modal.generateSuccess"));
+};
+
 const completionRate = computed(() => {
   if (activeTab.value === "data" && isClassPage.value) {
     return classTeachingProgress.value?.completionRate ?? 0;
@@ -6160,6 +6565,231 @@ onUnmounted(() => {
 
 .dashboard-shell {
   width: 100%;
+}
+
+.study-report-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.study-report-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.study-report-filter {
+  width: 296px;
+  min-width: 220px;
+}
+
+.study-report-filter--target {
+  width: 332px;
+}
+
+.study-report-select {
+  width: 100%;
+}
+
+.study-report-search-btn,
+.study-report-generate-btn {
+  min-width: 108px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.study-report-search-btn {
+  background: #32a8ee;
+  color: #ffffff;
+}
+
+.study-report-generate-btn {
+  margin-left: auto;
+  background: linear-gradient(135deg, #ff6b98 0%, #ff4e84 100%);
+  color: #ffffff;
+}
+
+.study-report-search-btn:hover,
+.study-report-generate-btn:hover {
+  transform: translateY(-1px);
+}
+
+.study-report-detail-card {
+  padding: 28px 30px;
+  border: 1px solid #e6edf7;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+  box-shadow: 0 16px 32px rgba(31, 41, 55, 0.06);
+}
+
+.study-report-detail-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.study-report-detail-card__header h3 {
+  margin: 0 0 8px;
+  color: #1f2937;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.study-report-detail-card__header p {
+  margin: 0;
+  max-width: 760px;
+  color: #667085;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.study-report-detail-card__date {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.study-report-detail-card__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.study-report-highlight {
+  min-height: 110px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #f7faff;
+  border: 1px solid #e2ebf7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.study-report-highlight span {
+  color: #718198;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.study-report-highlight strong {
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.study-report-empty-state {
+  min-height: 520px;
+}
+
+.study-report-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.study-report-modal {
+  position: relative;
+  width: min(616px, calc(100vw - 32px));
+  padding: 30px 56px 32px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22);
+}
+
+.study-report-modal__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #7b8794;
+  cursor: pointer;
+}
+
+.study-report-modal__close svg {
+  width: 24px;
+  height: 24px;
+}
+
+.study-report-modal__header {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.study-report-modal__header h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.study-report-modal__body p {
+  margin: 0 0 10px;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.study-report-modal__tip {
+  color: #ef5a7a !important;
+}
+
+.study-report-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.study-report-modal__select {
+  width: 100%;
+}
+
+.study-report-modal__footer {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin-top: 34px;
+}
+
+.study-report-modal__btn {
+  min-width: 144px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.study-report-modal__btn--ghost {
+  border: 1px solid #8fd1ff;
+  background: #ffffff;
+  color: #32a8ee;
+}
+
+.study-report-modal__btn--primary {
+  border: none;
+  background: linear-gradient(135deg, #32a8ee 0%, #2b8ee8 100%);
+  color: #ffffff;
 }
 
 .top-tabs {

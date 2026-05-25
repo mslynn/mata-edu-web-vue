@@ -23,8 +23,8 @@
             >
               {{ t(cancelText) }}
             </button>
-            <button 
-              class="modal-btn modal-btn-confirm hover:opacity-90 transition-all" 
+            <button
+              class="modal-btn modal-btn-confirm hover:opacity-90 transition-all"
               @click="handleConfirm"
             >
               {{ t(confirmText) }}

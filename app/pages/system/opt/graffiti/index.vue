@@ -8,9 +8,14 @@
 -->
 
 <script setup lang="ts">
+const route = useRoute();
+
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
-await navigateTo("/system/opt/graffiti/spot", { replace: true });
+await navigateTo({
+  path: "/system/opt/graffiti/spot",
+  query: route.query,
+}, { replace: true });
 </script>

@@ -1843,6 +1843,44 @@
     "reviewed": "Reviewed",
     "unfinishedTag": "Unfinished"
   },
+  "studentCenterPage": {
+    "back": "Back",
+    "toolTitle": "Tool Center",
+    "toolSubtitle": "Smart teaching tools that unlock endless creativity",
+    "aiTitle": "AI Practice Center",
+    "aiSubtitle": "Help machines become smarter through machine learning",
+    "toolDescriptions": {
+      "vincibot": "A visual programming environment designed for VinciBot",
+      "nous": "An introductory tool for deep learning and neuroscience",
+      "talemap": "Blends programming with interactive story creation"
+    }
+  },
+  "studentHome": {
+    "notificationTitle": "Class has started!",
+    "notificationClassFallback": "Classroom",
+    "notificationDesc": "{className} is now in progress",
+    "welcomeBack": "Welcome back",
+    "classmateSuffix": "",
+    "learningCenterTitle": "Learning & Task Center",
+    "learningCenterDesc": "Stay on top of recent course progress, pending tasks, and assessments to keep learning well organized.",
+    "lastLesson": "Last Lesson",
+    "unfinishedTask": "Unfinished Tasks",
+    "unfinishedTest": "Unfinished Assessments",
+    "taskUnit": "tasks",
+    "testUnit": "assessments",
+    "courseCenterTitle": "Course Center",
+    "courseCenterDesc": "Start your AI learning journey",
+    "studyCenterTitle": "Learning Analytics",
+    "studyCenterDesc": "Track your growth and breakthroughs",
+    "eventCenterTitle": "Competition Center",
+    "eventCenterDesc": "Join competitions and showcase creativity",
+    "toolCenterTitle": "Tool Center",
+    "toolCenterDesc": "Smart teaching tools that unlock endless creativity",
+    "aiCenterTitle": "AI Practice Center",
+    "aiCenterDesc": "Help machines become smarter through machine learning",
+    "viewMore": "View More",
+    "returnToClassroom": "Back to Class"
+  },
   "personalCenter": {
     "title": "Personal Center",
     "basicInfo": "Basic Information",

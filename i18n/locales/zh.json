@@ -1467,6 +1467,36 @@
         "attendanceTitle": "报告阅读率",
         "practiceTitle": "报告维度表现"
       },
+      "reportPage": {
+        "selectReportPlaceholder": "选择报告",
+        "search": "搜索",
+        "generateButton": "生成学情报告",
+        "emptyText": "暂无数据",
+        "generatedSuffix": "学情报告",
+        "generatedSummary": "学情报告已生成，可根据任务完成情况、课堂互动与作品表现继续补充后续章节分析。",
+        "highlights": {
+          "taskCompletion": "任务完成率",
+          "interaction": "课堂互动度",
+          "focusStudents": "重点关注学生"
+        },
+        "stages": {
+          "chapter1": "第一章",
+          "midterm": "期中阶段",
+          "final": "结课阶段"
+        },
+        "modal": {
+          "title": "生成学情报告",
+          "desc1": "学情报告主要反馈学生的AI素养评价和学习情况及学情分析，支持上完课程的第一章节后生成，再次生成报告会覆盖历史报告。",
+          "desc2": "（* 部分课程任务的完成与否影响学情报告的数据准确度，请根据课纲确保已经完成前序任务。）",
+          "tip1": "（* 部分课程任务的完成与否影响学情报告的数据准确度，请根据课纲确保已经完成前序任务。）",
+          "tip2": "（* 自定义课程暂不支持。）",
+          "selectClassPlaceholder": "请选择班级",
+          "selectCoursePlaceholder": "请选择课程",
+          "selectStagePlaceholder": "请选择阶段",
+          "generate": "生成",
+          "generateSuccess": "学情报告已生成"
+        }
+      },
       "dashboardAiReport": {
         "testedStudents": "已测评学生",
         "averageLevel": "平均等级",
@@ -1847,6 +1877,44 @@
     "lastLessonTag": "上次课",
     "reviewed": "已批改",
     "unfinishedTag": "未完成"
+  },
+  "studentCenterPage": {
+    "back": "返回",
+    "toolTitle": "工具中心",
+    "toolSubtitle": "配套智能教具，激发无限创意",
+    "aiTitle": "AI实践中心",
+    "aiSubtitle": "通过机器学习，让机器变得更“聪明”",
+    "toolDescriptions": {
+      "vincibot": "专为 VinciBot 设计的图形化编程环境",
+      "nous": "深度学习与神经科学启蒙工具",
+      "talemap": "将编程与故事创作完美结合"
+    }
+  },
+  "studentHome": {
+    "notificationTitle": "老师开始上课啦！",
+    "notificationClassFallback": "课堂",
+    "notificationDesc": "{className} 正在进行中",
+    "welcomeBack": "欢迎回来",
+    "classmateSuffix": "同学",
+    "learningCenterTitle": "学习与任务中心",
+    "learningCenterDesc": "及时查看最近课程进度、待完成任务与评测安排，保持学习节奏清晰有序。",
+    "lastLesson": "上次课程",
+    "unfinishedTask": "未完成任务",
+    "unfinishedTest": "未完成评测",
+    "taskUnit": "个任务",
+    "testUnit": "项测评",
+    "courseCenterTitle": "课程中心",
+    "courseCenterDesc": "开启你的AI学习之旅",
+    "studyCenterTitle": "学情中心",
+    "studyCenterDesc": "记录你的成长与突破",
+    "eventCenterTitle": "赛事中心",
+    "eventCenterDesc": "参与竞赛，展示创造力",
+    "toolCenterTitle": "工具中心",
+    "toolCenterDesc": "配套智能教具，激发无限创意",
+    "aiCenterTitle": "AI实践中心",
+    "aiCenterDesc": "通过机器学习，让机器变得更“聪明”",
+    "viewMore": "查看更多",
+    "returnToClassroom": "返回课堂"
   },
   "personalCenter": {
     "title": "个人中心",

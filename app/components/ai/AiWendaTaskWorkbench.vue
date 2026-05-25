@@ -1,16 +1,32 @@
-﻿<template>
+<template>
   <div
     ref="aiwendaPageRef"
     class="aiwenda-page"
-    :class="{ 'aiwenda-page--embedded': embedded }"
+    :class="{
+      'aiwenda-page--embedded': props.embedded,
+      'aiwenda-page--student': isStudentView,
+    }"
     :style="pageAdaptiveStyle"
   >
-    <div class="aiwenda-layout" :class="{ 'aiwenda-layout--embedded': embedded }">
-      <TeacherSidebar v-if="!embedded" />
+    <div
+      class="aiwenda-layout"
+      :class="{
+        'aiwenda-layout--embedded': props.embedded,
+        'aiwenda-layout--student': isStudentView,
+      }"
+    >
+      <TeacherSidebar v-if="!isStudentView && !embedded" />
 
-      <main class="aiwenda-main">
-        <nav v-if="!embedded" class="aiwenda-breadcrumb" :aria-label="t('aiwenda.breadcrumbAria')">
-          <NuxtLink to="/system/opt" class="aiwenda-breadcrumb__back">
+      <main class="aiwenda-main" :class="{ 'aiwenda-main--student': isStudentView }">
+        <div v-if="isStudentView" class="aiwenda-student-topbar">
+          <NuxtLink :to="backToAICenterPath" class="aiwenda-student-back">
+            <span class="material-symbols-outlined">arrow_back</span>
+            <span>{{ t("common.back") }}</span>
+          </NuxtLink>
+        </div>
+
+        <nav v-if="!isStudentView && !embedded" class="aiwenda-breadcrumb" :aria-label="t('aiwenda.breadcrumbAria')">
+          <NuxtLink :to="backToAICenterPath" class="aiwenda-breadcrumb__back">
             <span>{{ t("aiwenda.aiPracticeCenter") }}</span>
           </NuxtLink>
           <span class="material-symbols-outlined aiwenda-breadcrumb__separator">
@@ -448,9 +464,11 @@ const showPromptDialog = (
 const props = withDefaults(
   defineProps<{
     embedded?: boolean;
+    studentView?: boolean;
   }>(),
   {
     embedded: false,
+    studentView: false,
   }
 );
 
@@ -459,7 +477,13 @@ const emit = defineEmits<{
 }>();
 
 const aiwendaPageRef = ref<HTMLElement | null>(null);
+const route = useRoute();
 const { t, locale } = useI18n();
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
+const isCompactView = computed(() => props.embedded || isStudentView.value);
+const backToAICenterPath = computed(() =>
+  isStudentView.value ? "/student/ai-center" : "/system/opt"
+);
 let aiwendaPageResizeObserver: ResizeObserver | null = null;
 const aiwendaLayoutWidth = ref(1360);
 
@@ -644,7 +668,7 @@ const roleConfigSubmitting = ref(false);
 const roleConfigForm = reactive({
   roleName: "",
   prompt: "",
-  
+
 });
 const isEditingRoleConfig = computed(() => Boolean(roleConfigEditingRoleId.value));
 const roleConfigDialogTitle = computed(() => {
@@ -1041,7 +1065,11 @@ const loadQuotaInfo = async () => {
       .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
       .map((item) => ({
         name: String(item.quotaName || item.name || t("aiwenda.unknown")),
-        limit: String(item.teacherLimit ?? item.userLimit ?? item.limit ?? 0),
+        limit: String(
+          isStudentView.value
+            ? item.studentLimit ?? item.userLimit ?? item.limit ?? 0
+            : item.teacherLimit ?? item.userLimit ?? item.limit ?? 0
+        ),
       }));
   } catch {
     // 静默处理
@@ -1264,6 +1292,66 @@ const handleNewChatFromHistory = () => {
 .aiwenda-page--embedded .aiwenda-composer {
   flex-shrink: 0;
 }
+
+.aiwenda-main--student {
+  width: min(1920px, max(1280px, calc(100vw - 88px)));
+  max-width: var(--aiwenda-shell-width);
+  min-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 0 28px;
+  box-sizing: border-box;
+}
+
+.aiwenda-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.aiwenda-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #667386;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.aiwenda-student-back:hover {
+  color: #005bc2;
+}
+
+.aiwenda-student-back .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.aiwenda-main--student .aiwenda-content-grid {
+  gap: 18px;
+}
+
+@media (max-width: 1700px) {
+  .aiwenda-main--student {
+    width: min(1920px, max(1280px, calc(100vw - 72px)));
+    padding-top: 20px;
+  }
+}
+
+@media (max-width: 1500px) {
+  .aiwenda-main--student {
+    width: min(1920px, max(1280px, calc(100vw - 64px)));
+    padding-top: 18px;
+    padding-bottom: 24px;
+  }
+
+  .aiwenda-student-topbar {
+    margin-bottom: 10px;
+  }
+
+  .aiwenda-main--student .aiwenda-content-grid {
+    gap: 16px;
+  }
+}
 </style>
-
-

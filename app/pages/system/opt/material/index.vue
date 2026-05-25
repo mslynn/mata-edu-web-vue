@@ -1,7 +1,36 @@
 <template>
-  <div class="object-recognition-page">
-    <div class="object-recognition-shell">
-      <nav class="object-recognition-breadcrumb" :aria-label="t('objectRecognition.breadcrumbAria')">
+  <div
+    class="object-recognition-page"
+    :class="{ 'object-recognition-page--student': isStudentView }"
+  >
+    <div
+      class="object-recognition-shell"
+      :class="{ 'object-recognition-shell--student': isStudentView }"
+    >
+      <div v-if="isStudentView" class="object-recognition-student-topbar">
+        <button
+          type="button"
+          class="object-recognition-student-back"
+          @click="handleBackToAiCenter"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M15 18l-6-6 6-6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav
+        v-if="!isStudentView"
+        class="object-recognition-breadcrumb"
+        :aria-label="t('objectRecognition.breadcrumbAria')"
+      >
         <button
           type="button"
           class="object-recognition-breadcrumb__link"
@@ -26,7 +55,7 @@
               </p>
 
               <NuxtLink
-                to="/system/ai/material/experience"
+                :to="experienceRoute"
                 class="object-recognition-primary"
               >
                 {{ t("objectRecognition.startExperience") }}
@@ -96,6 +125,7 @@
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const route = useRoute();
 
 definePageMeta({
   layout: "sidebar",
@@ -105,6 +135,32 @@ useHead({
   title: computed(() => t("objectRecognition.pageTitle")),
   htmlAttrs: {},
 });
+
+const props = withDefaults(
+  defineProps<{
+    studentView?: boolean;
+  }>(),
+  {
+    studentView: false,
+  }
+);
+
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
+const backToAICenterPath = computed(() => (isStudentView.value ? "/student/ai-center" : "/system/opt"));
+const materialRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+const experienceRoute = computed(() => ({
+  path: "/system/ai/material/experience",
+  query: materialRouteQuery.value,
+}));
 
 const workflowSteps = computed(() => [
   {
@@ -131,14 +187,13 @@ const workflowSteps = computed(() => [
 ]);
 
 const handleBackToAiCenter = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(backToAICenterPath.value);
 };
 </script>
 
 <style scoped>
 .object-recognition-page {
-  height: 100%;
-  min-height: 0;
+  min-height: 100vh;
   overflow: hidden;
   color: #1f2f46;
   background: #f7f9fb;
@@ -146,11 +201,49 @@ const handleBackToAiCenter = async () => {
 
 .object-recognition-shell {
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  min-height: 100vh;
   overflow: hidden;
   padding: 24px 42px 18px;
   box-sizing: border-box;
+}
+
+.object-recognition-shell--student {
+  width: min(1920px, calc(100vw - 48px));
+  max-width: 1364px;
+  margin: 0 auto;
+  padding-top: 24px;
+  padding-bottom: 28px;
+}
+
+.object-recognition-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.object-recognition-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.object-recognition-student-back:hover {
+  color: #005bc2;
+}
+
+.object-recognition-student-back svg {
+  width: 18px;
+  height: 18px;
 }
 
 .object-recognition-breadcrumb {
@@ -448,6 +541,11 @@ const handleBackToAiCenter = async () => {
     padding: 22px 24px 18px;
   }
 
+  .object-recognition-shell--student {
+    width: min(1920px, calc(100vw - 40px));
+    padding-top: 20px;
+  }
+
   .object-recognition-hero {
     grid-template-columns: minmax(0, 2fr) minmax(260px, 0.78fr);
     gap: 24px;
@@ -464,6 +562,16 @@ const handleBackToAiCenter = async () => {
 }
 
 @media (max-width: 1180px) {
+  .object-recognition-shell--student {
+    width: min(1920px, calc(100vw - 32px));
+    padding-top: 18px;
+    padding-bottom: 24px;
+  }
+
+  .object-recognition-student-topbar {
+    margin-bottom: 10px;
+  }
+
   .object-recognition-hero {
     grid-template-columns: 1fr;
   }

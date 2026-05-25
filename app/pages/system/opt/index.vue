@@ -50,7 +50,7 @@
       </template>
       <template v-else>
         <!-- AIGC 区块 (已移除内容，暂隐藏) -->
-        <div class="section" v-if="aigcItems.length > 0">
+        <div class="section" v-if="visibleAigcItems.length > 0">
           <div class="section-header">
             <div class="section-icon-chip section-icon-chip--aigc">
               <span class="ai-material-symbols section-icon">auto_awesome</span>
@@ -80,7 +80,7 @@
             <div class="card-grid-scroll" ref="aigcList" @scroll="handleScroll('aigc')">
               <div
                 class="ai-card"
-                v-for="item in aigcItems"
+                v-for="item in visibleAigcItems"
                 :key="item.key"
                 @click="handleCardClick(item)"
               >
@@ -643,6 +643,7 @@ definePageMeta({
 const router = useRouter();
 const route = useRoute();
 const embedded = computed(() => route.query.embedded === "1");
+const isStudentAICenterView = computed(() => route.path === "/student/ai-center");
 const { locale, t } = useI18n();
 const { getAiList, createAi, updateAi, deleteAi, deleteOss, ssoLogin } = aiAdmin();
 const {
@@ -714,6 +715,13 @@ const aigcItems = ref<AICardItem[]>([
   { key: "aiStory", label: "ai.aiStory", routePath: "/system/opt/story" },
   { key: "aiSong", label: "ai.aiSong", routePath: "/system/opt/music" },
 ]);
+const visibleAigcItems = computed(() => {
+  if (!isStudentAICenterView.value) {
+    return aigcItems.value;
+  }
+
+  return aigcItems.value.filter((item) => item.key !== "aiPainting" && item.key !== "aiSong");
+});
 
 // 视觉智能 数据
 const visionItems = ref<AICardItem[]>([
@@ -818,45 +826,45 @@ const mlItems = ref<AICardItem[]>([
 
 const AI_CARD_COVER_MAP: Record<string, string> = {
   aiPainting:
-    "/images/ai-practice/huatu.png",
+    "/images/ai-practice/huatu.webp",
   aiStory:
-    "/images/ai-practice/gushi.png",
+    "/images/ai-practice/gushi.webp",
   aiSong:
-    "/images/ai-practice/gequ.png",
+    "/images/ai-practice/gequ.webp",
   aiVideo:
     "/images/ai-practice/practice-04-71172075.svg",
   imageClassModel:
-    "/images/ai-practice/tuxiang.png",
+    "/images/ai-practice/tuxiang.webp",
   faceRecognition:
-    "/images/ai-practice/renlian.png",
+    "/images/ai-practice/renlian.webp",
   imageRecognition:
-    "/images/ai-practice/shibie.png",
+    "/images/ai-practice/shibie.webp",
   handwrittenDigit:
-    "/images/ai-practice/shuzi.png",
+    "/images/ai-practice/shuzi.webp",
   doodleRecognition:
-    "/images/ai-practice/tuya.png",
+    "/images/ai-practice/tuya.webp",
   voiceClassModel:
-    "/images/ai-practice/yuyin.png",
+    "/images/ai-practice/yuyin.webp",
   speechSynthesis:
-    "/images/ai-practice/yuyinhecheng.png",
+    "/images/ai-practice/yuyinhecheng.webp",
   atQA:
-    "/images/ai-practice/screen.png",
+    "/images/ai-practice/screen.webp",
   smartQA:
     "/images/ai-practice/wenda.svg",
   speechTranscription:
-    "/images/ai-practice/zhuanxie.png",
+    "/images/ai-practice/zhuanxie.webp",
   voiceprintRecognition:
-    "/images/ai-practice/tulin.png",
+    "/images/ai-practice/tulin.webp",
   poseClassModel:
-    "/images/ai-practice/zitai.png",
+    "/images/ai-practice/zitai.webp",
   gestureClassModel:
-    "/images/ai-practice/shoushi.png",
+    "/images/ai-practice/shoushi.webp",
   poseRecognition:
-    "/images/ai-practice/zitaishibie.png",
+    "/images/ai-practice/zitaishibie.webp",
   gestureRecognition:
-    "/images/ai-practice/shoushishibie.png",
+    "/images/ai-practice/shoushishibie.webp",
   emotionRecognition:
-    "/images/ai-practice/qingxu.png",
+    "/images/ai-practice/qingxu.webp",
   mlProcess:
     "/images/ai-practice/practice-20-9b486d3f.svg",
   decisionTree:
@@ -1054,7 +1062,7 @@ const notifyEmbeddedHostToClose = () => {
 
 const findAIItemByKey = (key: string) => {
   const allItems = [
-    ...aigcItems.value,
+    ...visibleAigcItems.value,
     ...visionItems.value,
     ...languageItems.value,
     ...behaviorItems.value,
@@ -1700,6 +1708,15 @@ const handleCardClick = async (item: AICardItem) => {
   if (isComingSoon(item)) return;
 
   if (item.routePath) {
+    if (isStudentAICenterView.value) {
+      const [path, queryString = ""] = item.routePath.split("?");
+      const nextQuery = new URLSearchParams(queryString);
+      nextQuery.set("studentView", "1");
+      nextQuery.set("embedded", "1");
+      await router.push(`${path}?${nextQuery.toString()}`);
+      return;
+    }
+
     await router.push(item.routePath);
     return;
   }

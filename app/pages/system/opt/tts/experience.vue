@@ -1,7 +1,22 @@
 ﻿<template>
   <div class="tts-workbench-page" :class="workbenchDensityClass">
     <div class="tts-workbench-shell">
-      <nav class="tts-workbench-breadcrumb" :aria-label="t('ttsDemo.breadcrumbAria')">
+      <div v-if="isStudentView" class="tts-workbench-student-topbar">
+        <button type="button" class="tts-workbench-student-back" @click="goBackToIntro">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-else class="tts-workbench-breadcrumb" :aria-label="t('ttsDemo.breadcrumbAria')">
         <button type="button" @click="goBackToAiCenter">{{ t("ttsDemo.aiPracticeCenter") }}</button>
         <span>/</span>
         <button type="button" @click="goBackToIntro">{{ t("ttsDemo.speechSynthesis") }}</button>
@@ -152,9 +167,11 @@ import { ElMessage } from "element-plus";
 import { LOCAL_TTS_VOICES, type LocalTtsVoice } from "~/config/tts";
 
 const { t } = useI18n();
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 useHead({
@@ -355,12 +372,26 @@ const voiceItems = computed<VoiceItem[]>(() => {
 
 const getPlayableText = () => demoText.value.trim() || lastPlayableText.value;
 
+const ttsExperienceRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
 const goBackToAiCenter = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 const goBackToIntro = async () => {
-  await navigateTo("/system/opt/tts");
+  await navigateTo({
+    path: "/system/opt/tts",
+    query: ttsExperienceRouteQuery.value,
+  });
 };
 
 const formatSeconds = (value: number) => {
@@ -710,6 +741,39 @@ const handleDownload = async () => {
     radial-gradient(circle at 90% 12%, rgba(165, 193, 255, 0.23), transparent 25%),
     radial-gradient(circle at 4% 82%, rgba(105, 246, 184, 0.14), transparent 24%),
     #f7f9fb;
+}
+
+.tts-workbench-student-topbar {
+  max-width: 1280px;
+  min-height: 32px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+}
+
+.tts-workbench-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tts-workbench-student-back:hover {
+  color: #005bc2;
+}
+
+.tts-workbench-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .tts-workbench-breadcrumb {
