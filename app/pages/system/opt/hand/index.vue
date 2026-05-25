@@ -5,7 +5,22 @@
     :style="pageAdaptiveStyle"
   >
     <div class="page-header">
-      <nav class="hand-breadcrumb" aria-label="面包屑导航">
+      <div v-if="isStudentView" class="hand-student-topbar">
+        <button type="button" class="hand-student-back" @click="handleBackToAiCenter">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-if="!isStudentView" class="hand-breadcrumb" aria-label="面包屑导航">
         <button
           type="button"
           class="hand-breadcrumb__link"
@@ -98,10 +113,12 @@
 import { useI18n } from "vue-i18n";
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 const { t } = useI18n();
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
 
 useHead(() => ({
   title: t("gestureIntroPage.pageTitle"),
@@ -182,6 +199,17 @@ const pageAdaptiveStyle = computed(() => ({
   "--hand-shell-width": handShellWidth.value,
 }));
 
+const handRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
 const scrollHandPageToTop = () => {
   if (typeof window === "undefined") return;
 
@@ -199,11 +227,14 @@ const scrollHandPageToTop = () => {
 };
 
 const handleStartExperience = async () => {
-  await navigateTo("/system/opt/hand/experience");
+  await navigateTo({
+    path: "/system/opt/hand/experience",
+    query: handRouteQuery.value,
+  });
 };
 
 const handleBackToAiCenter = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 onMounted(() => {
@@ -265,6 +296,37 @@ onBeforeUnmount(() => {
 
 .page-header {
   padding: 0 30px 14px;
+}
+
+.hand-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.hand-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.hand-student-back:hover {
+  color: #005bc4;
+}
+
+.hand-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .content-area {

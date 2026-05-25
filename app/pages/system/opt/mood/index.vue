@@ -1,7 +1,22 @@
 <template>
   <div ref="moodPageRef" class="mood-page" :style="pageAdaptiveStyle">
     <div class="page-header">
-      <nav class="mood-breadcrumb" :aria-label="t('moodPage.breadcrumbAria')">
+      <div v-if="isStudentView" class="mood-student-topbar">
+        <button type="button" class="mood-student-back" @click="handleBackToAiCenter">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-if="!isStudentView" class="mood-breadcrumb" :aria-label="t('moodPage.breadcrumbAria')">
         <button type="button" class="mood-breadcrumb__link" @click="handleBackToAiCenter">
           {{ t("moodPage.aiPracticeCenter") }}
         </button>
@@ -102,11 +117,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 const router = useRouter();
+const route = useRoute();
 const { t } = useI18n();
+const isStudentView = computed(() => route.query.studentView === "1");
 
 const heroImage =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuCq42du1z51lnk_oRECmIIMdGlo8z91HXxYVembnpHDwlCRZ2QJ1ym66y5KBRt_CZpjRCzc8iPehCLXF4ufoLlVsm1MzdnFwt2jysgAiOeUVZc0lqzlge-iKNbLlorsdQb3zY_dq-FKZ7m-jYpFQtcoPmUkqkJ_A_tNNZIEuNbxaMr2ORKTnckj83kmTUBejzxcNZj8yrCuWP1BCReh4YLuhq1ixT1dTbCHLwu3oa-OH5T9Om0u2wMCG-87yOTORC-nPSMqxzeW41U";
@@ -166,12 +183,26 @@ const pageAdaptiveStyle = computed(() => ({
   "--mood-shell-width": moodShellWidth.value,
 }));
 
+const moodRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
 const handleBackToAiCenter = async () => {
-  await router.push("/system/opt");
+  await router.push(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 const handleStartExperience = async () => {
-  await router.push("/system/opt/mood/recognition");
+  await router.push({
+    path: "/system/opt/mood/recognition",
+    query: moodRouteQuery.value,
+  });
 };
 
 const scrollMoodPageToTop = () => {
@@ -264,6 +295,37 @@ onBeforeUnmount(() => {
 
 .page-header {
   padding: 0 30px 12px;
+}
+
+.mood-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.mood-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.mood-student-back:hover {
+  color: #005bc4;
+}
+
+.mood-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .content-area {

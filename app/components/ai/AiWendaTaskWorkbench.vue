@@ -2,10 +2,19 @@
   <div
     ref="aiwendaPageRef"
     class="aiwenda-page"
-    :class="{ 'aiwenda-page--embedded': isCompactView }"
+    :class="{
+      'aiwenda-page--embedded': props.embedded,
+      'aiwenda-page--student': isStudentView,
+    }"
     :style="pageAdaptiveStyle"
   >
-    <div class="aiwenda-layout" :class="{ 'aiwenda-layout--embedded': isCompactView }">
+    <div
+      class="aiwenda-layout"
+      :class="{
+        'aiwenda-layout--embedded': props.embedded,
+        'aiwenda-layout--student': isStudentView,
+      }"
+    >
       <TeacherSidebar v-if="!isStudentView && !embedded" />
 
       <main class="aiwenda-main" :class="{ 'aiwenda-main--student': isStudentView }">

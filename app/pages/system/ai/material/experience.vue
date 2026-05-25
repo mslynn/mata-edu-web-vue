@@ -1,7 +1,29 @@
 <template>
-  <div class="object-workbench-page">
+  <div
+    class="object-workbench-page"
+    :class="{ 'object-workbench-page--student': isStudentView }"
+  >
     <main class="object-workbench-shell">
-      <nav class="object-workbench-breadcrumb" :aria-label="t('objectRecognition.breadcrumbAria')">
+      <div v-if="isStudentView" class="object-workbench-student-topbar">
+        <button type="button" class="object-workbench-student-back" @click="handleBackToIntro">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M15 18l-6-6 6-6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav
+        v-else
+        class="object-workbench-breadcrumb"
+        :aria-label="t('objectRecognition.breadcrumbAria')"
+      >
         <button type="button" @click="handleBackToIntro">{{ t("objectRecognition.objectRecognition") }}</button>
         <span>/</span>
         <button type="button" @click="handleBackToAiPractice">{{ t("objectRecognition.aiPracticeCenter") }}</button>
@@ -142,9 +164,21 @@ type DetectionResult = {
 };
 
 const { t } = useI18n();
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
+const materialRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 useHead({
@@ -166,11 +200,14 @@ let objectDetectionModel: ObjectDetection | null = null;
 let imageClassificationModel: MobileNet | null = null;
 
 const handleBackToIntro = async () => {
-  await navigateTo("/system/ai/material");
+  await navigateTo({
+    path: "/system/ai/material",
+    query: materialRouteQuery.value,
+  });
 };
 
 const handleBackToAiPractice = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 const materialItems = ref<MaterialItem[]>([...defaultObjectRecognitionMaterials]);
@@ -404,6 +441,10 @@ onBeforeUnmount(() => {
   color: #1f2f46;
 }
 
+.object-workbench-page--student {
+  min-height: 100vh;
+}
+
 .object-workbench-shell {
   display: flex;
   flex-direction: column;
@@ -413,6 +454,37 @@ onBeforeUnmount(() => {
   min-height: 0;
   padding: 32px;
   box-sizing: border-box;
+}
+
+.object-workbench-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.object-workbench-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.object-workbench-student-back:hover {
+  color: #005bc2;
+}
+
+.object-workbench-student-back svg {
+  width: 18px;
+  height: 18px;
 }
 
 .object-workbench-breadcrumb {
@@ -880,6 +952,10 @@ onBeforeUnmount(() => {
 @media (max-width: 1500px) {
   .object-workbench-shell {
     padding: 24px;
+  }
+
+  .object-workbench-student-topbar {
+    margin-bottom: -2px;
   }
 
   .object-workbench-content {

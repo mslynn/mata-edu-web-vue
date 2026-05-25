@@ -129,14 +129,14 @@
               <div class="empty-icon">
                 <svg viewBox="0 0 120 120" fill="none">
                   <circle cx="60" cy="60" r="50" fill="#FFF8F0"/>
-                  <rect x="30" y="35" width="60" height="50" rx="6" fill="white" stroke="#FFB84D" stroke-width="2"/>
-                  <circle cx="45" cy="50" r="4" fill="#FFB84D"/>
-                  <circle cx="55" cy="50" r="4" fill="#FFB84D"/>
-                  <circle cx="65" cy="50" r="4" fill="#FFB84D"/>
+                  <rect x="30" y="35" width="60" height="50" rx="6" fill="white" stroke="#7CB3F0" stroke-width="2"/>
+                  <circle cx="45" cy="50" r="4" fill="#7CB3F0"/>
+                  <circle cx="55" cy="50" r="4" fill="#7CB3F0"/>
+                  <circle cx="65" cy="50" r="4" fill="#7CB3F0"/>
                   <rect x="38" y="60" width="44" height="4" rx="2" fill="#FFD699"/>
                   <rect x="38" y="68" width="30" height="4" rx="2" fill="#FFD699"/>
-                  <circle cx="95" cy="75" r="18" fill="#FFF8F0" stroke="#FFB84D" stroke-width="2"/>
-                  <text x="95" y="80" text-anchor="middle" font-size="20" fill="#FFB84D">?</text>
+                  <circle cx="95" cy="75" r="18" fill="#EEF5FF" stroke="#7CB3F0" stroke-width="2"/>
+                  <text x="95" y="80" text-anchor="middle" font-size="20" fill="#7CB3F0">?</text>
                 </svg>
               </div>
               <p class="empty-text">{{ $t('common.noData') }}</p>
@@ -739,16 +739,16 @@ const cancelUpload = async (uploadFile: UploadFile) => {
   align-items: center;
   padding: 8px 20px;
   background: white;
-  border: 1px solid #FF9900;
+  border: 1px solid #005bc2;
   border-radius: 4px;
-  color: #FF9900;
+  color: #005bc2;
   font-size: 14px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .upload-btn:hover {
-  background: #fff8f0;
+  background: #f4f8ff;
 }
 
 .warning-box {
@@ -766,7 +766,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 .warning-icon {
   width: 14px;
   height: 14px;
-  color: #faad14;
+  color: #7CB3F0;
 }
 
 .warning-header span {
@@ -776,7 +776,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 
 .link {
   font-size: 13px;
-  color: #FF9900;
+  color: #005bc2;
   text-decoration: none;
 }
 
@@ -893,7 +893,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 }
 
 .progress-fill--canceling {
-  background: linear-gradient(90deg, #faad14, #ffcc66);
+  background: linear-gradient(90deg, #7CB3F0, #005bc2);
 }
 
 .progress-text {
@@ -933,7 +933,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 
 .type-select:focus {
   outline: none;
-  border-color: #FF9900;
+  border-color: #005bc2;
 }
 
 /* 操作按钮通用样式 */
@@ -969,12 +969,12 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 
 .config-btn {
   background: white;
-  border: 1px solid #FF9900;
-  color: #FF9900;
+  border: 1px solid #005bc2;
+  color: #005bc2;
 }
 
 .config-btn:hover {
-  background: #fff7e6;
+  background: #f4f8ff;
 }
 
 .action-status-text {
@@ -1078,7 +1078,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 
 .form-item .type-select:focus {
   outline: none;
-  border-color: #FF9900;
+  border-color: #005bc2;
 }
 
 .select-file-btn {
@@ -1086,7 +1086,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: #FF9900;
+  background: linear-gradient(135deg, #0c6ad6 0%, #005bc2 100%);
   border: none;
   border-radius: 6px;
   color: white;
@@ -1096,7 +1096,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 }
 
 .select-file-btn:hover {
-  background: #e68a00;
+  background: linear-gradient(135deg, #095bb8 0%, #004da6 100%);
 }
 
 .select-file-btn svg {
@@ -1155,13 +1155,14 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 }
 
 .cancel-btn:hover {
-  border-color: #FF9900;
-  color: #FF9900;
+  border-color: #005bc2;
+  color: #005bc2;
+  background: #f4f8ff;
 }
 
 .confirm-btn {
   padding: 8px 20px;
-  background: #FF9900;
+  background: linear-gradient(135deg, #0c6ad6 0%, #005bc2 100%);
   border: none;
   border-radius: 6px;
   color: white;
@@ -1171,7 +1172,7 @@ const cancelUpload = async (uploadFile: UploadFile) => {
 }
 
 .confirm-btn:hover {
-  background: #e68a00;
+  background: linear-gradient(135deg, #095bb8 0%, #004da6 100%);
 }
 
 .confirm-btn:disabled {

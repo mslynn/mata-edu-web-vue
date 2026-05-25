@@ -5,7 +5,22 @@
     :style="pageAdaptiveStyle"
   >
     <div class="page-header">
-      <nav class="pose-breadcrumb" :aria-label="t('ai.poseIntroPage.breadcrumbLabel')">
+      <div v-if="isStudentView" class="pose-student-topbar">
+        <button type="button" class="pose-student-back" @click="handleBackToAiCenter">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-if="!isStudentView" class="pose-breadcrumb" :aria-label="t('ai.poseIntroPage.breadcrumbLabel')">
         <button
           type="button"
           class="pose-breadcrumb__link"
@@ -102,10 +117,12 @@
 import { useI18n } from "vue-i18n";
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 const { t } = useI18n();
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
 
 useHead(() => ({
   title: t("ai.poseIntroPage.pageTitle"),
@@ -185,6 +202,17 @@ const pageAdaptiveStyle = computed(() => ({
   "--pose-shell-width": poseShellWidth.value,
 }));
 
+const poseRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
 const scrollPosePageToTop = () => {
   if (typeof window === "undefined") return;
 
@@ -202,11 +230,14 @@ const scrollPosePageToTop = () => {
 };
 
 const handleStartExperience = async () => {
-  await navigateTo("/system/opt/pose/experience");
+  await navigateTo({
+    path: "/system/opt/pose/experience",
+    query: poseRouteQuery.value,
+  });
 };
 
 const handleBackToAiCenter = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 onMounted(() => {
@@ -269,6 +300,37 @@ onBeforeUnmount(() => {
 
 .page-header {
   padding: 0 30px 14px;
+}
+
+.pose-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.pose-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.pose-student-back:hover {
+  color: #005bc4;
+}
+
+.pose-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .content-area {
