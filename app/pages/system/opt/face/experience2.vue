@@ -1,5 +1,11 @@
 <template>
-  <div class="stitch-face-page" :class="{ 'stitch-face-page--embedded': embedded }">
+  <div
+    class="stitch-face-page"
+    :class="{
+      'stitch-face-page--embedded': embedded,
+      'stitch-face-page--student': isStudentView,
+    }"
+  >
     <canvas ref="captureCanvasRef" class="hidden"></canvas>
     <input
       ref="uploadInputRef"
@@ -9,7 +15,27 @@
       @change="handleUploadChange"
     />
 
-    <header v-if="!embedded" class="stitch-face-page__header">
+    <div v-if="isStudentView" class="stitch-face-page__student-topbar">
+      <button
+        type="button"
+        class="stitch-face-page__student-back"
+        :aria-label="t('faceDemo.goBackAriaLabel')"
+        @click="handleGoBack"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M15 18l-6-6 6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>{{ t("common.back") }}</span>
+      </button>
+    </div>
+
+    <header v-if="!embedded && !isStudentView" class="stitch-face-page__header">
       <div class="stitch-face-page__header-top">
         <button
           type="button"
@@ -467,9 +493,11 @@ import { useFaceDemoStorage } from "~/composables/useFaceDemoStorage";
 const props = withDefaults(
   defineProps<{
     embedded?: boolean;
+    studentView?: boolean;
   }>(),
   {
     embedded: false,
+    studentView: false,
   }
 );
 
@@ -478,7 +506,9 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
 
 definePageMeta({ layout: "sidebar" });
 
@@ -489,6 +519,17 @@ useHead({
 
 type FlowStep = "name" | "capture" | "success" | "recognize";
 type CaptureMode = "camera" | "upload";
+
+const buildFaceRouteQuery = () => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+};
 type CameraScene = "capture" | "recognize";
 type RecognitionDetectionWithMatch = FaceDemoDetection & {
   match: FaceDemoMatchResult;
@@ -1455,7 +1496,11 @@ const handleRecognitionCompleteConfirm = async () => {
   if (embedded.value) {
     return;
   }
-  await navigateTo("/system/ai/face", { replace: true });
+  await navigateTo({
+    path: "/system/ai/face",
+    query: buildFaceRouteQuery(),
+    replace: true,
+  });
 };
 
 const handleGoBack = async () => {
@@ -1471,11 +1516,21 @@ const handleGoBack = async () => {
   }
 
   if (import.meta.client && window.history.length > 1) {
+    if (isStudentView.value) {
+      await navigateTo({
+        path: "/system/ai/face",
+        query: buildFaceRouteQuery(),
+      });
+      return;
+    }
     window.history.back();
     return;
   }
 
-  await navigateTo("/system/ai/face");
+  await navigateTo({
+    path: "/system/ai/face",
+    query: buildFaceRouteQuery(),
+  });
 };
 
 onMounted(async () => {
@@ -1516,9 +1571,47 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
+.stitch-face-page--student {
+  min-height: 100vh;
+}
+
 .stitch-face-page--embedded {
   height: 100%;
   padding: 20px 20px 16px;
+}
+
+.stitch-face-page__student-topbar {
+  width: 100%;
+  max-width: 1560px;
+  min-height: 32px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.stitch-face-page__student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.stitch-face-page__student-back:hover {
+  color: #2451dc;
+}
+
+.stitch-face-page__student-back svg {
+  width: 18px;
+  height: 18px;
 }
 
 .page-back-button {
@@ -2265,6 +2358,10 @@ onBeforeUnmount(() => {
     padding: 24px 24px 16px;
   }
 
+  .stitch-face-page__student-topbar {
+    margin-bottom: 10px;
+  }
+
   .stitch-face-page__header {
     margin: 0 auto 16px;
   }
@@ -2418,6 +2515,10 @@ onBeforeUnmount(() => {
     min-height: calc(100vh - 64px);
     padding: 20px;
     overflow: visible;
+  }
+
+  .stitch-face-page__student-topbar {
+    margin-bottom: 8px;
   }
 
   .stitch-face-page__grid {

@@ -18,7 +18,8 @@
             v-model="selectedClassId"
             :options="options"
             placeholder="请选择班级"
-            class="w-full"
+            class="grading-class-select w-full"
+            dropdown-class="grading-class-select-dropdown"
             @change="handleChange"
           />
         </div>
@@ -128,6 +129,38 @@ const handleChange = (value: string | number | null) => {
   min-height: 92px;
   display: flex;
   align-items: flex-start;
+}
+
+.grading-class-select :deep(.hover\:border-\[\#FF9900\]:hover) {
+  border-color: #005bc2;
+}
+
+.grading-class-select :deep(.border-\[\#FF9900\]) {
+  border-color: #005bc2;
+}
+
+.grading-class-select :deep(.ring-\[\#FF9900\]\/20) {
+  --tw-ring-color: rgba(0, 91, 194, 0.2);
+}
+
+:global(.grading-class-select-dropdown [class*="FF9900"]) {
+  color: #005bc2 !important;
+}
+
+:global(.grading-class-select-dropdown [class*="bg"][class*="FF9900"]) {
+  background-color: rgba(0, 91, 194, 0.1) !important;
+}
+
+:global(.grading-class-select-dropdown [class*="hover:bg"][class*="FF9900"]:hover) {
+  background-color: rgba(0, 91, 194, 0.1) !important;
+}
+
+:global(.grading-class-select-dropdown [class*="hover:text"][class*="FF9900"]:hover) {
+  color: #005bc2 !important;
+}
+
+:global(.grading-class-select-dropdown input[class*="focus:border"][class*="FF9900"]:focus) {
+  border-color: #005bc2 !important;
 }
 
 .empty-state {

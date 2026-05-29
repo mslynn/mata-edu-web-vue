@@ -202,6 +202,10 @@
           <span class="material-symbols-outlined">arrow_forward</span>
         </button>
       </div>
+      <AiServiceAgreementEntry
+        variant="inline"
+        class="turing-quiz-workbench__agreement-inline"
+      />
     </template>
 
     <div v-if="resultModal.visible" class="turing-result-modal" role="dialog" aria-modal="true">
@@ -939,6 +943,11 @@ onBeforeUnmount(() => {
   padding: 20px 0 8px;
 }
 
+.turing-quiz-workbench__agreement-inline {
+  display: flex;
+  justify-content: center;
+}
+
 .turing-quiz-workbench__submit {
   display: inline-flex;
   align-items: center;
@@ -1130,7 +1139,6 @@ onBeforeUnmount(() => {
     flex-direction: column;
     align-items: flex-start;
   }
-
   .turing-answer-grid {
     grid-template-columns: 1fr;
   }

@@ -1,7 +1,22 @@
 <template>
   <div ref="turingTestPageRef" class="turing-test-page" :style="pageAdaptiveStyle">
     <div class="page-header">
-      <nav class="turing-test-breadcrumb" :aria-label="t('turingWorkbench.breadcrumbAria')">
+      <div v-if="isStudentView" class="turing-test-student-topbar">
+        <button type="button" class="turing-test-student-back" @click="handleBackToTuringIntro">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-if="!isStudentView" class="turing-test-breadcrumb" :aria-label="t('turingWorkbench.breadcrumbAria')">
         <button type="button" class="turing-test-breadcrumb__link" @click="handleBackToAiCenter">
           {{ t("turingWorkbench.aiPracticeCenter") }}
         </button>
@@ -28,11 +43,14 @@ import { useI18n } from "vue-i18n";
 import TuringQuizWorkbenchPage from "~/components/turing/TuringQuizWorkbenchPage.vue";
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 const router = useRouter();
+const route = useRoute();
 const { t } = useI18n();
+const isStudentView = computed(() => route.query.studentView === "1");
+usePracticePageLayout(() => isStudentView.value);
 const turingTestPageRef = ref<HTMLElement | null>(null);
 const turingTestLayoutWidth = ref(1360);
 let turingTestResizeObserver: ResizeObserver | null = null;
@@ -80,6 +98,17 @@ const pageAdaptiveStyle = computed(() => ({
   "--turing-test-shell-width": turingTestShellWidth.value,
 }));
 
+const turingTestRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
 const scrollTuringTestPageToTop = () => {
   if (typeof window === "undefined") return;
 
@@ -97,11 +126,14 @@ const scrollTuringTestPageToTop = () => {
 };
 
 const handleBackToTuringIntro = async () => {
-  await router.push("/system/opt/turing");
+  await router.push({
+    path: "/system/opt/turing",
+    query: turingTestRouteQuery.value,
+  });
 };
 
 const handleBackToAiCenter = async () => {
-  await router.push("/system/opt");
+  await router.push(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 onMounted(() => {
@@ -184,6 +216,37 @@ onBeforeUnmount(() => {
 
 .page-header {
   padding: 0 30px 12px;
+}
+
+.turing-test-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.turing-test-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.turing-test-student-back:hover {
+  color: #005bc4;
+}
+
+.turing-test-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .content-area {

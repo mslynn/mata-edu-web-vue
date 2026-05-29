@@ -2,10 +2,19 @@
   <div
     ref="aiwendaPageRef"
     class="aiwenda-page"
-    :class="{ 'aiwenda-page--embedded': isCompactView }"
+    :class="{
+      'aiwenda-page--embedded': props.embedded,
+      'aiwenda-page--student': isStudentView,
+    }"
     :style="pageAdaptiveStyle"
   >
-    <div class="aiwenda-layout" :class="{ 'aiwenda-layout--embedded': isCompactView }">
+    <div
+      class="aiwenda-layout"
+      :class="{
+        'aiwenda-layout--embedded': props.embedded,
+        'aiwenda-layout--student': isStudentView,
+      }"
+    >
       <TeacherSidebar v-if="!isStudentView && !embedded" />
 
       <main class="aiwenda-main" :class="{ 'aiwenda-main--student': isStudentView }">
@@ -237,6 +246,10 @@
               </span>
             </div>
           </div>
+          <AiServiceAgreementEntry
+            variant="inline"
+            class="aiwenda-agreement-inline"
+          />
           </section>
 
           <aside class="aiwenda-history">
@@ -1321,6 +1334,12 @@ const handleNewChatFromHistory = () => {
 
 .aiwenda-main--student .aiwenda-content-grid {
   gap: 18px;
+}
+
+.aiwenda-agreement-inline {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
 }
 
 @media (max-width: 1700px) {

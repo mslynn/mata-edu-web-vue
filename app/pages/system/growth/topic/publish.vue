@@ -3,15 +3,15 @@
     <!-- 顶部导航 -->
     <div class="publish-header flex items-center justify-between px-6 py-4 bg-white border-b border-gray-100">
       <div class="flex items-center gap-3">
-        <button class="back-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100" @click="goBack">
+        <button class="back-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#F4F8FF]" @click="goBack">
           <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
         <h1 class="text-lg font-medium text-gray-800">{{ $t('growth.publishTopic') }}</h1>
       </div>
-      <button 
-        class="px-6 py-2 bg-[#FF9900] text-white rounded-lg hover:bg-[#E68A00] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      <button
+        class="publish-primary-btn px-6 py-2 text-white rounded-lg transition-colors disabled:cursor-not-allowed"
         :disabled="!canPublish"
         @click="handlePublish"
       >
@@ -24,11 +24,11 @@
       <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-sm p-6">
         <!-- 标题输入 -->
         <div class="mb-6">
-          <input 
+          <input
             v-model="topicTitle"
             type="text"
             :placeholder="$t('growth.inputTitle')"
-            class="w-full text-xl font-medium border-0 border-b border-gray-200 pb-3 outline-none focus:border-[#FF9900] placeholder-gray-400"
+            class="publish-title-input w-full text-xl font-medium border-0 border-b border-gray-200 pb-3 outline-none placeholder-gray-400"
           />
         </div>
 
@@ -176,8 +176,29 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .publish-page {
+  --publish-primary: #005bc2;
+  --publish-primary-hover: #004a9f;
+  --publish-primary-soft: #f4f8ff;
+
   height: calc(100vh - 70px);
   overflow: hidden;
+}
+
+.publish-primary-btn {
+  background: var(--publish-primary);
+}
+
+.publish-primary-btn:hover:not(:disabled) {
+  background: var(--publish-primary-hover);
+}
+
+.publish-primary-btn:disabled {
+  background: #9db7df;
+  opacity: 1;
+}
+
+.publish-title-input:focus {
+  border-color: var(--publish-primary);
 }
 
 .editor-container {

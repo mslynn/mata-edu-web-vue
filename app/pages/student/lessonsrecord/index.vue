@@ -318,7 +318,7 @@
 
     <Transition name="evaluation-countdown-float">
       <div
-        v-if="activeCountdownRecord && activeTab === 'evaluation'"
+        v-if="activeCountdownRecord"
         class="evaluation-countdown-floating"
       >
         <span class="evaluation-countdown-label">考试倒计时：</span>
@@ -591,9 +591,12 @@ const activeEvaluationId = ref("");
 const activeEvaluationName = ref("");
 const evaluationAnswerReadonly = ref(false);
 const resumeEvaluationRecord = ref<EvaluationRecordItem | null>(null);
+const lastAutoOpenedEvaluationId = ref("");
 let lessonRecordRequestSeq = 0;
 let evaluationRequestSeq = 0;
 let evaluationCountdownTimer: number | null = null;
+const STUDENT_PENDING_EVALUATION_NOTICE_KEY = "student_pending_evaluation_notice";
+const STUDENT_EVALUATION_NOTICE_UPDATED_EVENT = "student-evaluation-notice-updated";
 const lessonSkeletonCount = computed(() => lessonRecords.value.length);
 const shownExamStartRecordIds = new Set<string>();
 const showEvaluationTab = computed(() => {
@@ -799,6 +802,24 @@ const handleEvaluationAction = (record: EvaluationRecordItem) => {
   evaluationAnswerVisible.value = true;
 };
 
+const clearStoredEvaluationNoticeIfMatched = (evaluationId: string) => {
+  if (typeof window === "undefined" || !evaluationId) return;
+  const stored = localStorage.getItem(STUDENT_PENDING_EVALUATION_NOTICE_KEY);
+  if (!stored) return;
+
+  try {
+    const parsed = JSON.parse(stored);
+    const storedEvaluationId = firstNonEmptyString(parsed?.evaluationId);
+    if (storedEvaluationId && storedEvaluationId === evaluationId) {
+      localStorage.removeItem(STUDENT_PENDING_EVALUATION_NOTICE_KEY);
+      window.dispatchEvent(new Event(STUDENT_EVALUATION_NOTICE_UPDATED_EVENT));
+    }
+  } catch {
+    localStorage.removeItem(STUDENT_PENDING_EVALUATION_NOTICE_KEY);
+    window.dispatchEvent(new Event(STUDENT_EVALUATION_NOTICE_UPDATED_EVENT));
+  }
+};
+
 const showResumeEvaluationEntry = computed(() => {
   return !!resumeEvaluationRecord.value && !evaluationAnswerVisible.value;
 });
@@ -944,11 +965,30 @@ const updateEvaluationCountdownState = () => {
 };
 
 const handleEvaluationSubmitted = async () => {
+  clearStoredEvaluationNoticeIfMatched(activeEvaluationId.value);
   evaluationAnswerVisible.value = false;
   resumeEvaluationRecord.value = null;
   if (selectedCourseId.value) {
     await loadEvaluationRecords(selectedCourseId.value);
   }
+};
+
+const tryAutoOpenEvaluationFromRoute = () => {
+  const queryEvaluationId = Array.isArray(route.query.evaluationId)
+    ? String(route.query.evaluationId[0] || "")
+    : String(route.query.evaluationId || "");
+  if (!queryEvaluationId) {
+    lastAutoOpenedEvaluationId.value = "";
+    return;
+  }
+  if (lastAutoOpenedEvaluationId.value === queryEvaluationId) return;
+
+  const matchedRecord = evaluationRecords.value.find((item) => item.id === queryEvaluationId);
+  if (!matchedRecord) return;
+
+  lastAutoOpenedEvaluationId.value = queryEvaluationId;
+  activeTab.value = "evaluation";
+  handleEvaluationAction(matchedRecord);
 };
 
 const loadLessonRecords = async (courseId: string) => {
@@ -1088,9 +1128,24 @@ watch(
 );
 
 watch(
+  () => route.query.evaluationId,
+  () => {
+    const queryEvaluationId = Array.isArray(route.query.evaluationId)
+      ? String(route.query.evaluationId[0] || "")
+      : String(route.query.evaluationId || "");
+    if (!queryEvaluationId) {
+      lastAutoOpenedEvaluationId.value = "";
+    }
+    tryAutoOpenEvaluationFromRoute();
+  },
+  { immediate: true }
+);
+
+watch(
   [() => nowTimestamp.value, () => evaluationRecords.value],
   () => {
     updateEvaluationCountdownState();
+    tryAutoOpenEvaluationFromRoute();
   },
   { deep: true }
 );

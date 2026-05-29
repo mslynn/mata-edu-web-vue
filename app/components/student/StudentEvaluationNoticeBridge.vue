@@ -12,6 +12,8 @@ import { onMounted, onUnmounted, ref } from "vue";
 
 const config = useRuntimeConfig();
 const router = useRouter();
+const STUDENT_PENDING_EVALUATION_NOTICE_KEY = "student_pending_evaluation_notice";
+const STUDENT_EVALUATION_NOTICE_UPDATED_EVENT = "student-evaluation-notice-updated";
 
 const showEvaluationReadyModal = ref(false);
 const evaluationNoticeInfo = ref({
@@ -19,6 +21,8 @@ const evaluationNoticeInfo = ref({
   evaluationId: "",
   evaluationName: "",
   examTime: "",
+  examStartTime: "",
+  examEndTime: "",
 });
 
 let notifyWs: WebSocket | null = null;
@@ -51,8 +55,40 @@ const applyEvaluationNotice = (message: any) => {
     evaluationId: firstNonEmptyString(message?.evaluationId, message?.exerciseId),
     evaluationName: firstNonEmptyString(message?.evaluationName, message?.taskName),
     examTime: buildEvaluationNoticeTime(message),
+    examStartTime: firstNonEmptyString(message?.examStartTime),
+    examEndTime: firstNonEmptyString(message?.examEndTime),
   };
+  persistEvaluationNotice();
   showEvaluationReadyModal.value = true;
+};
+
+const persistEvaluationNotice = () => {
+  if (typeof window === "undefined") return;
+
+  const expireAt = (() => {
+    const endText = firstNonEmptyString(evaluationNoticeInfo.value.examEndTime);
+    if (endText) {
+      const parsed = new Date(endText.replace(/-/g, "/"));
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed.getTime();
+      }
+    }
+    return Date.now() + 4 * 60 * 60 * 1000;
+  })();
+
+  localStorage.setItem(
+    STUDENT_PENDING_EVALUATION_NOTICE_KEY,
+    JSON.stringify({
+      courseId: evaluationNoticeInfo.value.courseId,
+      evaluationId: evaluationNoticeInfo.value.evaluationId,
+      evaluationName: evaluationNoticeInfo.value.evaluationName,
+      examTime: evaluationNoticeInfo.value.examTime,
+      examStartTime: evaluationNoticeInfo.value.examStartTime,
+      examEndTime: evaluationNoticeInfo.value.examEndTime,
+      expireAt,
+    })
+  );
+  window.dispatchEvent(new Event(STUDENT_EVALUATION_NOTICE_UPDATED_EVENT));
 };
 
 const goPrepareEvaluation = () => {

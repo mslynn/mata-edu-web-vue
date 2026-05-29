@@ -510,23 +510,6 @@
       </div>
     </div>
 
-    <button
-      v-if="showBackToClassroomEntry"
-      class="back-classroom-entry"
-      @click="goBackToClassroom"
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.2"
-      >
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-      <span>{{ $t("studentHome.returnToClassroom") }}</span>
-    </button>
   </div>
 </template>
 
@@ -546,10 +529,10 @@ import heroBannerIllustration from "~/assets/images/banner.svg";
 import tool2Icon from "~/assets/images/tool2.png";
 import tool1Icon from "~/assets/images/tool1.png";
 import tool4Icon from "~/assets/images/too4.png";
-import aigcCover1 from "~/assets/images/1.svg";
-import aigcCover2 from "~/assets/images/2.svg";
-import aigcCover3 from "~/assets/images/3.svg";
-import aigcCover4 from "~/assets/images/4.svg";
+const aigcCover1 = "/images/ai-practice/tuxiang.webp";
+const aigcCover2 = "/images/ai-practice/shoushi.webp";
+const aigcCover3 = "/images/ai-practice/yuyin.webp";
+const aigcCover4 = "/images/ai-practice/zitai.webp";
 import studentCourseCenterIcon from "~/assets/newimages/1.png";
 import studentStudyCenterIcon from "~/assets/newimages/3.png";
 import studentCompetitionCenterIcon from "~/assets/newimages/4.png";
@@ -583,6 +566,7 @@ const STUDENT_ONGOING_CLASSROOM_KEY = "student_ongoing_classroom";
 const STUDENT_PAUSE_AUTO_ENTER_KEY = "student_pause_auto_enter_classroom";
 const STUDENT_CLASS_TIMER_STATE_KEY = "student_classroom_timer_state";
 const STUDENT_LESSON_ENTER_STATE_KEY = "student_classroom_lesson_enter";
+const STUDENT_PENDING_TASK_NOTICE_KEY = "student_pending_classroom_task_notice";
 const STUDENT_CLASSROOM_CONFIRM_TIMEOUT = 10000;
 const STUDENT_NOTIFY_HEARTBEAT_INTERVAL = 30000;
 const STUDENT_TALEMAP_URL =
@@ -829,6 +813,12 @@ interface StudentClassroomInfo {
   chapterName?: string;
 }
 
+interface PendingClassroomTaskNotice extends StudentClassroomInfo {
+  action?: string;
+  taskName?: string;
+  createdAt?: number;
+}
+
 const firstNonEmptyString = (...values: any[]) => {
   for (const value of values) {
     if (value === null || value === undefined) continue;
@@ -884,7 +874,6 @@ const classInfo = ref<StudentClassroomInfo>({
   chapterId: "",
   chapterName: "",
 });
-const showBackToClassroomEntry = ref(false);
 const hasConfirmedOngoingClassroom = ref(false);
 let storedClassroomValidationTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -1776,9 +1765,9 @@ const clearStudentLessonEnterState = () => {
 
 const updateBackToClassroomEntry = () => {
   const hasStoredClassroom = !!getStoredClassroomInfo();
-  showBackToClassroomEntry.value =
-    hasStoredClassroom &&
-    (hasConfirmedOngoingClassroom.value || isPauseAutoEnterClassroom());
+  if (!hasStoredClassroom) {
+    hasConfirmedOngoingClassroom.value = false;
+  }
 };
 
 const normalizeClassroomInfo = (
@@ -1805,7 +1794,25 @@ const saveOngoingClassroom = (info?: StudentClassroomInfo) => {
       expireAt: Date.now() + 2 * 60 * 60 * 1000,
     })
   );
-  updateBackToClassroomEntry();
+};
+
+const savePendingClassroomTaskNotice = (notice?: PendingClassroomTaskNotice) => {
+  if (typeof window === "undefined" || !notice) return;
+  const nextInfo = normalizeClassroomInfo(notice, getStoredClassroomInfo());
+  localStorage.setItem(
+    STUDENT_PENDING_TASK_NOTICE_KEY,
+    JSON.stringify({
+      ...nextInfo,
+      action: firstNonEmptyString(notice.action),
+      taskName: firstNonEmptyString(notice.taskName),
+      createdAt: Date.now(),
+    })
+  );
+};
+
+const clearPendingClassroomTaskNotice = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(STUDENT_PENDING_TASK_NOTICE_KEY);
 };
 
 const confirmOngoingClassroom = (info?: StudentClassroomInfo) => {
@@ -1819,7 +1826,7 @@ const clearOngoingClassroom = () => {
   hasConfirmedOngoingClassroom.value = false;
   clearStoredClassroomValidationTimer();
   localStorage.removeItem(STUDENT_ONGOING_CLASSROOM_KEY);
-  updateBackToClassroomEntry();
+  clearPendingClassroomTaskNotice();
 };
 
 const clearClassTimerState = () => {
@@ -1847,12 +1854,10 @@ const scheduleStoredClassroomValidation = () => {
   const stored = getStoredClassroomInfo();
   if (!stored) {
     hasConfirmedOngoingClassroom.value = false;
-    updateBackToClassroomEntry();
     return;
   }
 
   hasConfirmedOngoingClassroom.value = false;
-  updateBackToClassroomEntry();
 
   storedClassroomValidationTimer = setTimeout(() => {
     if (hasConfirmedOngoingClassroom.value) return;
@@ -1880,12 +1885,6 @@ const isClassBeginMessage = (message: any) => {
     .trim()
     .toUpperCase();
   return type === "CLASS_BEGIN" || type === "CLASS_START";
-};
-
-const goBackToClassroom = () => {
-  const info = getStoredClassroomInfo();
-  setPauseAutoEnterClassroom(false);
-  router.push(buildStudentClassroomPath(info || undefined));
 };
 
 const toggleDropdown = () => {
@@ -2035,6 +2034,46 @@ const connectNotifyWebSocket = () => {
         clearStudentLessonEnterState();
         setPauseAutoEnterClassroom(false);
         ElMessage.info("老师已下课");
+      }
+
+      if (message.type === "CLASS_INTERACTION") {
+        const action = firstNonEmptyString(message.action);
+        if (
+          action === "question" ||
+          action === "question_revoke" ||
+          action === "question_redo"
+        ) {
+          const nextClassInfo = normalizeClassroomInfo(
+            {
+              classId: message.classId || message.roomId,
+              className: message.className,
+              teacherPeerId: message.peerId || message.teacherPeerId,
+              courseId: message.courseId,
+              chapterId: message.chapterId,
+              chapterName: message.chapterName,
+            },
+            getStoredClassroomInfo()
+          );
+
+          classInfo.value = nextClassInfo;
+          confirmOngoingClassroom(nextClassInfo);
+          savePendingClassroomTaskNotice({
+            ...nextClassInfo,
+            action,
+            taskName: message.taskName,
+          });
+
+          const noticeText =
+            action === "question_revoke"
+              ? firstNonEmptyString(message.taskName, "老师撤回了课堂任务")
+              : action === "question_redo"
+                ? firstNonEmptyString(message.taskName, "老师已将课堂任务打回重做")
+                : firstNonEmptyString(message.taskName, "老师下发了新的课堂任务");
+
+          ElMessage.info(
+            isPauseAutoEnterClassroom() ? `${noticeText}，可返回课堂查看` : noticeText
+          );
+        }
       }
     } catch (e) {
       console.log("[学生端] 非 JSON 消息:", event.data);
@@ -2341,32 +2380,6 @@ const goToStudentAICenter = () => {
 
 .student-user-dropdown-item--danger:hover {
   color: #ea4335;
-}
-
-.back-classroom-entry {
-  position: fixed;
-  left: 24px;
-  bottom: 24px;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 42px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #005bc2, #3d82ef);
-  color: #fff;
-  font-size: 14px;
-  box-shadow: 0 12px 28px rgba(61, 130, 239, 0.32);
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-}
-
-.back-classroom-entry:hover {
-  background: linear-gradient(135deg, #0a66cf, #4a8eff);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 32px rgba(61, 130, 239, 0.38);
 }
 
 .student-home-main {

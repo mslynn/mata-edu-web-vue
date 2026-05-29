@@ -287,8 +287,8 @@ const disabledDate = (time: Date) => {
 }
 
 .duration-input:focus-within {
-  border-color: #ff9900;
-  box-shadow: 0 0 0 1px rgba(255, 153, 0, 0.15);
+  border-color: #005bc2;
+  box-shadow: 0 0 0 1px rgba(0, 91, 194, 0.15);
 }
 
 .duration-icon {
@@ -337,23 +337,23 @@ const disabledDate = (time: Date) => {
 
 .btn-cancel {
   background: #fff;
-  color: #ff9900;
-  border: 1px solid #ffcc80;
+  color: #005bc2;
+  border: 1px solid #b8d4ff;
 }
 
 .btn-cancel:hover {
-  background: #fff7e6;
-  border-color: #ff9900;
+  background: #f4f8ff;
+  border-color: #005bc2;
 }
 
 .btn-submit {
   color: #fff;
-  background: #ff9900;
-  box-shadow: 0 8px 20px rgba(255, 153, 0, 0.22);
+  background: #005bc2;
+  box-shadow: 0 8px 20px rgba(0, 91, 194, 0.22);
 }
 
 .btn-submit:hover {
-  background: #e68a00;
+  background: #004a9f;
 }
 
 :deep(.el-input__wrapper) {
@@ -363,11 +363,11 @@ const disabledDate = (time: Date) => {
 }
 
 :deep(.el-input__wrapper:hover) {
-  box-shadow: 0 0 0 1px #ffcc80 inset;
+  box-shadow: 0 0 0 1px #b8d4ff inset;
 }
 
 :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1px #ff9900 inset;
+  box-shadow: 0 0 0 1px #005bc2 inset;
 }
 
 :deep(.el-input__inner::placeholder) {

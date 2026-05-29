@@ -77,6 +77,7 @@
                 v-model="option.type"
                 :options="optionTypeOptions"
                 class="w-[80px]"
+                dropdown-class="custom-question-select-dropdown"
               />
               <!-- 文字输入 -->
               <div v-if="option.type === 'text'" class="flex-1 relative">

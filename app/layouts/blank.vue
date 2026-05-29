@@ -1,6 +1,8 @@
 <template>
   <div class="blank-layout">
     <StudentEvaluationNoticeBridge v-if="shouldShowStudentNoticeBridge" />
+    <StudentEvaluationCountdownFloating v-if="shouldShowStudentNoticeBridge" />
+    <StudentBackToClassroom />
     <slot />
   </div>
 </template>
@@ -10,11 +12,15 @@ import { computed } from "vue";
 
 const route = useRoute();
 const shouldShowStudentNoticeBridge = computed(() => {
-  if (!route.path.startsWith("/student")) {
+  if (route.path === "/student/classroom") {
     return false;
   }
 
-  return route.path !== "/student" && route.path !== "/student/classroom";
+  return (
+    route.path.startsWith("/student") ||
+    route.path === "/system/study" ||
+    route.path === "/system/event"
+  );
 });
 </script>
 

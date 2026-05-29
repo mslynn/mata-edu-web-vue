@@ -19,7 +19,7 @@ const toolCreateBaseUrl = process.env.NUXT_PUBLIC_TOOL_CREATE_URL || (process.en
 //websocket通信
 const signalingUrl = process.env.NUXT_PUBLIC_SIGNALING_URL || (process.env.NODE_ENV === 'production'
   ? 'wss://test-gateway.matatastudio.com/resource/websocket'
-  : 'ws://192.168.0.24:8001/resource/websocket')
+  : 'ws://192.168.0.145:8001/resource/websocket')
 
 
 

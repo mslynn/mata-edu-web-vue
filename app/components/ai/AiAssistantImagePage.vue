@@ -499,6 +499,10 @@
                     重新生成
                   </button>
                 </div>
+                <AiServiceAgreementEntry
+                  variant="inline"
+                  class="ai-assistant-agreement-inline ai-assistant-agreement-inline--editor"
+                />
               </div>
             </div>
 
@@ -748,14 +752,6 @@
                           </div>
                         </template>
                       </div>
-                    </div>
-                    <div class="ai-chat-message__feedback">
-                      <button type="button" class="ai-chat-message__icon-btn">
-                        <span class="material-symbols-outlined">thumb_up</span>
-                      </button>
-                      <button type="button" class="ai-chat-message__icon-btn">
-                        <span class="material-symbols-outlined">thumb_down</span>
-                      </button>
                     </div>
                   </div>
 
@@ -1311,6 +1307,10 @@
                 {{ t("ai.homePage.modePages.lesson.submit") }}
               </button>
             </div>
+            <AiServiceAgreementEntry
+              variant="inline"
+              class="ai-assistant-agreement-inline ai-assistant-agreement-inline--lesson"
+            />
           </section>
 
           <section v-else-if="isAnalysisMode" class="ai-analysis">
@@ -1537,6 +1537,10 @@
                 {{ chatRequesting ? t("ai.homePage.modePages.analysis.submitting") : t("ai.homePage.modePages.analysis.submit") }}
               </button>
             </div>
+            <AiServiceAgreementEntry
+              variant="inline"
+              class="ai-assistant-agreement-inline ai-assistant-agreement-inline--analysis"
+            />
           </section>
 
           <section v-else-if="isImageMode" class="ai-image">
@@ -1760,6 +1764,10 @@
                     }}
                   </button>
                 </div>
+                <AiServiceAgreementEntry
+                  variant="inline"
+                  class="ai-assistant-agreement-inline ai-assistant-agreement-inline--image"
+                />
               </aside>
 
               <section class="ai-image__preview">
@@ -2074,6 +2082,10 @@
               <p class="ai-code-assistant__hint">
                 {{ t("ai.homePage.modePages.code.hint") }}
               </p>
+              <AiServiceAgreementEntry
+                variant="inline"
+                class="ai-assistant-agreement-inline ai-assistant-agreement-inline--code"
+              />
             </div>
 
             <template v-else>
@@ -2137,6 +2149,10 @@
                   </button>
                 </div>
               </div>
+              <AiServiceAgreementEntry
+                variant="inline"
+                class="ai-assistant-agreement-inline ai-assistant-agreement-inline--chat"
+              />
               <input
                 ref="aiUploadInputRef"
                 type="file"
@@ -9693,6 +9709,12 @@ onBeforeUnmount(() => {
   margin-bottom: 18px;
 }
 
+.ai-assistant-agreement-inline {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
 .ai-assistant-hero__title {
   margin: 0;
   color: #21262c;
@@ -11849,10 +11871,12 @@ onBeforeUnmount(() => {
 .ai-chat-message__generate-menu {
   position: absolute;
   left: 0;
-  bottom: 100%;
-  top: auto;
+  top: 100%;
+  bottom: auto;
   z-index: 1200;
   width: 228px;
+  max-height: min(286px, calc(100vh - 180px));
+  overflow-y: auto;
   border: 1px solid #d6e0ef;
   border-radius: 12px;
   background: #ffffff;
@@ -11880,6 +11904,9 @@ onBeforeUnmount(() => {
 }
 
 .ai-chat-message__generate-group button {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
   border: none;
   border-radius: 8px;
   background: transparent;
@@ -11887,9 +11914,10 @@ onBeforeUnmount(() => {
   text-align: left;
   font-size: 13px;
   font-weight: 600;
-  line-height: 1.4;
-  padding: 7px 8px;
+  line-height: 1.45;
+  padding: 8px 10px;
   cursor: pointer;
+  white-space: normal;
 }
 
 .ai-chat-message__generate-group button:hover {
@@ -11911,33 +11939,8 @@ onBeforeUnmount(() => {
   padding: 0;
 }
 
-.ai-chat-message__feedback {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.ai-chat-message__icon-btn {
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: #5a6b86;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.ai-chat-message__icon-btn:hover {
-  background: rgba(79, 117, 255, 0.08);
-  color: #3159e3;
-}
-
 .ai-chat-message__action .material-symbols-outlined,
-.ai-chat-message__icon-btn .material-symbols-outlined {
+.ai-chat-message__retry-stop .material-symbols-outlined {
   font-size: 18px;
 }
 

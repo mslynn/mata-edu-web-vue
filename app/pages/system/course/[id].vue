@@ -1,38 +1,62 @@
 <template>
-  <div ref="pageRef" class="course-detail-page">
-    <!-- 顶部区域 -->
-    <div class="header-section">
-      <div class="breadcrumb">
-        <NuxtLink to="/system/course" class="back-btn">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+  <div ref="pageRef" class="course-detail-page" :style="{ '--course-shell-width': courseShellWidth }">
+    <div class="course-detail-header">
+      <div class="header-left">
+        <a href="javascript:;" class="back-link" @click="goBack">
+          <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-        </NuxtLink>
-        <span class="breadcrumb-text">{{ $t('course.courseResource') }}</span>
-        <span class="breadcrumb-separator">&gt;</span>
-        <span class="breadcrumb-current">{{ courseInfo.name }}</span>
+        </a>
+        <div class="header-breadcrumb">
+          <button type="button" class="header-breadcrumb__link" @click="goBack">
+            {{ $t('course.courseResource') }}
+          </button>
+          <span class="header-breadcrumb__separator">/</span>
+          <span class="header-breadcrumb__current">{{ courseInfo.name || '--' }}</span>
+        </div>
       </div>
-      <!-- 课程信息区域 -->
-      <div class="course-row-wrapper">
-        <div class="course-row">
-          <div class="cover-box">
-            <img v-if="courseInfo.courseCoverUrl" :src="courseInfo.courseCoverUrl" :alt="$t('common.courseCover')"
-              class="cover-img" />
+      <div class="header-center">
+        <span class="course-status-tag">{{ $t('course.courseResource') }}</span>
+      </div>
+      <div class="header-right">
+        <button class="btn-outline" @click="showClassModal = true">{{ $t('course.setVisibleClass') }}</button>
+        <button class="btn-white" @click="showEvaluationModal = true">{{ $t('course.courseEvaluation') }}</button>
+      </div>
+    </div>
+
+    <div class="course-detail-summary">
+      <div class="course-summary-card">
+        <div class="course-summary-cover">
+          <img
+            v-if="courseInfo.courseCoverUrl"
+            :src="courseInfo.courseCoverUrl"
+            :alt="$t('common.courseCover')"
+            class="cover-img"
+          />
+          <div v-else class="course-summary-cover__empty">{{ courseInfo.name?.slice(0, 2) || '课程' }}</div>
+        </div>
+
+        <div class="course-summary-main">
+          <div class="course-summary-title-row">
+            <h1 class="course-summary-title">{{ courseInfo.name }}</h1>
+            <div v-if="courseLabelList.length > 0" class="course-summary-tags">
+              <span v-for="label in courseLabelList" :key="label" class="course-summary-tag">
+                {{ label }}
+              </span>
+            </div>
           </div>
-          <div class="info-box">
-            <div class="title-container">
-              <h1 class="title">{{ courseInfo.name }}</h1>
-              <div v-if="courseLabelList.length > 0" class="label-container">
-                <span v-for="label in courseLabelList" :key="label" class="course-label">
-                  {{ label }}
-                </span>
-              </div>
-            </div>
-            <p class="desc">{{ courseInfo.description }}</p>
-            <div class="action-buttons">
-              <button class="action-btn-primary" @click="showEvaluationModal = true">{{ $t('course.courseEvaluation') }}</button>
-              <button class="action-btn-primary" @click="showClassModal = true">{{ $t('course.setVisibleClass') }}</button>
-            </div>
+
+          <div class="course-summary-desc">
+            {{ courseInfo.description || $t('common.noData') }}
+          </div>
+
+          <div class="course-summary-actions">
+            <button class="summary-action-btn summary-action-btn--primary" @click="showEvaluationModal = true">
+              {{ $t('course.courseEvaluation') }}
+            </button>
+            <button class="summary-action-btn summary-action-btn--ghost" @click="showClassModal = true">
+              {{ $t('course.setVisibleClass') }}
+            </button>
           </div>
         </div>
       </div>
@@ -49,47 +73,75 @@
     <StartClassModal v-model:visible="showStartClassModal" :class-list="startClassData.classList"
       :course-list="startClassData.courseList" :course-tree="startClassData.courseTree"
       :initial-course-id="startClassData.initialCourseId" :initial-chapter-id="startClassData.initialChapterId"
-      ref="startClassModalRef" @class-change="handleClassChange" @course-change="handleCourseChange"
+      theme="teacher2" ref="startClassModalRef" @class-change="handleClassChange" @course-change="handleCourseChange"
       @confirm="handleStartClassConfirm" />
 
-    <!-- 主体内容 -->
-    <div ref="courseMainRef" class="course-main">
-      <div class="course-chapter-sidebar">
-        <div class="course-sidebar-title">{{ $t('course.chapterDetails') }}</div>
-        <div class="course-chapter-list">
-          <div v-for="chapter in chapters" :key="chapter.id" class="course-chapter-item"
-            :class="{ active: activeChapter === chapter.id }" @click="activeChapter = chapter.id">
-            <span class="course-chapter-name">{{ chapter.name }}</span>
-            <div class="course-chapter-actions">
-              <button class="course-action-btn course-prepare-btn" @click.stop="handlePrepare(chapter)">{{ chapter.isPrepare === 1 ?
-                $t('course.continuePrepare') : $t('course.startPrepare') }}</button>
-              <button class="course-action-btn course-start-btn" @click.stop="handleStartClass(chapter)">{{ $t('course.startClass')
-                }}</button>
+    <div ref="courseMainRef" class="course-detail-body">
+      <aside class="course-detail-sidebar">
+        <div class="course-sidebar-card">
+          <div class="course-sidebar-title">{{ $t('course.chapterDetails') }}</div>
+          <div class="course-chapter-list">
+            <div
+              v-for="chapter in chapters"
+              :key="chapter.id"
+              class="course-chapter-item"
+              :class="{ active: activeChapter === chapter.id }"
+              @click="activeChapter = chapter.id"
+            >
+              <div class="course-chapter-main">
+                <span class="course-chapter-name">{{ chapter.name }}</span>
+                <span class="course-chapter-status">
+                  {{ chapter.isPrepare === 1 ? $t('course.continuePrepare') : $t('course.startPrepare') }}
+                </span>
+              </div>
+              <div class="course-chapter-actions">
+                <button class="chapter-action-btn chapter-action-btn--ghost" @click.stop="handlePrepare(chapter)">
+                  {{ chapter.isPrepare === 1 ? $t('course.continuePrepare') : $t('course.startPrepare') }}
+                </button>
+                <button class="chapter-action-btn chapter-action-btn--primary" @click.stop="handleStartClass(chapter)">
+                  {{ $t('course.startClass') }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div class="content-area">
-        <div class="tab-header">
-          <button v-for="tab in tabs" :key="tab.value" class="tab-btn" :class="{ active: activeTab === tab.value }"
-            @click="activeTab = tab.value">{{ tab.label }}</button>
+      </aside>
+
+      <section class="course-detail-workspace">
+        <div class="course-tab-shell">
+          <button
+            v-for="tab in tabs"
+            :key="tab.value"
+            class="course-tab-btn"
+            :class="{ active: activeTab === tab.value }"
+            @click="activeTab = tab.value"
+          >
+            {{ tab.label }}
+          </button>
         </div>
-        <div class="tab-content">
-          <div v-if="activeTab === 'resource'" class="resource-panel">
-            <!-- 教学资源 - 动态渲染分组 -->
+
+        <div class="course-resource-panel">
+          <div v-if="chapterLoading" class="course-empty-state">
+            <span>{{ $t('common.loading') }}</span>
+          </div>
+
+          <template v-else-if="activeTab === 'resource'">
             <template v-if="teachingResources.length > 0">
               <div v-for="group in teachingResources" :key="group.resourceName" class="resource-section">
                 <div class="section-header" @click="toggleTeachingSection(group.resourceName)">
-                  <svg class="arrow-icon" :class="{ expanded: teachingExpandedSections[group.resourceName] }"
-                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="arrow-icon" :class="{ expanded: teachingExpandedSections[group.resourceName] }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                   <span>{{ group.resourceName }}({{ group.resourceList?.length || 0 }})</span>
                 </div>
                 <div v-if="teachingExpandedSections[group.resourceName]" class="section-content">
                   <div class="resource-grid">
-                    <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item"
-                      @click="openTeachingResource(item)">
+                    <div
+                      v-for="item in group.resourceList"
+                      :key="item.resourceId"
+                      class="resource-item"
+                      @click="openTeachingResource(item)"
+                    >
                       <img class="resource-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                       <span class="resource-name">{{ item.fileName }}</span>
                     </div>
@@ -97,23 +149,26 @@
                 </div>
               </div>
             </template>
-            <div v-else class="empty-state">{{ $t('common.noData') }}</div>
-          </div>
-          <div v-else-if="activeTab === 'task'" class="resource-panel">
+            <div v-else class="course-empty-state">{{ $t('common.noData') }}</div>
+          </template>
+
+          <template v-else-if="activeTab === 'task'">
             <template v-if="taskResources.length > 0">
-              <!-- 学习任务 - 动态渲染分组 -->
               <div v-for="group in taskResources" :key="group.resourceName" class="resource-section">
                 <div class="section-header" @click="toggleTaskSection(group.resourceName)">
-                  <svg class="arrow-icon" :class="{ expanded: taskExpandedSections[group.resourceName] }" fill="none"
-                    stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="arrow-icon" :class="{ expanded: taskExpandedSections[group.resourceName] }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                   <span>{{ group.resourceName }}({{ group.resourceList?.length || 0 }})</span>
                 </div>
                 <div v-if="taskExpandedSections[group.resourceName]" class="section-content">
                   <div class="resource-grid">
-                    <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item"
-                      @click="openTaskResource(item)">
+                    <div
+                      v-for="item in group.resourceList"
+                      :key="item.resourceId"
+                      class="resource-item"
+                      @click="openTaskResource(item)"
+                    >
                       <img class="resource-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                       <span class="resource-name">{{ item.fileName }}</span>
                     </div>
@@ -121,23 +176,26 @@
                 </div>
               </div>
             </template>
-            <div v-else class="empty-state">{{ $t('common.noData') }}</div>
-          </div>
-          <div v-else-if="activeTab === 'personal'" class="resource-panel">
-            <!-- 个人资源 - 动态渲染分组 -->
+            <div v-else class="course-empty-state">{{ $t('common.noData') }}</div>
+          </template>
+
+          <template v-else-if="activeTab === 'personal'">
             <template v-if="personalResources.length > 0">
               <div v-for="group in personalResources" :key="group.resourceName" class="resource-section">
                 <div class="section-header" @click="togglePersonalSection(group.resourceName)">
-                  <svg class="arrow-icon" :class="{ expanded: personalExpandedSections[group.resourceName] }"
-                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="arrow-icon" :class="{ expanded: personalExpandedSections[group.resourceName] }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                   <span>{{ group.resourceName }}({{ group.resourceList?.length || 0 }})</span>
                 </div>
                 <div v-if="personalExpandedSections[group.resourceName]" class="section-content">
                   <div class="resource-grid">
-                    <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item"
-                      @click="openPersonalResource(item)">
+                    <div
+                      v-for="item in group.resourceList"
+                      :key="item.resourceId"
+                      class="resource-item"
+                      @click="openPersonalResource(item)"
+                    >
                       <img class="resource-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                       <span class="resource-name">{{ item.fileName }}</span>
                     </div>
@@ -145,28 +203,66 @@
                 </div>
               </div>
             </template>
-            <div v-else class="empty-state">{{ $t('common.noData') }}</div>
-          </div>
-          <div v-else class="empty-state">{{ $t('common.noData') }}</div>
+            <div v-else class="course-empty-state">{{ $t('common.noData') }}</div>
+          </template>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted, computed } from 'vue'
+import { ref, reactive, watch, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { cursorAdmin } from '~/composables/api/curosr'
 import { useTeacher } from '~/composables/api/useTeacher'
 import { ElMessage } from '~/components/ui'
 
 const { locale, t } = useI18n()
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'blank' })
 
 const route = useRoute()
+const router = useRouter()
+const pageRef = ref<HTMLElement | null>(null)
+const courseMainRef = ref<HTMLElement | null>(null)
+const courseLayoutWidth = ref(1360)
 const { getCursorDetail, startPrepare, getChapterResourceList } = cursorAdmin()
 const { getTeachChapterList, getClassListNoPage, getCourseMenuTree, getTeacherStatus } = useTeacher()
+
+const goBack = () => {
+  router.push('/system/course')
+}
+
+const getCourseLayoutWidth = () => {
+  if (typeof window === 'undefined') {
+    return 1360
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0
+  const pageClientWidth = pageRef.value?.clientWidth || 0
+  const outerWidth = window.outerWidth || 0
+  const innerWidth = window.innerWidth || 0
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter((width) => width > 0)
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth
+  const boundedWidth = Math.min(referenceWidth, visibleWidth)
+
+  return Math.max(1280, Math.round(boundedWidth))
+}
+
+const syncCourseLayoutWidth = () => {
+  courseLayoutWidth.value = getCourseLayoutWidth()
+}
+
+const courseShellWidth = computed(() => {
+  if (courseLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(courseLayoutWidth.value))}px`
+  }
+
+  return `${Math.min(1920, Math.max(1280, Math.round(courseLayoutWidth.value * 0.9)))}px`
+})
 
 // 加载课程详情函数
 const loadCourseDetail = async () => {
@@ -208,6 +304,9 @@ watch(locale, () => {
 // 页面加载时
 onMounted(() => {
   loadCourseDetail()
+  syncCourseLayoutWidth()
+  window.addEventListener('resize', syncCourseLayoutWidth)
+  window.visualViewport?.addEventListener('resize', syncCourseLayoutWidth)
 })
 
 const courseInfo = ref({
@@ -574,104 +673,176 @@ const handleStartClass = async (chapter: { id: number; name: string }) => {
   // 打开弹窗
   showStartClassModal.value = true
 }
+
+onBeforeUnmount(() => {
+  if (typeof window === 'undefined') return
+
+  window.removeEventListener('resize', syncCourseLayoutWidth)
+  window.visualViewport?.removeEventListener('resize', syncCourseLayoutWidth)
+})
 </script>
 
 <style scoped>
 .course-detail-page {
-  height: calc(100vh - 70px);
-  background: #f5f5f5;
-  overflow: hidden;
+  --course-shell-width: 1360px;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  background:
+    radial-gradient(circle at top right, rgba(75, 142, 255, 0.10), transparent 24%),
+    linear-gradient(180deg, #f8f9fa 0%, #f5f7fa 100%);
+  overflow: hidden;
 }
 
-.header-section {
-  flex-shrink: 0;
-  background: #f5f5f5;
-  padding: 12px 40px 0;
-}
-
-.breadcrumb {
+.course-detail-header {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 12px;
-}
-
-.back-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 69px;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 1.8vw, 32px);
   height: 50px;
-  background: #FE9900;
-  border-radius: 10px;
-  color: white;
+  background: #ffffff;
+  color: #333;
+  flex-shrink: 0;
+  border-bottom: 1px solid #e8e8e8;
+  position: relative;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back-link {
+  display: flex;
+  align-items: center;
+  color: #666;
   text-decoration: none;
 }
 
-.back-btn:hover {
-  background: #E68A00;
+.back-link:hover {
+  color: #005bc2;
 }
 
-.breadcrumb-text {
-  color: #666;
+.back-icon {
+  width: 22px;
+  height: 22px;
 }
 
-.breadcrumb-separator {
-  color: #999;
-}
-
-.breadcrumb-current {
-  color: #333;
-}
-
-/* 课程信息区域 */
-.course-row-wrapper {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-}
-
-.course-row {
+.header-breadcrumb {
   display: flex;
-  gap: 20px;
-  align-items: flex-start;
+  align-items: center;
+  gap: 8px;
+  color: #666;
+  font-size: 14px;
 }
 
-.cover-box {
-  width: 220px;
-  height: 276px;
-  border-radius: 8px;
-  overflow: hidden;
+.header-breadcrumb__link {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.header-breadcrumb__link:hover {
+  color: #005bc2;
+}
+
+.header-breadcrumb__separator {
+  color: #b5b5b5;
+}
+
+.header-breadcrumb__current {
+  color: #333;
+  font-weight: 500;
+}
+
+.header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.course-status-tag {
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: #005bc2;
+  font-weight: 500;
+}
+
+.header-right {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-outline {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  background: transparent;
+  color: #005bc2;
+  border: 1px solid #005bc2;
+  transition: all 0.2s;
+}
+
+.btn-outline:hover {
+  background: #f4f8ff;
+}
+
+.btn-white {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  background: #005bc2;
+  color: white;
+  border: none;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-white:hover {
+  background: #004fa8;
+}
+
+.course-detail-summary {
+  width: min(100%, 1800px, var(--course-shell-width));
+  margin: 0 auto;
+  padding: 18px clamp(20px, 1.8vw, 32px) 0;
   flex-shrink: 0;
-  background: #ddd;
 }
 
-.cover-badge {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background: #FF9900;
-  color: white;
-  font-size: 10px;
-  padding: 2px 8px;
-  border-radius: 8px 0 8px 0;
-  z-index: 2;
+.course-summary-card {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  padding: 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
-.cover-status {
-  position: absolute;
-  top: 0;
-  right: 0;
-  background: #52c41a;
-  color: white;
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 0 8px 0 8px;
-  z-index: 2;
+.course-summary-cover {
+  width: 220px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1679d8 0%, #005bc2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.course-summary-cover__empty {
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 800;
 }
 
 .cover-img {
@@ -680,237 +851,266 @@ const handleStartClass = async (chapter: { id: number; name: string }) => {
   object-fit: cover;
 }
 
-.info-box {
+.course-summary-main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 18px;
 }
 
-.title-container {
+.course-summary-title-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 12px 0;
   flex-wrap: wrap;
 }
 
-.title {
-  font-size: 20px;
-  font-weight: 500;
-  color: #333;
+.course-summary-title {
   margin: 0;
+  color: #20262d;
+  font-size: 24px;
+  font-weight: 700;
 }
 
-.label-container {
+.course-summary-tags {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.course-label {
+.course-summary-tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 10px;
-  background: #FFF8F0;
-  border: 1px solid #FF9900;
-  color: #FF9900;
-  border-radius: 4px;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(0, 91, 194, 0.08);
+  border: 1px solid rgba(0, 91, 194, 0.22);
+  color: #005bc2;
   font-size: 12px;
-  font-weight: normal;
-  line-height: 1.2;
+  font-weight: 600;
 }
 
-.desc {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.8;
-  margin: 0 40px 16px 0;
-  height: 130px;
+.course-summary-desc {
+  min-height: 132px;
+  max-height: 180px;
   overflow-y: auto;
-  background: #F5F5F5;
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #f5f7fa;
+  color: #596063;
+  font-size: 14px;
+  line-height: 1.85;
 }
 
-.action-buttons {
+.course-summary-actions {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
-.action-btn-primary {
-  min-width: auto;
-  padding: 0 24px;
-  height: 36px;
-  background: #FE9900;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 6px;
+.summary-action-btn {
+  min-height: 38px;
+  padding: 0 20px;
+  border-radius: 999px;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
-.action-btn-primary:hover {
-  background: #E68A00;
+.summary-action-btn--primary {
+  border: none;
+  background: #005bc2;
+  color: #ffffff;
 }
 
-.course-main {
-  display: flex;
-  gap: 10px;
-  border-radius: 8px;
-  margin: 20px 40px 20px;
+.summary-action-btn--primary:hover {
+  background: #004fa8;
+}
+
+.summary-action-btn--ghost {
+  border: 1px solid #005bc2;
+  background: #ffffff;
+  color: #005bc2;
+}
+
+.summary-action-btn--ghost:hover {
+  background: #f4f8ff;
+}
+
+.course-detail-body {
+  width: min(100%, 1800px, var(--course-shell-width));
+  margin: 0 auto;
   flex: 1;
   min-height: 0;
+  display: flex;
+  gap: 18px;
+  padding: 18px clamp(20px, 1.8vw, 32px) 20px;
+  overflow: hidden;
 }
 
-.course-chapter-sidebar {
-  width: 440px;
-  border-radius: 10px;
+.course-detail-sidebar {
+  width: 420px;
   flex-shrink: 0;
+  display: flex;
+  min-height: 0;
+  height: 100%;
+}
+
+.course-sidebar-card {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: white;
-  margin-right: 13px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
 .course-sidebar-title {
   text-align: center;
-  padding: 16px 20px;
-  font-weight: 400;
-  font-size: 20px;
+  padding: 18px 20px;
+  font-size: 22px;
+  font-weight: 500;
   color: #696969;
+  border-bottom: 1px solid #f0f0f0;
   flex-shrink: 0;
 }
 
 .course-chapter-list {
-  padding: 8px 0;
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding: 8px 0;
 }
 
 .course-chapter-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
-
-  font-size: 13px;
-  color: #666;
+  margin: 0 12px 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #edf1f5;
+  background: #ffffff;
   cursor: pointer;
   transition: all 0.2s;
-  border-bottom: 1px solid #eee;
 }
 
-.course-chapter-item:hover {
-  background: #FFF8F0;
-  color: #FF9900;
-}
-
+.course-chapter-item:hover,
 .course-chapter-item.active {
-  background: #FFF8F0;
-  color: #FF9900;
+  background: #f4f8ff;
+  border-color: rgba(0, 91, 194, 0.18);
+}
+
+.course-chapter-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .course-chapter-name {
-  flex: 1;
-  /* min-width: 0; */
+  color: #2d3337;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.course-chapter-status {
+  flex-shrink: 0;
+  color: #005bc2;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .course-chapter-actions {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
-  gap: 6px;
-  opacity: 0;
-  transition: opacity 0.2s;
+  gap: 8px;
 }
 
-.course-chapter-item:hover .course-chapter-actions {
-  opacity: 1;
-}
-
-.course-action-btn {
-  padding: 4px 10px;
-  font-size: 11px;
-  border-radius: 4px;
+.chapter-action-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
 }
 
-.course-prepare-btn {
-  background: white;
-  border: 1px solid #FF9900;
-  color: #FF9900;
+.chapter-action-btn--ghost {
+  border: 1px solid #005bc2;
+  background: #ffffff;
+  color: #005bc2;
 }
 
-.course-prepare-btn:hover {
-  background: #FFF8F0;
+.chapter-action-btn--ghost:hover {
+  background: #f4f8ff;
 }
 
-.course-start-btn {
-  background: #FF9900;
-  border: 1px solid #FF9900;
-  color: white;
+.chapter-action-btn--primary {
+  border: none;
+  background: #005bc2;
+  color: #ffffff;
 }
 
-.course-start-btn:hover {
-  background: #E68A00;
-  border-color: #E68A00;
+.chapter-action-btn--primary:hover {
+  background: #004fa8;
 }
 
-.content-area {
+.course-detail-workspace {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
-.tab-header {
+.course-tab-shell {
   display: flex;
-  gap: 20px;
-  margin-bottom: 0;
-  margin-left: 20px;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 0 0 0 16px;
   flex-shrink: 0;
 }
 
-.tab-btn {
-  padding: 12px 32px;
-  border: 1px solid #ddd;
+.course-tab-btn {
+  min-width: 140px;
+  padding: 12px 24px;
+  border: 1px solid #d6dde6;
   border-bottom: none;
-  border-radius: 10px 10px 0 0;
+  border-radius: 12px 12px 0 0;
   font-size: 16px;
   color: #666;
-  background: white;
+  background: #ffffff;
   cursor: pointer;
   transition: all 0.2s;
 }
 
-.tab-btn:hover {
-  color: #FF9900;
+.course-tab-btn:hover {
+  color: #005bc2;
 }
 
-.tab-btn.active {
-  background: #FF9900;
-  border-color: #FF9900;
-  color: white;
+.course-tab-btn.active {
+  background: #005bc2;
+  border-color: #005bc2;
+  color: #ffffff;
 }
 
-.tab-content {
+.course-resource-panel {
   flex: 1;
-  border-radius: 10px;
-  padding: 20px;
-  background: white;
-  border: 1px solid #ddd;
-  overflow-y: auto;
   min-height: 0;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
 .resource-section {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .section-header {
@@ -921,10 +1121,11 @@ const handleStartClass = async (chapter: { id: number; name: string }) => {
   font-size: 14px;
   color: #333;
   cursor: pointer;
+  font-weight: 600;
 }
 
 .section-header:hover {
-  color: #FF9900;
+  color: #005bc2;
 }
 
 .arrow-icon {
@@ -952,16 +1153,18 @@ const handleStartClass = async (chapter: { id: number; name: string }) => {
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  background: #f9f9f9;
-  border-radius: 8px;
-  min-width: 200px;
-  max-width: 280px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  min-width: 220px;
+  max-width: 320px;
   cursor: pointer;
   transition: all 0.2s;
+  border: 1px solid transparent;
 }
 
 .resource-item:hover {
-  background: #FFF8F0;
+  background: #f4f8ff;
+  border-color: rgba(0, 91, 194, 0.14);
 }
 
 .resource-icon-img {
@@ -971,62 +1174,56 @@ const handleStartClass = async (chapter: { id: number; name: string }) => {
   flex-shrink: 0;
 }
 
-.resource-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.icon-ppt {
-  background: #D04423;
-  color: white;
-}
-
-.icon-word {
-  background: #2B5797;
-  color: white;
-}
-
-.icon-excel {
-  background: #1D6F42;
-  color: white;
-}
-
-.icon-pdf {
-  background: #E53935;
-  color: white;
-}
-
-.icon-ucd {
-  background: #FFF3E0;
-  color: #FF9800;
-  border: 1px solid #FFE0B2;
-  font-size: 10px;
-}
-
-.icon-default {
-  background: #9E9E9E;
-  color: white;
-}
-
 .resource-name {
   font-size: 13px;
   color: #333;
-  line-height: 1.4;
+  line-height: 1.45;
   word-break: break-all;
 }
 
-.empty-state {
+.course-empty-state {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 200px;
+  min-height: 260px;
   color: #999;
+  font-size: 14px;
+}
+
+@media (max-width: 1400px) {
+  .course-detail-sidebar {
+    width: 360px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .course-detail-header,
+  .course-detail-summary,
+  .course-detail-body {
+    width: 100%;
+  }
+
+  .course-detail-body {
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .course-detail-sidebar {
+    width: 100%;
+    height: auto;
+  }
+
+  .course-summary-card {
+    flex-direction: column;
+  }
+
+  .course-summary-cover {
+    width: 180px;
+  }
+
+  .course-chapter-list {
+    flex: none;
+    height: 420px;
+  }
 }
 </style>

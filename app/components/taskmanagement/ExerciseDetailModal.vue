@@ -9,7 +9,7 @@
         <div class="relative w-[90%] max-h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           <!-- 关闭按钮 - 左上角 -->
           <button 
-            class="absolute top-3 left-3 z-10 w-8 h-8 flex items-center justify-center text-white bg-red-400 hover:bg-red-500 rounded-full transition-colors shadow"
+            class="absolute top-3 left-3 z-10 w-8 h-8 flex items-center justify-center text-white bg-[#005BC2] hover:bg-[#004a9f] rounded-full transition-colors shadow"
             @click="close"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -24,8 +24,8 @@
                 {{ displayTitle }}
               </h2>
               <!-- 学生信息 - 右上角 -->
-              <div v-if="taskInfo" class="absolute top-3 right-10 border border-[#FF9900] rounded-md px-3 py-1.5 text-sm">
-                <span class="text-[#FF9900]">{{ taskInfo.studentName }}：{{ taskInfo.score }}{{ $t('customExercise.scoreUnit') }}</span>
+              <div v-if="taskInfo" class="absolute top-3 right-10 border border-[#005BC2] rounded-md px-3 py-1.5 text-sm">
+                <span class="text-[#005BC2]">{{ taskInfo.studentName }}：{{ taskInfo.score }}{{ $t('customExercise.scoreUnit') }}</span>
               </div>
             </div>
 
@@ -38,7 +38,7 @@
                   class="border border-gray-200 rounded-lg p-6 relative"
                 >
                   <!-- 每题得分 - 右上角 -->
-                  <div v-if="q.studentAnswer" class="absolute top-4 right-6 text-sm border border-[#FF9900] rounded px-2 py-0.5 text-[#FF9900]">
+                  <div v-if="q.studentAnswer" class="absolute top-4 right-6 text-sm border border-[#005BC2] rounded px-2 py-0.5 text-[#005BC2]">
                     {{ q.studentAnswer.score }}{{ $t('customExercise.scoreUnit') }}
                   </div>
 
@@ -64,19 +64,19 @@
                       <span v-if="q.questionType === 'single' || q.questionType === 'judge'" 
                         class="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center"
                         :class="isStudentSelected(q, opt) 
-                          ? 'border-[#FF9900]' 
+                          ? 'border-[#005BC2]'
                           : 'border-gray-300'"
                       >
-                        <span v-if="isStudentSelected(q, opt)" class="w-2 h-2 rounded-full bg-[#FF9900]"></span>
+                        <span v-if="isStudentSelected(q, opt)" class="w-2 h-2 rounded-full bg-[#005BC2]"></span>
                       </span>
                       <!-- 多选方框 -->
                       <span v-else 
                         class="w-4 h-4 rounded-sm border-2 shrink-0 flex items-center justify-center"
                         :class="isStudentSelected(q, opt) 
-                          ? 'border-[#FF9900]' 
+                          ? 'border-[#005BC2]'
                           : 'border-gray-300'"
                       >
-                        <svg v-if="isStudentSelected(q, opt)" class="w-2.5 h-2.5 text-[#FF9900]" viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg v-if="isStudentSelected(q, opt)" class="w-2.5 h-2.5 text-[#005BC2]" viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M1 4L3.5 6.5L9 1"/>
                         </svg>
                       </span>
@@ -90,7 +90,7 @@
                   <div v-else-if="q.questionType === 'blank'" class="ml-4 space-y-1">
                     <div v-for="(ans, aIdx) in q.answers" :key="aIdx" class="text-sm text-gray-600">
                       {{ $t('customExercise.blankLabel') }}{{ Number(aIdx) + 1 }}：
-                      <span v-if="getStudentBlankAnswer(q, Number(aIdx) + 1)" class="text-[#FF9900] font-medium">{{ getStudentBlankAnswer(q, Number(aIdx) + 1) }}</span>
+                      <span v-if="getStudentBlankAnswer(q, Number(aIdx) + 1)" class="text-[#005BC2] font-medium">{{ getStudentBlankAnswer(q, Number(aIdx) + 1) }}</span>
                       <span v-else class="inline-block w-20 border-b border-gray-300">&nbsp;</span>
                     </div>
                   </div>
@@ -122,7 +122,7 @@
                       </div>
                     </div>
                     <!-- 学生连线答案 -->
-                    <div v-if="q.studentAnswer?.connectAnswers" class="mt-2 text-sm text-[#FF9900]">
+                    <div v-if="q.studentAnswer?.connectAnswers" class="mt-2 text-sm text-[#005BC2]">
                       <span v-for="(ca, caIdx) in q.studentAnswer.connectAnswers" :key="caIdx" class="mr-3">
                         {{ getOptionLabel(q, ca.sourceOptionId) }} → {{ getOptionLabel(q, ca.targetOptionId) }}
                       </span>
@@ -132,7 +132,7 @@
                   <!-- 答案解析按钮 -->
                   <div class="mt-4 flex justify-end">
                     <button 
-                      class="px-4 py-1.5 text-sm border border-[#FF9900] text-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                      class="px-4 py-1.5 text-sm border border-[#005BC2] text-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                       @click="toggleAnalysis(Number(index))"
                     >
                       {{ $t('customExercise.answerAnalysis') }}
@@ -141,8 +141,8 @@
 
                   <!-- 解析内容 -->
                   <Transition name="slide">
-                    <div v-if="expandedAnalysis.includes(Number(index))" class="mt-3 p-3 bg-[#FFF7E6] rounded text-sm text-gray-700 border-l-[3px] border-[#FF9900]">
-                      <div class="font-medium text-[#FF9900] mb-1">{{ $t('customExercise.correctAnswer') }}：{{ getCorrectAnswerText(q) }}</div>
+                    <div v-if="expandedAnalysis.includes(Number(index))" class="mt-3 p-3 bg-[#F4F8FF] rounded text-sm text-gray-700 border-l-[3px] border-[#005BC2]">
+                      <div class="font-medium text-[#005BC2] mb-1">{{ $t('customExercise.correctAnswer') }}：{{ getCorrectAnswerText(q) }}</div>
                       <div v-if="q.analysis" class="text-gray-600">{{ $t('customExercise.analysis') }}：{{ q.analysis }}</div>
                       <div v-else class="text-gray-400">{{ $t('customExercise.noAnalysis') }}</div>
                     </div>

@@ -1,12 +1,27 @@
 <template>
   <div class="hand-exp-page">
     <div class="hand-exp-shell">
-      <div class="hand-exp-breadcrumb">
-        <button type="button" class="hand-exp-breadcrumb__link" @click="goTo('/system/opt')">
+      <div v-if="isStudentView" class="hand-exp-student-topbar">
+        <button type="button" class="hand-exp-student-back" @click="goBackToIntro">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <div v-else class="hand-exp-breadcrumb">
+        <button type="button" class="hand-exp-breadcrumb__link" @click="goBackToAiCenter">
           {{ t("gestureExperience.aiPracticeCenter") }}
         </button>
         <span>/</span>
-        <button type="button" class="hand-exp-breadcrumb__link" @click="goTo('/system/opt/hand')">
+        <button type="button" class="hand-exp-breadcrumb__link" @click="goBackToIntro">
           {{ t("gestureExperience.gestureRecognition") }}
         </button>
         <span>/</span>
@@ -182,12 +197,36 @@
 import { useHandGesture, type HandLandmark } from "~/composables/useHandGesture";
 import { useI18n } from "vue-i18n";
 
-definePageMeta({ layout: "sidebar" });
+definePageMeta({ layout: false });
 const { t } = useI18n();
 useHead(() => ({ title: t("gestureExperience.pageTitle") }));
 
 const router = useRouter();
-function goTo(path: string) { router.push(path); }
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
+usePracticePageLayout(() => isStudentView.value);
+
+const handExperienceRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
+const goBackToAiCenter = () => {
+  router.push(isStudentView.value ? "/student/ai-center" : "/system/opt");
+};
+
+const goBackToIntro = () => {
+  router.push({
+    path: "/system/opt/hand",
+    query: handExperienceRouteQuery.value,
+  });
+};
 
 interface LearnedGesture {
   name: string;
@@ -618,6 +657,38 @@ onUnmounted(() => {
   min-height: 0;
   padding: 24px;
   box-sizing: border-box;
+}
+
+.hand-exp-student-topbar {
+  min-height: 32px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.hand-exp-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.hand-exp-student-back:hover {
+  color: #005bc2;
+}
+
+.hand-exp-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .hand-exp-breadcrumb {

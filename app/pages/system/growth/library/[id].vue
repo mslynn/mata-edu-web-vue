@@ -1,15 +1,15 @@
 <template>
   <div class="library-detail-page flex-1 flex flex-col">
     <!-- 顶部导航 -->
-    <div class="detail-header flex items-center gap-4 px-6 py-4 bg-white">
-      <button class="back-btn" @click="goBack">
+    <div class="detail-header flex items-center gap-3 px-6 py-4 bg-white border-b border-gray-100">
+      <button class="back-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#F4F8FF]" @click="goBack">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
-      <div class="breadcrumb text-sm text-gray-500">
-        <span class="cursor-pointer hover:text-[#FF9900]" @click="goBack">{{ $t('growth.library') }}</span>
-        <span class="mx-2">></span>
+      <div class="breadcrumb flex items-center text-sm text-gray-500">
+        <span class="cursor-pointer transition-colors hover:text-[#005BC2]" @click="goBack">{{ $t('growth.library') }}</span>
+        <span class="mx-2 text-gray-300">/</span>
         <span class="text-gray-800">{{ libraryDetail.title }}</span>
       </div>
     </div>
@@ -44,7 +44,7 @@
               
               <!-- 下载图标 -->
               <div class="download-icon opacity-0 group-hover:opacity-100 transition-opacity">
-                 <svg class="w-5 h-5 text-gray-400 hover:text-[#FF9900]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <svg class="w-5 h-5 text-gray-400 transition-colors group-hover:text-[#005BC2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
               </div>
@@ -177,25 +177,23 @@ onMounted(() => {
 
 <style scoped>
 .library-detail-page {
+  --library-primary: #005bc2;
+  --library-primary-hover: #004a9f;
+  --library-primary-soft: #f4f8ff;
+
   height: calc(100vh - 70px);
   overflow: hidden;
 }
 
 .back-btn {
-  width: 69px;
-  height: 50px;
-  background: #FF9900;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
+  color: #4b5563;
   border: none;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .back-btn:hover {
-  background: #E68A00;
+  color: var(--library-primary);
 }
 
 .content-wrapper {
@@ -252,7 +250,7 @@ onMounted(() => {
 }
 
 .resource-item:hover .resource-name {
-  color: #FF9900;
+  color: var(--library-primary);
 }
 
 .resource-name {

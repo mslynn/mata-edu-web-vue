@@ -9,7 +9,26 @@
     :style="pageAdaptiveStyle"
   >
     <div v-if="!embedded" class="page-header">
-      <nav class="workbench-breadcrumb" aria-label="breadcrumb">
+      <div v-if="isStudentView" class="workbench-student-topbar">
+        <button
+          type="button"
+          class="workbench-breadcrumb__back"
+          @click="handleBack"
+        >
+          <svg class="workbench-breadcrumb__back-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-else class="workbench-breadcrumb" aria-label="breadcrumb">
         <button
           type="button"
           class="workbench-breadcrumb__back"
@@ -205,21 +224,26 @@ import { useMnistRecognizer } from "~/composables/handwritten/useMnistRecognizer
 const props = withDefaults(
   defineProps<{
     embedded?: boolean;
+    studentView?: boolean;
   }>(),
   {
     embedded: false,
+    studentView: false,
   }
 );
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 type WorkbenchMode = "draw" | "upload" | "camera";
 
 const router = useRouter();
+const route = useRoute();
 const { t } = useI18n();
 const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
+usePracticePageLayout(() => isStudentView.value);
 const workbenchPageRef = ref<HTMLElement | null>(null);
 const drawCanvasRef = ref<HTMLCanvasElement | null>(null);
 const uploadInputRef = ref<HTMLInputElement | null>(null);
@@ -326,6 +350,17 @@ const workbenchShellWidth = computed(() => {
 const pageAdaptiveStyle = computed(() => ({
   "--handwritten-workbench-shell-width": workbenchShellWidth.value,
 }));
+
+const handwrittenWorkbenchRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
 
 const isCompactWorkbenchLayout = computed(() => workbenchVisibleWidth.value <= 1120);
 
@@ -463,7 +498,10 @@ const handleBack = async () => {
   if (embedded.value) {
     return;
   }
-  await router.push("/system/opt/handwritten");
+  await router.push({
+    path: "/system/opt/handwritten",
+    query: handwrittenWorkbenchRouteQuery.value,
+  });
 };
 
 onMounted(() => {
@@ -569,6 +607,11 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.workbench-student-topbar {
+  display: flex;
+  align-items: center;
 }
 
 .workbench-breadcrumb__back {

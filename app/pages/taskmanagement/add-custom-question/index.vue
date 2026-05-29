@@ -1,40 +1,42 @@
 <template>
-  <div class="h-full flex flex-col bg-white overflow-hidden">
+  <div ref="customQuestionPageRef" class="custom-question-page" :style="pageAdaptiveStyle">
     <!-- Row 1: Breadcrumb & Save Button -->
-    <div class="pl-[6%] pr-[5%] py-4 flex items-center justify-between">
-      <div class="flex items-center text-sm text-gray-500">
-        <button class="mr-2 p-1 hover:bg-gray-100 rounded transition-colors" @click="goBack">
+    <div class="custom-question-breadcrumb">
+      <div class="custom-question-breadcrumb__inner">
+        <button class="custom-question-back" @click="goBack">
           <svg class="w-5 h-5 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M15 18l-6-6 6-6"/>
           </svg>
         </button>
-        <span class="hover:text-gray-700 transition-colors cursor-pointer" @click="goHome">{{ $t('nav.home') }}</span>
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <span class="hover:text-gray-700 transition-colors cursor-pointer" @click="goTaskManagement">{{ $t('taskManagement.title') }}</span>
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <span class="hover:text-gray-700 transition-colors cursor-pointer" @click="goCustomExercise">{{ $t('taskManagement.customExercise') }}</span>
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <span class="text-gray-900 font-medium">{{ isEditMode ? $t('customExercise.editExercise') : $t('customExercise.newExercise') }}</span>
+        <div class="custom-question-breadcrumb__main">
+          <span class="custom-question-breadcrumb__link" @click="goHome">{{ $t('nav.home') }}</span>
+          <span class="custom-question-breadcrumb__separator">&gt;</span>
+          <span class="custom-question-breadcrumb__link" @click="goTaskManagement">{{ $t('taskManagement.title') }}</span>
+          <span class="custom-question-breadcrumb__separator">&gt;</span>
+          <span class="custom-question-breadcrumb__link" @click="goCustomExercise">{{ $t('taskManagement.customExercise') }}</span>
+          <span class="custom-question-breadcrumb__separator">&gt;</span>
+          <span class="custom-question-breadcrumb__current">{{ isEditMode ? $t('customExercise.editExercise') : $t('customExercise.newExercise') }}</span>
+        </div>
+        <MButton type="primary" class="custom-question-save" @click="handleSave">
+          {{ $t('customExercise.saveExercise') }}
+        </MButton>
       </div>
-      <MButton type="primary" class="!bg-[#FF9900] !text-white hover:!bg-[#e68a00] !border-[#FF9900] shadow-md shadow-orange-500/20" @click="handleSave">
-        {{ $t('customExercise.saveExercise') }}
-      </MButton>
     </div>
 
     <!-- Main Content Area -->
-    <div class="flex-1 overflow-hidden pl-[6%] pr-[5%] pb-6">
-      <div class="h-full flex bg-[#e3ebf3]/60 rounded-xl p-4 gap-4">
+    <div class="custom-question-shell">
+      <div class="custom-question-layout">
         <!-- Left Sidebar - Question Types -->
-        <div class="w-[130px] shrink-0 bg-white rounded-lg px-4 py-4">
-          <div class="text-sm text-gray-600 mb-4 text-center font-medium">{{ $t('customExercise.questionType') }}</div>
+        <div class="custom-question-sidebar">
+          <div class="custom-question-sidebar__title">{{ $t('customExercise.questionType') }}</div>
           <div class="space-y-2 flex flex-col items-center">
             <button 
               v-for="type in questionTypes" 
               :key="type.value"
-              class="w-[100px] py-2.5 text-sm rounded border transition-all text-center"
-              :class="selectedType === type.value 
-                ? 'bg-[#FF9900] text-white border-[#FF9900]' 
-                : 'bg-white text-[#FF9900] border-[#FF9900] hover:bg-[#FFF7E6]'"
+              class="custom-question-type-btn"
+              :class="selectedType === type.value
+                ? 'is-active'
+                : ''"
               @click="handleAddQuestion(type.value)"
             >
               {{ type.label }}
@@ -43,9 +45,9 @@
         </div>
 
         <!-- Right Content Area -->
-        <div class="flex-1 flex flex-col overflow-hidden gap-4">
+        <div class="custom-question-main">
           <!-- Form Area -->
-          <div class="bg-white rounded-lg px-5 py-4">
+          <div class="custom-question-form-card">
             <div class="flex">
               <div class="flex-1 mr-4">
                 <div class="mb-3">
@@ -57,10 +59,10 @@
                       v-model="exerciseName"
                       type="text"
                       :placeholder="$t('customExercise.exerciseNamePlaceholder')"
-                      class="flex-1 h-9 px-3 border rounded text-sm focus:outline-none transition-all"
-                      :class="exerciseNameError 
-                        ? 'border-red-400 bg-red-50/50' 
-                        : 'border-[#91D5FF] bg-[#E6F7FF]/40 focus:border-[#FF9900]'"
+                      class="custom-question-input flex-1"
+                      :class="exerciseNameError
+                        ? 'is-error'
+                        : ''"
                     />
                   </div>
                   <div v-if="exerciseNameError" class="ml-[90px] mt-1 text-xs text-red-500">
@@ -77,7 +79,7 @@
                       type="text"
                       maxlength="30"
                       :placeholder="$t('customExercise.exerciseDescPlaceholder')"
-                      class="w-full h-9 px-3 pr-14 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF9900] bg-white"
+                      class="custom-question-input w-full pr-14"
                     />
                     <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">{{ exerciseDesc.length }}/30</span>
                   </div>
@@ -91,7 +93,7 @@
           </div>
 
           <!-- Questions Area -->
-          <div ref="questionsAreaRef" class="flex-1 bg-white rounded-lg p-4 overflow-auto relative" @scroll="handleScroll">
+          <div ref="questionsAreaRef" class="custom-question-editor-area" @scroll="handleScroll">
             <!-- Empty State -->
             <div v-if="questions.length === 0" class="h-full flex flex-col items-center justify-center">
               <div class="w-24 h-24 mb-4">
@@ -147,7 +149,7 @@
                   @delete="showDeleteConfirm(index)"
                 />
                 <!-- Divider between questions -->
-                <div v-if="index < questions.length - 1" class="h-3 bg-[#E8F4FC] my-0"></div>
+                <div v-if="index < questions.length - 1" class="custom-question-divider"></div>
               </template>
             </div>
 
@@ -155,7 +157,7 @@
             <Transition name="fade">
               <button 
                 v-if="showBackToTop"
-                class="fixed bottom-8 right-[8%] w-10 h-10 bg-[#FF9900] text-white rounded-full shadow-lg hover:bg-[#e68a00] flex items-center justify-center transition-all z-40"
+                class="custom-question-backtop"
                 @click="scrollToTop"
               >
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -199,7 +201,7 @@
                 {{ $t('common.cancel') }}
               </button>
               <button 
-                class="px-8 py-2 bg-[#FF9900] text-white rounded-full hover:bg-[#e68a00]"
+                class="custom-question-modal-btn custom-question-modal-btn--danger"
                 @click="confirmDelete"
               >
                 {{ $t('common.delete') }}
@@ -235,13 +237,13 @@
             <!-- Buttons -->
             <div class="flex justify-center gap-4">
               <button 
-                class="px-8 py-2 border border-[#FF9900] text-[#FF9900] rounded hover:bg-[#FFF7E6]"
+                class="custom-question-modal-btn custom-question-modal-btn--ghost"
                 @click="leaveModalVisible = false"
               >
                 {{ $t('common.cancel') }}
               </button>
               <button 
-                class="px-8 py-2 bg-[#FF9900] text-white rounded hover:bg-[#e68a00]"
+                class="custom-question-modal-btn custom-question-modal-btn--primary"
                 @click="confirmLeave"
               >
                 {{ $t('common.confirm') }}
@@ -255,7 +257,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import QuestionEditor from '../../../components/taskmanagement/QuestionEditor.vue'
@@ -263,6 +265,30 @@ import TrueFalseEditor from '../../../components/taskmanagement/TrueFalseEditor.
 import FillBlankEditor from '../../../components/taskmanagement/FillBlankEditor.vue'
 import MatchingEditor from '../../../components/taskmanagement/MatchingEditor.vue'
 import { taskmanagementcenterApi } from '~/composables/api/taskmanagement'
+
+definePageMeta({
+  layout: 'blank'
+})
+
+useHead({
+  title: '智慧教育云平台 - 新建练习题',
+  link: [
+    {
+      rel: 'preconnect',
+      href: 'https://fonts.googleapis.com'
+    },
+    {
+      rel: 'preconnect',
+      href: 'https://fonts.gstatic.com',
+      crossorigin: ''
+    },
+    {
+      rel: 'stylesheet',
+      href:
+        'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600&display=swap'
+    }
+  ]
+})
 
 interface QuestionOption {
   text: string
@@ -283,6 +309,7 @@ interface MatchItem {
 }
 
 interface Question {
+  questionId?: string | number
   type: string
   content: string
   contentImage?: string // 题目图片ossId
@@ -322,7 +349,48 @@ const selectedType = ref('')
 const deleteModalVisible = ref(false)
 const deleteIndex = ref(-1)
 const questionsAreaRef = ref<HTMLElement | null>(null)
+const customQuestionPageRef = ref<HTMLElement | null>(null)
 const showBackToTop = ref(false)
+const customQuestionLayoutWidth = ref(1360)
+let customQuestionResizeObserver: ResizeObserver | null = null
+
+const getCustomQuestionLayoutWidth = () => {
+  if (typeof window === 'undefined') {
+    return 1360
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0
+  const pageClientWidth = customQuestionPageRef.value?.clientWidth || 0
+  const outerWidth = window.outerWidth || 0
+  const innerWidth = window.innerWidth || 0
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(width => width > 0)
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth
+  const boundedWidth = Math.min(referenceWidth, visibleWidth)
+
+  return Math.max(1280, Math.round(boundedWidth))
+}
+
+const syncCustomQuestionLayoutWidth = () => {
+  customQuestionLayoutWidth.value = getCustomQuestionLayoutWidth()
+}
+
+const customQuestionShellWidth = computed(() => {
+  if (customQuestionLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(customQuestionLayoutWidth.value))}px`
+  }
+
+  return `${Math.min(
+    1920,
+    Math.max(1280, Math.round(customQuestionLayoutWidth.value * 0.9))
+  )}px`
+})
+
+const pageAdaptiveStyle = computed(() => ({
+  '--custom-question-shell-width': customQuestionShellWidth.value
+}))
 
 // 加载练习题详情（编辑模式）
 const loadExerciseDetail = async () => {
@@ -359,6 +427,7 @@ const transformApiToQuestion = (apiQuestion: any): Question => {
   
   const type = questionTypeMap[apiQuestion.questionType] || apiQuestion.questionType
   const question: Question = {
+    questionId: apiQuestion.questionId,
     type,
     content: apiQuestion.questionName || '',
     contentImage: apiQuestion.imageOssId || undefined,
@@ -437,9 +506,26 @@ const transformApiToQuestion = (apiQuestion: any): Question => {
 
 // 初始化
 onMounted(() => {
+  syncCustomQuestionLayoutWidth()
+  window.addEventListener('resize', syncCustomQuestionLayoutWidth)
+  window.visualViewport?.addEventListener('resize', syncCustomQuestionLayoutWidth)
+  if (window.ResizeObserver && customQuestionPageRef.value) {
+    customQuestionResizeObserver = new window.ResizeObserver(() => {
+      syncCustomQuestionLayoutWidth()
+    })
+    customQuestionResizeObserver.observe(customQuestionPageRef.value)
+  }
+
   if (isEditMode.value) {
     loadExerciseDetail()
   }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncCustomQuestionLayoutWidth)
+  window.visualViewport?.removeEventListener('resize', syncCustomQuestionLayoutWidth)
+  customQuestionResizeObserver?.disconnect()
+  customQuestionResizeObserver = null
 })
 
 const handleScroll = () => {
@@ -661,6 +747,11 @@ const transformQuestionToApi = (question: Question, index: number) => {
     options: [],
     answers: []
   }
+
+  // 编辑模式下保留 questionId，让后端识别为更新而非新增
+  if (question.questionId !== undefined && question.questionId !== null && question.questionId !== '') {
+    result.questionId = question.questionId
+  }
   
   // 如果题目有图片，新增imageOssId字段
   if (question.contentImage) {
@@ -825,6 +916,420 @@ const handleSave = async () => {
 </script>
 
 <style scoped>
+.custom-question-page {
+  --custom-question-min-width: 1280px;
+  --custom-question-max-width: 1920px;
+  --custom-question-shell-width: var(--custom-question-min-width);
+  --custom-question-card-height: calc(100vh - 132px);
+  --custom-question-primary: #005bc2;
+  --custom-question-primary-dim: #0050ab;
+  height: 100vh;
+  min-width: var(--custom-question-min-width);
+  overflow-x: auto;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at top left, rgba(164, 193, 255, 0.16), transparent 32%),
+    linear-gradient(180deg, #f8f9fa 0%, #f4f8ff 100%);
+  color: #2e3335;
+  font-family: "Manrope", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.custom-question-page::-webkit-scrollbar,
+.custom-question-editor-area::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-question-page::-webkit-scrollbar-track,
+.custom-question-editor-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-question-page::-webkit-scrollbar-thumb,
+.custom-question-editor-area::-webkit-scrollbar-thumb {
+  background-color: rgba(174, 179, 181, 0.3);
+  border-radius: 999px;
+}
+
+.custom-question-breadcrumb {
+  width: 100vw;
+  min-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(174, 179, 181, 0.18);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 28px rgba(46, 51, 53, 0.04);
+}
+
+.custom-question-breadcrumb__inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(
+    var(--custom-question-max-width),
+    max(var(--custom-question-min-width), var(--custom-question-shell-width))
+  );
+  min-width: var(--custom-question-min-width);
+  min-height: 64px;
+  padding: 0 clamp(18px, 1.5vw, 24px);
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.custom-question-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #5a6062;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+}
+
+.custom-question-back:hover {
+  background: rgba(0, 91, 194, 0.06);
+  color: var(--custom-question-primary);
+}
+
+.custom-question-breadcrumb__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  color: #5a6062;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.custom-question-breadcrumb__link {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.custom-question-breadcrumb__link:hover {
+  color: var(--custom-question-primary);
+}
+
+.custom-question-breadcrumb__separator {
+  color: #aeb3b5;
+  font-size: 13px;
+}
+
+.custom-question-breadcrumb__current {
+  color: #2e3335;
+  font-weight: 800;
+}
+
+.custom-question-save {
+  min-width: 112px;
+  height: 40px;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #005bc2 0%, #0050ab 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 28px rgba(0, 91, 194, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-question-save:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 34px rgba(0, 91, 194, 0.24);
+}
+
+.custom-question-shell {
+  width: min(
+    var(--custom-question-max-width),
+    max(var(--custom-question-min-width), var(--custom-question-shell-width))
+  );
+  min-width: var(--custom-question-min-width);
+  margin: 0 auto;
+  padding: 0 clamp(18px, 1.5vw, 24px) 28px;
+  box-sizing: border-box;
+}
+
+.custom-question-layout {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: clamp(16px, 1.2vw, 22px);
+  min-height: var(--custom-question-card-height);
+  padding: 16px;
+  border: 1px solid rgba(174, 179, 181, 0.18);
+  border-radius: 28px;
+  background: rgba(244, 248, 255, 0.86);
+  box-shadow: 0 16px 36px rgba(46, 51, 53, 0.06);
+}
+
+.custom-question-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  border: 1px solid rgba(174, 179, 181, 0.2);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  box-shadow: 0 12px 26px rgba(46, 51, 53, 0.04);
+}
+
+.custom-question-sidebar__title {
+  margin-bottom: 16px;
+  color: #2e3335;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.custom-question-type-btn {
+  width: 108px;
+  min-height: 42px;
+  border: 1px solid rgba(0, 91, 194, 0.24);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--custom-question-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.custom-question-type-btn:hover,
+.custom-question-type-btn.is-active {
+  background: var(--custom-question-primary);
+  color: #ffffff;
+  border-color: var(--custom-question-primary);
+  box-shadow: 0 12px 24px rgba(0, 91, 194, 0.18);
+  transform: translateY(-1px);
+}
+
+.custom-question-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.custom-question-form-card,
+.custom-question-editor-area {
+  border: 1px solid rgba(174, 179, 181, 0.18);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 26px rgba(46, 51, 53, 0.04);
+}
+
+.custom-question-form-card {
+  padding: 18px 20px;
+}
+
+.custom-question-input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(174, 179, 181, 0.3);
+  border-radius: 12px;
+  background: #ffffff;
+  color: #2e3335;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.custom-question-input:focus {
+  border-color: rgba(0, 91, 194, 0.42);
+  box-shadow: 0 0 0 4px rgba(0, 91, 194, 0.08);
+}
+
+.custom-question-input.is-error {
+  border-color: #f87171;
+  background: rgba(254, 242, 242, 0.64);
+}
+
+.custom-question-editor-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+  overflow: auto;
+}
+
+.custom-question-divider {
+  height: 14px;
+  margin: 0;
+  background: transparent;
+}
+
+.custom-question-backtop {
+  position: fixed;
+  right: max(32px, calc((100vw - var(--custom-question-shell-width)) / 2 + 34px));
+  bottom: 32px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--custom-question-primary);
+  color: #ffffff;
+  box-shadow: 0 16px 30px rgba(0, 91, 194, 0.22);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.custom-question-backtop:hover {
+  background: var(--custom-question-primary-dim);
+  transform: translateY(-1px);
+}
+
+.custom-question-modal-btn {
+  min-width: 96px;
+  min-height: 38px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.custom-question-modal-btn--primary {
+  border: 1px solid var(--custom-question-primary, #005bc2);
+  background: var(--custom-question-primary, #005bc2);
+  color: #ffffff;
+}
+
+.custom-question-modal-btn--primary:hover {
+  background: var(--custom-question-primary-dim, #0050ab);
+  border-color: var(--custom-question-primary-dim, #0050ab);
+}
+
+.custom-question-modal-btn--ghost {
+  border: 1px solid rgba(0, 91, 194, 0.24);
+  background: #ffffff;
+  color: var(--custom-question-primary, #005bc2);
+}
+
+.custom-question-modal-btn--ghost:hover {
+  background: rgba(0, 91, 194, 0.06);
+}
+
+.custom-question-modal-btn--danger {
+  border: 1px solid #ef4444;
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.custom-question-modal-btn--danger:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.custom-question-page :deep([class*="bg-[#FF9900]"]) {
+  background-color: var(--custom-question-primary) !important;
+}
+
+.custom-question-page :deep([class*="text-[#FF9900]"]) {
+  color: var(--custom-question-primary) !important;
+}
+
+.custom-question-page :deep([class*="border-[#FF9900]"]) {
+  border-color: var(--custom-question-primary) !important;
+}
+
+.custom-question-page :deep([class*="focus:border-[#FF9900]"]:focus) {
+  border-color: var(--custom-question-primary) !important;
+}
+
+.custom-question-page :deep(.ring-\[\#FF9900\]\/20) {
+  --tw-ring-color: rgba(0, 91, 194, 0.2) !important;
+}
+
+.custom-question-page :deep([class*="hover:text-[#e68a00]"]:hover) {
+  color: var(--custom-question-primary-dim) !important;
+}
+
+.custom-question-page :deep([class*="hover:bg-[#FFF7E6]"]:hover),
+.custom-question-page :deep([class*="bg-[#FFF7E6]"]) {
+  background-color: rgba(0, 91, 194, 0.08) !important;
+}
+
+.custom-question-page :deep(.peer:checked + .radio-circle) {
+  border-color: var(--custom-question-primary) !important;
+}
+
+.custom-question-page :deep(.peer:checked + .radio-circle::after),
+.custom-question-page :deep(.peer:checked + .checkbox-box) {
+  background: var(--custom-question-primary) !important;
+}
+
+.custom-question-page :deep(.peer:checked + .checkbox-box) {
+  border-color: var(--custom-question-primary) !important;
+}
+
+:global(.custom-question-select-dropdown) {
+  border-color: rgba(0, 91, 194, 0.18) !important;
+}
+
+:global(.custom-question-select-dropdown [class~="text-[#FF9900]"]) {
+  color: #005bc2 !important;
+}
+
+:global(.custom-question-select-dropdown [class~="bg-[#FF9900]/10"]) {
+  background-color: #f4f8ff !important;
+}
+
+:global(.custom-question-select-dropdown [class~="hover:bg-[#FF9900]/10"]:hover) {
+  background-color: #f4f8ff !important;
+}
+
+:global(.custom-question-select-dropdown [class~="hover:text-[#FF9900]"]:hover) {
+  color: #005bc2 !important;
+}
+
+:global(.custom-question-select-dropdown input[class~="focus:border-[#FF9900]"]:focus) {
+  border-color: #005bc2 !important;
+}
+
+.custom-question-page :deep(.border-gray-200.rounded-lg.overflow-hidden.relative) {
+  border-color: rgba(174, 179, 181, 0.16);
+  border-radius: 20px;
+  box-shadow: 0 10px 24px rgba(46, 51, 53, 0.04);
+}
+
+.custom-question-page :deep(.border-gray-200.rounded-lg.overflow-hidden.relative + .border-gray-200.rounded-lg.overflow-hidden.relative) {
+  margin-top: 14px;
+}
+
+@media (max-width: 1500px) {
+  .custom-question-breadcrumb__inner,
+  .custom-question-shell {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .custom-question-layout {
+    grid-template-columns: 138px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .custom-question-sidebar {
+    padding: 16px 12px;
+  }
+
+  .custom-question-type-btn {
+    width: 100px;
+  }
+
+  .custom-question-form-card {
+    padding: 16px 18px;
+  }
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s ease;

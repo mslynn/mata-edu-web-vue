@@ -448,6 +448,7 @@
       :course-tree="startClassData.courseTree"
       :initial-course-id="startClassData.initialCourseId"
       :initial-chapter-id="startClassData.initialChapterId"
+      theme="teacher2"
       ref="startClassModalRef"
       @class-change="handleClassChange"
       @course-change="handleCourseChange"

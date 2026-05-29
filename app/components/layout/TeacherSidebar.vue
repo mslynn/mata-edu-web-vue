@@ -336,6 +336,7 @@ const resolveSidebarIconGlyph = (item: NavItem) => {
 
 const sidebarLabelMap: Record<string, string> = {
   "首页": "sidebar.home",
+  "账号管理": "sidebar.accountManagement",
   "班级管理": "sidebar.classManagement",
   "课程中心": "sidebar.courseCenter",
   "玛塔工具中心": "sidebar.toolCenter",

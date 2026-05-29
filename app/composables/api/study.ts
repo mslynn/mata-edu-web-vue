@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2026-04-03 17:23:41
- * @LastEditTime: 2026-04-08 19:16:10
+ * @LastEditTime: 2026-05-27 16:56:00
  * @LastEditors: lynn
  * @Description: In User Settings Edit
  * @FilePath: \mata-edu-web\app\composables\api\study.ts
@@ -127,7 +127,6 @@ export interface StudyStudentLessonStatsData {
   completedLessonCount?: number;
   totalLessons?: number;
   totalLessonCount?: number;
-  lessonCount?: number;
   totalCount?: number;
   uncompleted?: number;
   pendingCount?: number;
@@ -357,7 +356,7 @@ export const studyApi = () => {
     data: StudyCourseChapterCascadeParams,
   ): Promise<StudyCourseChapterCascadeItem[]> => {
     try {
-      const response = await http.get(   
+      const response = await http.get(
         "/system/situation/course-chapter/cascade",
         data,
       );
@@ -441,7 +440,9 @@ export const studyApi = () => {
   };
   // 【全校数据】授课课程
   const getSchoolCourses = async (
-    data: StudyDateRangeParams & StudyOptionalGradeParams & StudyOptionalCourseParams,
+    data: StudyDateRangeParams &
+      StudyOptionalGradeParams &
+      StudyOptionalCourseParams,
   ): Promise<StudySchoolCourseItem[] | Record<string, any>> => {
     try {
       const response = await http.get("/system/situation/school/courses", data);
@@ -456,7 +457,6 @@ export const studyApi = () => {
   //【全校数据】课堂出勤率
   const getSchoolAttendance = async (
     data: StudyDateRangeParams & {
-    
       courseId?: string;
     },
   ): Promise<StudySchoolAttendanceItem[] | Record<string, any>> => {
@@ -692,9 +692,14 @@ export const studyApi = () => {
     }
   };
   //【班级数据】班级AI素养评价
-  const getClassAILiteracy = async (data: StudyOptionalCursorClassFilterParams) => {
+  const getClassAILiteracy = async (
+    data: StudyOptionalCursorClassFilterParams,
+  ) => {
     try {
-      const response = await http.get("/system/situation/class/ai-literacy", data);
+      const response = await http.get(
+        "/system/situation/class/ai-literacy",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取班级AI素养评价失败");
       }
@@ -709,7 +714,10 @@ export const studyApi = () => {
     data: StudyCursorClassFilterParams,
   ) => {
     try {
-      const response = await http.get("/system/situation/class/teaching-progress", data);
+      const response = await http.get(
+        "/system/situation/class/teaching-progress",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取班级授课进度失败");
       }
@@ -731,9 +739,14 @@ export const studyApi = () => {
     }
   };
   //【班级数据】课程出勤率
-  const getClassAttendance = async (data: StudyOptionalCursorClassFilterParams) => {
+  const getClassAttendance = async (
+    data: StudyOptionalCursorClassFilterParams,
+  ) => {
     try {
-      const response = await http.get("/system/situation/class/attendance", data);
+      const response = await http.get(
+        "/system/situation/class/attendance",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取班级课程出勤率失败");
       }
@@ -743,9 +756,14 @@ export const studyApi = () => {
     }
   };
   //【班级数据】任务完成情况
-  const getClassTaskCompletion = async (data: StudyOptionalCursorClassFilterParams) => {
+  const getClassTaskCompletion = async (
+    data: StudyOptionalCursorClassFilterParams,
+  ) => {
     try {
-      const response = await http.get("/system/situation/class/task-completion", data);
+      const response = await http.get(
+        "/system/situation/class/task-completion",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取班级任务完成情况失败");
       }
@@ -757,7 +775,10 @@ export const studyApi = () => {
   //【班级数据】学生创建作品数量
   const getClassWorksCount = async (data: StudyClassFilterParams) => {
     try {
-      const response = await http.get("/system/situation/class/works-count", data);
+      const response = await http.get(
+        "/system/situation/class/works-count",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取班级学生创建作品数量失败");
       }
@@ -772,7 +793,10 @@ export const studyApi = () => {
   //【学生数据】概览统计
   const getStudentOverview = async (data: StudyStudentFilterParams) => {
     try {
-      const response = await http.get("/system/situation/student/overview", data);
+      const response = await http.get(
+        "/system/situation/student/overview",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取学生概览统计失败");
       }
@@ -787,7 +811,10 @@ export const studyApi = () => {
     data: StudyOptionalStudentCourseFilterParams,
   ): Promise<StudyAILiteracyData> => {
     try {
-      const response = await http.get("/system/situation/student/ai-literacy", data);
+      const response = await http.get(
+        "/system/situation/student/ai-literacy",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取学生AI素养评价失败");
       }
@@ -801,7 +828,10 @@ export const studyApi = () => {
     data: StudyStudentFilterParams,
   ): Promise<StudyCourseChapterCascadeItem[] | Record<string, any>> => {
     try {
-      const response = await http.get("/system/situation/student/courses", data);
+      const response = await http.get(
+        "/system/situation/student/courses",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取学生上课课程列表失败");
       }
@@ -827,7 +857,10 @@ export const studyApi = () => {
 
   const getStudentLessonStats = async (data: StudyStudentFilterParams) => {
     try {
-      const response = await http.get("/system/situation/student/lesson-stats", data);
+      const response = await http.get(
+        "/system/situation/student/lesson-stats",
+        data,
+      );
       if (response.code !== 200) {
         throw new Error(response.msg || "获取学生上课统计失败");
       }
@@ -888,6 +921,62 @@ export const studyApi = () => {
     }
   };
 
+  //学情报告
+
+  //【学情报告】查询学情报告列表
+
+  const getSituationReportList = async (data: {
+    studentId: string;
+    courseId: string;
+    reportType: 'term_final';
+  }) => {
+    try {
+      const response = await http.get("/system/situation/report/list", data);
+      if (response.code !== 200) {
+        throw new Error(response.msg || "获取【学情报告】查询学情报告列表失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  //【学情报告】按班级生成学生单课程期末报告
+  const publiGenerate = async (data: {
+    classId: string;
+    courseId: string;
+    reportType: 'term_final';
+  }) => {
+    try {
+      const response = await http.post(
+        `/system/situation/report/generate`,
+        data,
+      );
+      if (response.code !== 200) {
+        throw new Error(
+          response.msg || "【学情报告】按班级生成学生单课程期末报告失败",
+        );
+      }
+      return response;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  //【学情报告】查询生成报告联动选项
+
+  const getSituationReportoptions = async (data: {
+    classId?: string;
+   
+  }) => {
+    try {
+      const response = await http.get("/system/situation/report/options", data);
+      if (response.code !== 200) {
+        throw new Error(response.msg || "【学情报告】查询生成报告联动选项失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
   return {
     getSituationCascade,
     getCourseChapterCascade,
@@ -923,6 +1012,9 @@ export const studyApi = () => {
     getStudentLessonCompletion,
     getStudentExerciseAccuracy,
     getStudentWorksCount,
+    getSituationReportList,
+    publiGenerate,
+    getSituationReportoptions,
   };
 };
 

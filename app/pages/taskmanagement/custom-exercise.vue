@@ -1,41 +1,47 @@
 <template>
-  <div class="h-full flex flex-col bg-white overflow-hidden">
+  <div
+    ref="customExercisePageRef"
+    class="custom-exercise-page"
+    :style="customExerciseAdaptiveStyle"
+  >
+    <div class="custom-exercise-shell">
     <!-- Row 1: Breadcrumb -->
-    <div class="pl-[6%] pr-[5%] py-4">
-      <div class="flex items-center text-sm text-gray-500">
-        <span class="hover:text-gray-700 transition-colors cursor-pointer" @click="goHome">{{ $t('nav.home') }}</span>
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <span class="hover:text-gray-700 transition-colors cursor-pointer" @click="goTaskManagement">{{ $t('taskManagement.title') }}</span>
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <span class="text-gray-900 font-medium">{{ $t('taskManagement.customExercise') }}</span>
+    <div class="custom-exercise-toolbar">
+      <div class="custom-exercise-breadcrumb">
+        <span class="custom-exercise-breadcrumb__link" @click="goHome">{{ $t('nav.home') }}</span>
+        <span class="custom-exercise-breadcrumb__separator">&gt;</span>
+        <span class="custom-exercise-breadcrumb__link" @click="goTaskManagement">{{ $t('taskManagement.title') }}</span>
+        <span class="custom-exercise-breadcrumb__separator">&gt;</span>
+        <span class="custom-exercise-breadcrumb__current">{{ $t('taskManagement.customExercise') }}</span>
       </div>
-    </div>
-
-    <!-- Row 2: Search Bar & New Button -->
-    <div class="pl-[6%] pr-[5%] pb-4 flex items-center justify-between">
-      <div class="relative inline-block">
-        <input 
-          v-model="searchKeyword"
-          type="text"
-          :placeholder="$t('customExercise.searchPlaceholder')"
-          class="w-[240px] h-8 pl-3 pr-9 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF9900] transition-colors"
-          @keyup.enter="handleSearch"
-        />
-        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer hover:text-[#FF9900]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" @click="handleSearch">
-          <circle cx="11" cy="11" r="8"/>
-          <path d="m21 21-4.35-4.35"/>
-        </svg>
-      </div>
-      <MButton type="primary" class="!bg-[#FF9900] !text-white hover:!bg-[#e68a00] shadow-md shadow-orange-500/20 active:scale-95 transition-all" @click="handleNewExercise">
+      <MButton type="primary" class="custom-exercise-primary-btn" @click="handleNewExercise">
         {{ $t('customExercise.newExercise') }}
       </MButton>
     </div>
 
+    <!-- Row 2: Search Bar & New Button -->
+    <section class="custom-exercise-panel">
+    <div class="custom-exercise-filter-row">
+      <div class="custom-exercise-search">
+        <input
+          v-model="searchKeyword"
+          type="text"
+          :placeholder="$t('customExercise.searchPlaceholder')"
+          class="custom-exercise-search__input"
+          @keyup.enter="handleSearch"
+        />
+        <svg class="custom-exercise-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" @click="handleSearch">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+        </svg>
+      </div>
+    </div>
+
     <!-- Table Area with Background -->
-    <div class="flex-1 overflow-hidden pl-[6%] pr-[5%] pb-6">
-      <div class="h-full flex flex-col bg-[#e3ebf3]/60 rounded-xl p-4">
+    <div class="custom-exercise-table-wrap">
+      <div class="custom-exercise-table-inner">
         <!-- Table Container -->
-        <div class="flex-1 overflow-auto bg-white rounded-lg">
+        <div class="custom-exercise-table-card">
           <MTable
             :columns="tableColumns"
             :data="exerciseList"
@@ -45,7 +51,7 @@
           >
             <!-- 已关联课程列 - 超长显示省略号和tooltip -->
             <template #linkedCourses="{ row }">
-              <MTooltip 
+              <MTooltip
                 :content="row.linkedCourses && row.linkedCourses !== '-' ? row.linkedCourses : ''"
                 placement="top"
               >
@@ -55,53 +61,30 @@
             <!-- 操作列 -->
             <template #operation="{ row }">
               <div class="flex items-center justify-center gap-2">
-                <button 
+                <button
                   class="px-3 py-1 text-xs border rounded transition-colors"
-                  :class="row.hasLiteracy 
-                    ? 'text-[#FF9900] border-[#FF9900] hover:bg-[#FFF7E6]' 
+                  :class="row.hasLiteracy
+                    ? 'text-[#005BC2] border-[#005BC2] hover:bg-[#F4F8FF]'
                     : 'text-gray-600 border-gray-300 hover:bg-gray-50'"
                   @click="handleEditScore(row)"
                 >
                   {{ row.hasLiteracy ? $t('customExercise.editScoreEvaluation') : $t('customExercise.configureScoreEvaluation') }}
                 </button>
-                <button 
-                  class="px-3 py-1 text-xs text-[#FF9900] border border-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                <button
+                  class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                   @click="handleLinkCourse(row)"
                 >
                   {{ $t('customExercise.linkCourse') }}
                 </button>
                 <!-- More Button with Hover Dropdown -->
-                <div class="relative group hover:z-[30]">
-                  <button 
-                    class="px-3 py-1 text-xs text-[#FF9900] border border-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                <div class="relative">
+                  <button
+                    class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
+                    @mouseenter="openOperationMenu(row, $event)"
+                    @mouseleave="scheduleCloseOperationMenu"
                   >
                     {{ $t('common.more') }}
                   </button>
-                  <!-- Dropdown Menu - Show on Hover -->
-                  <div class="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-[100] min-w-[80px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                    <button 
-                      class="w-full px-4 py-2.5 text-sm text-center"
-                      :class="row.canEdit ? 'text-gray-600 hover:bg-gray-50' : 'text-gray-300 cursor-not-allowed'"
-                      :disabled="!row.canEdit"
-                      @click="row.canEdit && handleAction('edit', row)"
-                    >
-                      {{ $t('common.edit') }}
-                    </button>
-                    <button 
-                      class="w-full px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 text-center"
-                      @click="handleAction('copy', row)"
-                    >
-                      {{ $t('common.copy') }}
-                    </button>
-                    <button 
-                      class="w-full px-4 py-2.5 text-sm text-center"
-                      :class="row.canDelete ? 'text-gray-600 hover:bg-gray-50' : 'text-gray-300 cursor-not-allowed'"
-                      :disabled="!row.canDelete"
-                      @click="row.canDelete && handleAction('delete', row)"
-                    >
-                      {{ $t('common.delete') }}
-                    </button>
-                  </div>
                 </div>
               </div>
             </template>
@@ -109,8 +92,8 @@
         </div>
 
         <!-- Pagination -->
-        <div class="shrink-0 py-4 flex items-center justify-center">
-          <MPagination 
+        <div class="custom-exercise-pagination">
+          <MPagination
             v-model:currentPage="currentPage"
             v-model:pageSize="pageSize"
             :total="total"
@@ -120,9 +103,11 @@
         </div>
       </div>
     </div>
+    </section>
+    </div>
 
     <!-- Literacy Config Modal -->
-    <LiteracyConfigModal 
+    <LiteracyConfigModal
       :visible="literacyModalVisible" 
       :exercise-id="currentEditRow?.id"
       :has-literacy="currentEditRow?.hasLiteracy || false"
@@ -131,12 +116,47 @@
     />
 
     <!-- Link Course Modal -->
-    <LinkCourseModal 
+    <LinkCourseModal
       :visible="linkCourseModalVisible"
       :exercise-id="currentEditRow?.id"
       @close="linkCourseModalVisible = false"
       @confirm="handleLinkCourseConfirm"
     />
+
+    <Teleport to="body">
+      <div v-if="activeOperationMenuId !== null">
+        <div
+          ref="operationMenuRef"
+          class="fixed z-[2000] w-[76px] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg"
+          :style="operationMenuStyle"
+          @mouseenter="clearOperationMenuCloseTimer"
+          @mouseleave="scheduleCloseOperationMenu"
+        >
+          <button
+            class="w-full px-3 py-2 text-[13px] text-center"
+            :class="activeOperationRow?.canEdit ? 'text-gray-600 hover:bg-gray-50' : 'text-gray-300 cursor-not-allowed'"
+            :disabled="!activeOperationRow?.canEdit"
+            @click="activeOperationRow?.canEdit && handleOperationMenuAction('edit')"
+          >
+            {{ $t('common.edit') }}
+          </button>
+          <button
+            class="w-full px-3 py-2 text-[13px] text-gray-600 hover:bg-gray-50 text-center"
+            @click="handleOperationMenuAction('copy')"
+          >
+            {{ $t('common.copy') }}
+          </button>
+          <button
+            class="w-full px-3 py-2 text-[13px] text-center"
+            :class="activeOperationRow?.canDelete ? 'text-gray-600 hover:bg-gray-50' : 'text-gray-300 cursor-not-allowed'"
+            :disabled="!activeOperationRow?.canDelete"
+            @click="activeOperationRow?.canDelete && handleOperationMenuAction('delete')"
+          >
+            {{ $t('common.delete') }}
+          </button>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- Delete Confirm Modal -->
     <Teleport to="body">
@@ -144,7 +164,7 @@
         <div v-if="deleteModalVisible" class="fixed inset-0 z-50 flex items-center justify-center">
           <div class="absolute inset-0 bg-black/50" @click="deleteModalVisible = false"></div>
           <div class="relative bg-white rounded-lg w-[400px] p-6">
-            <button 
+            <button
               class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
               @click="deleteModalVisible = false"
             >
@@ -155,14 +175,14 @@
             <h3 class="text-lg font-medium text-center mb-4">{{ $t('customExercise.confirmDelete') }}</h3>
             <p class="text-gray-600 text-center mb-6">{{ $t('customExercise.deleteConfirmMessage') }}</p>
             <div class="flex justify-center gap-4">
-              <button 
-                class="px-8 py-2 border border-[#FF9900] text-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+              <button
+                class="px-8 py-2 border border-[#005BC2] text-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                 @click="deleteModalVisible = false"
               >
                 {{ $t('common.cancel') }}
               </button>
-              <button 
-                class="px-8 py-2 bg-[#FF9900] text-white rounded hover:bg-[#e68a00] transition-colors"
+              <button
+                class="px-8 py-2 bg-[#005BC2] text-white rounded hover:bg-[#004a9f] transition-colors"
                 @click="confirmDelete"
               >
                 {{ $t('common.confirm') }}
@@ -176,7 +196,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount, computed, nextTick } from 'vue'
 import LiteracyConfigModal from '../../components/taskmanagement/LiteracyConfigModal.vue'
 import LinkCourseModal from '../../components/taskmanagement/LinkCourseModal.vue'
 import { taskmanagementcenterApi } from '../../composables/api/taskmanagement'
@@ -186,6 +206,50 @@ const { t } = useI18n()
 const router = useRouter()
 const { getexerciseList, copyExercise, delExercise, saveExercise } = taskmanagementcenterApi()
 
+definePageMeta({ layout: 'blank' })
+
+const customExercisePageRef = ref<HTMLElement | null>(null)
+let customExerciseResizeObserver: ResizeObserver | null = null
+const customExerciseLayoutWidth = ref(1360)
+
+const getCustomExerciseLayoutWidth = () => {
+  if (typeof window === 'undefined') {
+    return 1360
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0
+  const pageClientWidth = customExercisePageRef.value?.clientWidth || 0
+  const outerWidth = window.outerWidth || 0
+  const innerWidth = window.innerWidth || 0
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter((width) => width > 0)
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : innerWidth || referenceWidth
+
+  if (referenceWidth <= 1700) {
+    return Math.max(1280, visibleWidth)
+  }
+
+  return Math.min(1920, Math.max(1280, referenceWidth))
+}
+
+const syncCustomExerciseLayoutWidth = () => {
+  customExerciseLayoutWidth.value = getCustomExerciseLayoutWidth()
+}
+
+const customExerciseShellWidth = computed(() => {
+  if (customExerciseLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(customExerciseLayoutWidth.value))}px`
+  }
+
+  return `${Math.min(1920, Math.round(customExerciseLayoutWidth.value * 0.9))}px`
+})
+
+const customExerciseAdaptiveStyle = computed(() => ({
+  '--custom-exercise-shell-width': customExerciseShellWidth.value
+}))
+
 // Search
 const searchKeyword = ref('')
 const literacyModalVisible = ref(false)
@@ -193,7 +257,13 @@ const deleteModalVisible = ref(false)
 const linkCourseModalVisible = ref(false)
 const currentEditRow = ref<any>(null)
 const deleteTargetRow = ref<any>(null)
+const activeOperationMenuId = ref<string | number | null>(null)
+const activeOperationRow = ref<any>(null)
+const operationMenuStyle = ref<Record<string, string>>({})
+const operationMenuRef = ref<HTMLElement | null>(null)
 const loading = ref(false)
+let operationMenuAnchorRect: { top: number; right: number; bottom: number } | null = null
+let operationMenuCloseTimer: ReturnType<typeof setTimeout> | null = null
 
 // Pagination
 const currentPage = ref(1)
@@ -234,9 +304,10 @@ const loadExerciseList = async () => {
       canDelete: item.deleteStatus === 1
     }))
     total.value = result.total
-  } catch (error) {
+    } catch (error) {
     console.error('加载练习题列表失败:', error)
   } finally {
+    closeOperationMenu()
     loading.value = false
   }
 }
@@ -248,7 +319,30 @@ watch([currentPage, pageSize], () => {
 
 // 初始化加载
 onMounted(() => {
+  syncCustomExerciseLayoutWidth()
+  window.addEventListener('resize', syncCustomExerciseLayoutWidth)
+  window.addEventListener('resize', closeOperationMenu)
+  window.addEventListener('scroll', closeOperationMenu, true)
+  window.visualViewport?.addEventListener('resize', syncCustomExerciseLayoutWidth)
+  window.visualViewport?.addEventListener('resize', closeOperationMenu)
+  if (window.ResizeObserver && customExercisePageRef.value) {
+    customExerciseResizeObserver = new window.ResizeObserver(() => {
+      syncCustomExerciseLayoutWidth()
+    })
+    customExerciseResizeObserver.observe(customExercisePageRef.value)
+  }
+
   loadExerciseList()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncCustomExerciseLayoutWidth)
+  window.removeEventListener('resize', closeOperationMenu)
+  window.removeEventListener('scroll', closeOperationMenu, true)
+  window.visualViewport?.removeEventListener('resize', syncCustomExerciseLayoutWidth)
+  window.visualViewport?.removeEventListener('resize', closeOperationMenu)
+  customExerciseResizeObserver?.disconnect()
+  customExerciseResizeObserver = null
 })
 
 // Navigation
@@ -306,6 +400,83 @@ const handleLinkCourseConfirm = () => {
   loadExerciseList()
 }
 
+const closeOperationMenu = () => {
+  clearOperationMenuCloseTimer()
+  activeOperationMenuId.value = null
+  activeOperationRow.value = null
+  operationMenuAnchorRect = null
+}
+
+const clearOperationMenuCloseTimer = () => {
+  if (operationMenuCloseTimer) {
+    clearTimeout(operationMenuCloseTimer)
+    operationMenuCloseTimer = null
+  }
+}
+
+const scheduleCloseOperationMenu = () => {
+  clearOperationMenuCloseTimer()
+  operationMenuCloseTimer = setTimeout(() => {
+    closeOperationMenu()
+  }, 120)
+}
+
+const updateOperationMenuPosition = () => {
+  if (!operationMenuAnchorRect || !operationMenuRef.value) {
+    return
+  }
+
+  const menuWidth = operationMenuRef.value.offsetWidth
+  const menuHeight = operationMenuRef.value.offsetHeight
+  const gap = 2
+  const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0
+  const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0
+  const spaceBelow = viewportHeight - operationMenuAnchorRect.bottom
+  const shouldOpenUp = spaceBelow < menuHeight + gap && operationMenuAnchorRect.top > menuHeight + gap
+  const top = shouldOpenUp
+    ? operationMenuAnchorRect.top - menuHeight - gap
+    : operationMenuAnchorRect.bottom + gap
+  const left = Math.min(
+    Math.max(8, operationMenuAnchorRect.right - menuWidth),
+    Math.max(8, viewportWidth - menuWidth - 8)
+  )
+
+  operationMenuStyle.value = {
+    top: `${Math.max(8, top)}px`,
+    left: `${left}px`,
+    visibility: 'visible'
+  }
+}
+
+const openOperationMenu = async (row: any, event: MouseEvent) => {
+  const triggerEl = event.currentTarget as HTMLElement | null
+  if (!triggerEl) {
+    return
+  }
+
+  clearOperationMenuCloseTimer()
+  operationMenuAnchorRect = triggerEl.getBoundingClientRect()
+  operationMenuStyle.value = {
+    top: '0px',
+    left: '0px',
+    visibility: 'hidden'
+  }
+  activeOperationMenuId.value = row.id
+  activeOperationRow.value = row
+  await nextTick()
+  updateOperationMenuPosition()
+}
+
+const handleOperationMenuAction = async (action: string) => {
+  const row = activeOperationRow.value
+  closeOperationMenu()
+  if (!row) {
+    return
+  }
+
+  await handleAction(action, row)
+}
+
 const handleAction = async (action: string, row: any) => {
   console.log('Action:', action, row)
   if (action === 'edit') {
@@ -345,10 +516,238 @@ const confirmDelete = async () => {
 </script>
 
 <style scoped>
+.custom-exercise-page {
+  min-height: 100vh;
+  min-width: 1280px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #f8f9fa;
+  color: #122b49;
+}
+
+.custom-exercise-shell {
+  width: var(--custom-exercise-shell-width);
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 0 28px;
+}
+
+.custom-exercise-toolbar {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border: 1px solid #e3edf8;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(18, 43, 73, 0.04);
+}
+
+.custom-exercise-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #6b7a90;
+}
+
+.custom-exercise-breadcrumb__link {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.custom-exercise-breadcrumb__link:hover {
+  color: #005bc2;
+}
+
+.custom-exercise-breadcrumb__separator {
+  color: #9aa8b8;
+}
+
+.custom-exercise-breadcrumb__current {
+  color: #122b49;
+  font-weight: 600;
+}
+
+.custom-exercise-primary-btn {
+  min-width: 112px;
+  height: 36px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: #005bc2 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 18px rgba(0, 91, 194, 0.22);
+  transition: all 0.2s ease;
+}
+
+.custom-exercise-primary-btn:hover {
+  background: #004a9f !important;
+  box-shadow: 0 12px 22px rgba(0, 91, 194, 0.28);
+}
+
+.custom-exercise-panel {
+  flex: 1;
+  min-height: calc(100vh - 112px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 0;
+  border: 1px solid #cfe1ff;
+  border-radius: 18px;
+  background: #eef6ff;
+  overflow: hidden;
+}
+
+.custom-exercise-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.custom-exercise-search {
+  position: relative;
+  width: 260px;
+}
+
+.custom-exercise-search__input {
+  width: 100%;
+  height: 36px;
+  padding: 0 38px 0 14px;
+  border: 1px solid #c8d4e3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #122b49;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-exercise-search__input:focus {
+  border-color: #005bc2;
+  box-shadow: 0 0 0 3px rgba(0, 91, 194, 0.1);
+}
+
+.custom-exercise-search__icon {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  color: #91a0b4;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.2s ease;
+}
+
+.custom-exercise-search__icon:hover {
+  color: #005bc2;
+}
+
+.custom-exercise-table-wrap {
+  flex: 1;
+  min-height: 0;
+}
+
+.custom-exercise-table-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f7fbff;
+}
+
+.custom-exercise-table-card {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.custom-exercise-pagination {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 0 0;
+}
+
 :deep(.bg-white.rounded-lg.overflow-hidden) {
   overflow: visible !important;
 }
 :deep(.overflow-x-auto) {
   overflow: visible !important;
+}
+
+:deep(.m-table) {
+  box-shadow: none;
+}
+
+:deep(.m-table__head) {
+  background: #eaf3ff !important;
+}
+
+:deep(.m-table__head-cell) {
+  color: #122b49 !important;
+  font-weight: 600;
+}
+
+:deep(.m-table__row:hover) {
+  background: #f4f8ff;
+}
+
+:deep(.m-table__select-box.is-checked) {
+  border-color: #005bc2 !important;
+  background: #005bc2 !important;
+}
+
+:deep(.m-pagination .active),
+:deep(.m-pagination [class*="bg-[#FF9900]"]) {
+  background: #005bc2 !important;
+  border-color: #005bc2 !important;
+}
+
+:deep([class*="text-[#FF9900]"]) {
+  color: #005bc2 !important;
+}
+
+:deep([class*="border-[#FF9900]"]) {
+  border-color: #005bc2 !important;
+}
+
+:deep([class*="bg-[#FF9900]"]) {
+  background-color: #005bc2 !important;
+}
+
+:deep([class*="hover:bg-[#FFF7E6]"]:hover),
+:deep([class*="hover:bg-[#FF9900]"]:hover) {
+  background-color: #f4f8ff !important;
+}
+
+:deep([class*="hover:text-[#FF9900]"]:hover) {
+  color: #005bc2 !important;
+}
+
+@media (max-width: 1700px) {
+  .custom-exercise-shell {
+    padding: 24px 8px 28px;
+  }
+}
+
+@media (max-width: 1500px) {
+  .custom-exercise-shell {
+    padding: 20px 8px 24px;
+    gap: 10px;
+  }
+
+  .custom-exercise-panel {
+    min-height: calc(100vh - 102px);
+    padding: 14px 16px 0;
+  }
 }
 </style>

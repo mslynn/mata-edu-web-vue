@@ -1,17 +1,12 @@
 <template>
   <div class="preview-page">
-    <!-- 公共头部 -->
-    <AppHeader />
-    
-    <!-- 顶部导航 -->
-    <div class="preview-header">
-      <div class="header-left">
-        <a href="javascript:;" class="back-link" @click="goBack">
-          <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
+    <header class="preview-toolbar">
+      <div class="preview-toolbar__left">
+        <button type="button" class="preview-back-btn" @click="goBack">
+          <svg class="preview-back-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
           </svg>
-        </a>
-        <!-- 章节下拉框 -->
+        </button>
         <div class="chapter-dropdown" :class="{ open: dropdownOpen }">
           <button class="dropdown-trigger" @click.stop="dropdownOpen = !dropdownOpen">
             <span class="dropdown-text">{{ currentChapterName }}</span>
@@ -21,19 +16,24 @@
           </button>
           <Transition name="dropdown">
             <div class="dropdown-menu" v-if="dropdownOpen">
-              <div v-for="chapter in chapterList" :key="chapter.id" class="dropdown-item"
-                :class="{ active: chapter.id === currentChapterId }" @click="selectChapter(chapter)">
+              <div
+                v-for="chapter in chapterList"
+                :key="chapter.id"
+                class="dropdown-item"
+                :class="{ active: chapter.id === currentChapterId }"
+                @click="selectChapter(chapter)"
+              >
                 {{ chapter.name }}
               </div>
             </div>
           </Transition>
         </div>
       </div>
-      <div class="header-center">
-        <span class="course-name">{{ courseInfo.name }}</span>
+      <div class="preview-toolbar__center">
+        <span class="preview-course-name">{{ courseInfo.name }}</span>
       </div>
-      <div class="header-right"></div>
-    </div>
+      <div class="preview-toolbar__right"></div>
+    </header>
 
     <div class="preview-body">
       <!-- 左侧资源列表 -->
@@ -263,87 +263,170 @@ const toggleSection = (name: string) => {
 <style scoped>
 .preview-page {
   min-height: 100vh;
-  background: #f5f5f5;
+  background:
+    radial-gradient(circle at top right, rgba(75, 142, 255, 0.18), transparent 26%),
+    linear-gradient(180deg, #f4f8ff 0%, #f8f9fa 100%);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
-.preview-header {
-  height: 50px;
-  background: white;
-  border-bottom: 1px solid #eee;
+.preview-toolbar {
+  height: 56px;
+  padding: 0 20px;
+  background: linear-gradient(90deg, #005bc2 0%, #2d7ef7 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 91, 194, 0.18);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  flex-shrink: 0;
 }
 
-.header-left {
+.preview-toolbar__left,
+.preview-toolbar__right {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 240px;
 }
 
-.back-link {
-  color: #666;
+.preview-toolbar__center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.preview-back-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   display: flex;
   align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.back-link:hover { color: #FF9900; }
-.back-icon { width: 24px; height: 24px; }
+
+.preview-back-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  transform: translateY(-1px);
+}
+
+.preview-back-btn__icon {
+  width: 18px;
+  height: 18px;
+}
 
 .chapter-dropdown { position: relative; }
 .dropdown-trigger {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
+  min-width: 220px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
   cursor: pointer;
   font-size: 14px;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
-.dropdown-trigger:hover { border-color: #FF9900; }
+.dropdown-trigger:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.dropdown-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .dropdown-arrow { width: 16px; height: 16px; transition: transform 0.2s; }
 .chapter-dropdown.open .dropdown-arrow { transform: rotate(180deg); }
 .dropdown-menu {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 4px;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  min-width: 200px;
+  margin-top: 8px;
+  background: #ffffff;
+  border: 1px solid #d8e6fb;
+  border-radius: 14px;
+  box-shadow: 0 18px 38px rgba(18, 43, 73, 0.14);
+  min-width: 240px;
   z-index: 100;
   max-height: 300px;
   overflow-y: auto;
+  padding: 8px;
 }
 .dropdown-item {
-  padding: 10px 16px;
+  padding: 10px 14px;
   cursor: pointer;
   font-size: 14px;
+  color: #3c4a5d;
+  border-radius: 10px;
 }
-.dropdown-item:hover { background: #FFF8F0; }
-.dropdown-item.active { color: #FF9900; background: #FFF8F0; }
+.dropdown-item:hover { background: #f4f8ff; }
+.dropdown-item.active {
+  color: #005bc2;
+  background: #eaf3ff;
+  font-weight: 600;
+}
 
-.header-center { flex: 1; text-align: center; }
-.course-name { font-size: 16px; font-weight: 500; color: #333; }
-.header-right { width: 200px; }
+.preview-course-name {
+  display: inline-flex;
+  align-items: center;
+  max-width: min(58vw, 720px);
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-.preview-body { flex: 1; display: flex; overflow: hidden; }
+.preview-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  padding: 14px 16px 16px;
+  gap: 14px;
+}
 
 .left-sidebar {
   width: 280px;
-  background: white;
-  border-right: 1px solid #eee;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #dbe7f5;
+  border-radius: 18px;
   display: flex;
   position: relative;
   transition: width 0.3s;
+  box-shadow: 0 12px 28px rgba(18, 43, 73, 0.06);
 }
 .left-sidebar.collapsed { width: 0; }
 .left-sidebar.collapsed .resource-panel { display: none; }
 
-.resource-panel { flex: 1; overflow-y: auto; padding: 16px; }
+.resource-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px;
+}
 
 .resource-section { margin-bottom: 8px; }
 .section-header {
@@ -354,10 +437,14 @@ const toggleSection = (name: string) => {
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  color: #333;
-  border-radius: 6px;
+  color: #31445d;
+  border-radius: 10px;
+  transition: background 0.2s ease, color 0.2s ease;
 }
-.section-header:hover { background: #f5f5f5; }
+.section-header:hover {
+  background: #f4f8ff;
+  color: #005bc2;
+}
 .section-arrow {
   width: 16px;
   height: 16px;
@@ -374,11 +461,21 @@ const toggleSection = (name: string) => {
   gap: 10px;
   padding: 10px 12px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 12px;
   margin-bottom: 4px;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.resource-item:hover { background: #f5f5f5; }
-.resource-item.active { background: #FFF8F0; border: 1px solid #FF9900; }
+.resource-item:hover {
+  background: #f7fbff;
+  border-color: #dce9fb;
+  transform: translateX(2px);
+}
+.resource-item.active {
+  background: #edf5ff;
+  border: 1px solid #9bc2ff;
+  box-shadow: inset 0 0 0 1px rgba(0, 91, 194, 0.08);
+}
 
 .item-icon {
   width: 32px;
@@ -403,7 +500,7 @@ const toggleSection = (name: string) => {
 .item-info { flex: 1; min-width: 0; }
 .item-name {
   font-size: 13px;
-  color: #333;
+  color: #31445d;
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -412,27 +509,33 @@ const toggleSection = (name: string) => {
 
 .collapse-btn {
   position: absolute;
-  right: -12px;
+  right: -14px;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
-  height: 48px;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 0 6px 6px 0;
+  width: 28px;
+  height: 52px;
+  background: #ffffff;
+  border: 1px solid #dbe7f5;
+  border-radius: 0 12px 12px 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10;
+  box-shadow: 0 10px 22px rgba(18, 43, 73, 0.08);
 }
-.collapse-btn:hover { background: #f5f5f5; }
+.collapse-btn:hover { background: #f4f8ff; }
 .collapse-icon { width: 16px; height: 16px; transition: transform 0.3s; }
 .collapse-icon.rotated { transform: rotate(180deg); }
 
 .preview-area {
   flex: 1;
   overflow: hidden;
+  min-width: 0;
+  border-radius: 22px;
+  border: 1px solid #dbe7f5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 28px rgba(18, 43, 73, 0.06);
 }
 
 .empty-content {
@@ -450,5 +553,24 @@ const toggleSection = (name: string) => {
 .dropdown-enter-from, .dropdown-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+@media (max-width: 1100px) {
+  .preview-toolbar__left,
+  .preview-toolbar__right {
+    min-width: auto;
+  }
+
+  .dropdown-trigger {
+    min-width: 180px;
+  }
+
+  .preview-course-name {
+    max-width: 42vw;
+  }
+
+  .left-sidebar {
+    width: 248px;
+  }
 }
 </style>

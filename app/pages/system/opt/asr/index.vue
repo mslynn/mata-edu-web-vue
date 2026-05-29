@@ -1,7 +1,22 @@
 ﻿<template>
   <div class="asr-intro-page">
     <div class="asr-intro-shell">
-      <nav class="asr-intro-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
+      <div v-if="isStudentView" class="asr-intro-student-topbar">
+        <button type="button" class="asr-intro-student-back" @click="handleBackToAiCenter">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-if="!isStudentView" class="asr-intro-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
         <button
           type="button"
           class="asr-intro-breadcrumb__link"
@@ -66,9 +81,12 @@
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
+usePracticePageLayout(() => isStudentView.value);
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 useHead({
@@ -128,13 +146,27 @@ const asrStatus = ref("ready");
 const primaryButtonText = computed(() => t("asrDemo.startExperience"));
 const modelStatusText = computed(() => t("asrDemo.modelStatusReady"));
 
+const asrRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
 const handleBackToAiCenter = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 const handleEnterExperience = async () => {
   if (!canEnterExperience.value) return;
-  await navigateTo("/system/opt/asr/speech");
+  await navigateTo({
+    path: "/system/opt/asr/speech",
+    query: asrRouteQuery.value,
+  });
 };
 </script>
 
@@ -160,6 +192,41 @@ const handleEnterExperience = async () => {
     radial-gradient(circle at 91% 17%, rgba(165, 193, 255, 0.28), transparent 25%),
     radial-gradient(circle at 0 82%, rgba(105, 246, 184, 0.18), transparent 26%),
     #f7f9fb;
+}
+
+.asr-intro-student-topbar {
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  min-height: 32px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+}
+
+.asr-intro-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.asr-intro-student-back:hover {
+  color: #005bc2;
+}
+
+.asr-intro-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .asr-intro-breadcrumb {

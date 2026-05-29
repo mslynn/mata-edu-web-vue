@@ -131,6 +131,15 @@ const confirmLogin = () => {
   z-index: 1000;
 }
 
+.modal-container,
+.confirm-container {
+  --classcode-primary: #005bc2;
+  --classcode-primary-hover: #004a9f;
+  --classcode-primary-soft: #f4f8ff;
+  --classcode-primary-light: #e6f0ff;
+  --classcode-primary-border: #bfd5f5;
+}
+
 .modal-container {
   position: relative;
   width: 900px;
@@ -197,8 +206,8 @@ const confirmLogin = () => {
 }
 
 .student-card:hover {
-  background: #FEE7BC;
-  border-color: #FF9900;
+  background: var(--classcode-primary-soft);
+  border-color: var(--classcode-primary);
 }
 
 .student-card.is-disabled {
@@ -207,13 +216,13 @@ const confirmLogin = () => {
 }
 
 .student-card.is-disabled:hover {
-  background: #FFF7E6;
-  border-color: #FFD591;
+  background: var(--classcode-primary-soft);
+  border-color: var(--classcode-primary-border);
 }
 
 .student-card.is-online {
-  background: #FFF7E6;
-  border-color: #FFD591;
+  background: var(--classcode-primary-soft);
+  border-color: var(--classcode-primary-border);
   border-style: solid;
 }
 
@@ -221,7 +230,7 @@ const confirmLogin = () => {
   position: absolute;
   top: 0;
   right: 0;
-  background: #FF9900;
+  background: var(--classcode-primary);
   color: white;
   font-size: 12px;
   padding: 2px 8px;
@@ -293,7 +302,8 @@ const confirmLogin = () => {
 }
 
 .close-btn:hover {
-  border-color: #999;
+  border-color: var(--classcode-primary-border);
+  background: var(--classcode-primary-soft);
 }
 
 .confirm-title {
@@ -337,13 +347,13 @@ const confirmLogin = () => {
 }
 
 .btn-confirm {
-  background: #FF9900;
-  border: 1px solid #FF9900;
+  background: var(--classcode-primary);
+  border: 1px solid var(--classcode-primary);
   color: white;
 }
 
 .btn-confirm:hover {
-  background: #E68A00;
-  border-color: #E68A00;
+  background: var(--classcode-primary-hover);
+  border-color: var(--classcode-primary-hover);
 }
 </style>

@@ -1,7 +1,22 @@
 <template>
-  <div class="face-intro-page">
-    <div class="face-intro-shell">
-      <div class="face-intro-breadcrumb">
+  <div class="face-intro-page" :class="{ 'face-intro-page--student': isStudentView }">
+    <div class="face-intro-shell" :class="{ 'face-intro-shell--student': isStudentView }">
+      <div v-if="isStudentView" class="face-intro-student-topbar">
+        <button type="button" class="face-intro-student-back" @click="handleBackToAiCenter">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M15 18l-6-6 6-6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <div v-if="!isStudentView" class="face-intro-breadcrumb">
         <button type="button" class="face-intro-breadcrumb__link" @click="handleBackToAiCenter">
           {{ t("faceDemo.aiPracticeCenter") }}
         </button>
@@ -138,6 +153,7 @@
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const route = useRoute();
 
 definePageMeta({
   layout: "sidebar",
@@ -148,32 +164,99 @@ useHead({
   htmlAttrs: {},
 });
 
+const props = withDefaults(
+  defineProps<{
+    studentView?: boolean;
+  }>(),
+  {
+    studentView: false,
+  }
+);
+
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
+const backToAICenterPath = computed(() => (isStudentView.value ? "/student/ai-center" : "/system/opt"));
+
+const buildFaceRouteQuery = () => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+};
+
 const handleStartExperience = async () => {
-  await navigateTo("/system/ai/face/experience2");
+  await navigateTo({
+    path: "/system/ai/face/experience2",
+    query: buildFaceRouteQuery(),
+  });
 };
 
 const handleBackToAiCenter = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(backToAICenterPath.value);
 };
 </script>
 
 <style scoped>
 .face-intro-page {
-  height: 100%;
-  min-height: 100%;
+  min-height: 100vh;
   overflow: hidden;
   color: #163257;
-  /* background: linear-gradient(180deg, #fbfbff 0%, #f8f9fe 52%, #f9fafc 100%); */
+  background:
+    radial-gradient(circle at top left, rgba(165, 193, 255, 0.16), transparent 26%),
+    linear-gradient(180deg, #fbfbff 0%, #f8f9fe 52%, #f9fafc 100%);
 }
 
 .face-intro-shell {
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   min-height: 0;
   padding: 48px 24px 24px;
   box-sizing: border-box;
+}
+
+.face-intro-shell--student {
+  width: min(1920px, calc(100vw - 48px));
+  max-width: 1480px;
+  margin: 0 auto;
+  padding-top: 24px;
+  padding-bottom: 28px;
+}
+
+.face-intro-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.face-intro-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.face-intro-student-back:hover {
+  color: #4f68fb;
+}
+
+.face-intro-student-back svg {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
 }
 
 .face-intro-breadcrumb {
@@ -694,6 +777,11 @@ const handleBackToAiCenter = async () => {
     padding: 22px 20px 20px;
   }
 
+  .face-intro-shell--student {
+    width: min(1920px, calc(100vw - 40px));
+    padding-top: 20px;
+  }
+
   .face-intro-hero {
     gap: 40px;
   }
@@ -730,6 +818,16 @@ const handleBackToAiCenter = async () => {
 @media (max-width: 1300px) {
   .face-intro-shell {
     padding: 18px 20px 18px;
+  }
+
+  .face-intro-shell--student {
+    width: min(1920px, calc(100vw - 32px));
+    padding-top: 18px;
+    padding-bottom: 24px;
+  }
+
+  .face-intro-student-topbar {
+    margin-bottom: 10px;
   }
 
   .face-intro-breadcrumb {

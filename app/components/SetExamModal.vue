@@ -511,11 +511,11 @@ const disabledDate = (time: Date) => {
   border-left: 3px solid transparent;
 }
 .class-item:hover {
-  background: #fff7e6;
+  background: #f4f8ff;
 }
 .class-item.active {
-  background: #e6f4ff;
-  border-left-color: #40a9ff;
+  background: #e6f0ff;
+  border-left-color: #005bc2;
 }
 
 .status-tag {
@@ -524,8 +524,8 @@ const disabledDate = (time: Date) => {
   font-size: 12px;
 }
 .status-tag.unsent {
-  background: #fff0f0;
-  color: #ff6b6b;
+  background: #f4f8ff;
+  color: #005bc2;
 }
 .status-tag.sent {
   background: #e6ffe6;
@@ -564,7 +564,7 @@ const disabledDate = (time: Date) => {
   box-sizing: border-box;
 }
 .form-input:focus {
-  border-color: #ff9900;
+  border-color: #005bc2;
 }
 .form-input::placeholder {
   color: #bbb;
@@ -574,10 +574,10 @@ const disabledDate = (time: Date) => {
   box-shadow: 0 0 0 1px #ddd inset;
 }
 :deep(.el-input__wrapper:hover) {
-  box-shadow: 0 0 0 1px #ff9900 inset;
+  box-shadow: 0 0 0 1px #005bc2 inset;
 }
 :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1px #ff9900 inset;
+  box-shadow: 0 0 0 1px #005bc2 inset;
 }
 
 .modal-footer {
@@ -588,7 +588,7 @@ const disabledDate = (time: Date) => {
 
 .btn-submit {
   padding: 12px 48px;
-  background: #ff9900;
+  background: #005bc2;
   border: none;
   border-radius: 6px;
   color: white;
@@ -596,20 +596,20 @@ const disabledDate = (time: Date) => {
   cursor: pointer;
 }
 .btn-submit:hover {
-  background: #e68a00;
+  background: #004a9f;
 }
 
 .btn-withdraw {
   padding: 12px 48px;
   background: white;
-  border: 1px solid #ff9900;
+  border: 1px solid #005bc2;
   border-radius: 6px;
-  color: #ff9900;
+  color: #005bc2;
   font-size: 14px;
   cursor: pointer;
 }
 .btn-withdraw:hover {
-  background: #fff7e6;
+  background: #f4f8ff;
 }
 
 .form-value {

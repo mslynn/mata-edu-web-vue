@@ -1,38 +1,42 @@
 <template>
-  <div class="prepare-page">
-    <!-- 公共头部 -->
-    <AppHeader />
-    
-    <!-- 顶部导航 -->
+  <div ref="pageRef" class="prepare-page" :style="{ '--prepare-shell-width': prepareShellWidth }">
     <div class="prepare-header">
-      <div class="header-left">
-        <a href="javascript:;" class="back-link" @click="goBack">
-          <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </a>
-        <!-- 自定义下拉框 -->
-        <div class="chapter-dropdown" :class="{ open: dropdownOpen }">
-          <button class="dropdown-trigger" @click.stop="dropdownOpen = !dropdownOpen">
-            <span class="dropdown-text">{{ currentChapterName }}</span>
-            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 12 15 18 9"></polyline>
+      <div class="prepare-header__inner">
+        <div class="header-left">
+          <a href="javascript:;" class="back-link" @click="goBack">
+            <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
-          </button>
-          <Transition name="dropdown">
-            <div class="dropdown-menu" v-if="dropdownOpen">
-              <div v-for="chapter in chapterList" :key="chapter.id" class="dropdown-item"
-                :class="{ active: chapter.id === currentChapterId }" @click="selectChapter(chapter)">
-                {{ chapter.name }}
+          </a>
+          <div class="prepare-breadcrumb">
+            <button type="button" class="prepare-breadcrumb__link" @click="goToCourseDetail">
+              {{ courseInfo.name || t('course.courseResource') }}
+            </button>
+            <span class="prepare-breadcrumb__separator">/</span>
+          </div>
+          <!-- 自定义下拉框 -->
+          <div class="chapter-dropdown" :class="{ open: dropdownOpen }">
+            <button class="dropdown-trigger" @click.stop="dropdownOpen = !dropdownOpen">
+              <span class="dropdown-text">{{ currentChapterName }}</span>
+              <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <Transition name="dropdown">
+              <div class="dropdown-menu" v-if="dropdownOpen">
+                <div v-for="chapter in chapterList" :key="chapter.id" class="dropdown-item"
+                  :class="{ active: chapter.id === currentChapterId }" @click="selectChapter(chapter)">
+                  {{ chapter.name }}
+                </div>
               </div>
-            </div>
-          </Transition>
+            </Transition>
+          </div>
         </div>
-      </div>
-      <div class="header-center"><span class="prepare-status-tag">{{ t('prepare.preparing') }}</span></div>
-      <div class="header-right">
-        <button class="btn-outline" @click="showStudentVisibleModal = true">{{ t('prepare.setStudentVisibleResource') }}</button>
-        <button class="btn-white" @click="handleFinish">{{ t('prepare.exitPrepare') }}</button>
+        <div class="header-center"><span class="prepare-status-tag">{{ t('prepare.preparing') }}</span></div>
+        <div class="header-right">
+          <button class="btn-outline" @click="showStudentVisibleModal = true">{{ t('prepare.setStudentVisibleResource') }}</button>
+          <button class="btn-white" @click="handleFinish">{{ t('prepare.exitPrepare') }}</button>
+        </div>
       </div>
     </div>
 
@@ -473,6 +477,8 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
+const pageRef = ref<HTMLElement | null>(null)
+const prepareLayoutWidth = ref(1360)
 const {
   getCursorDetail,
   getChapterResourceList,
@@ -510,10 +516,44 @@ const closeDropdown = (e: MouseEvent) => {
 }
 
 // 初始化加载
+const getPrepareLayoutWidth = () => {
+  if (typeof window === 'undefined') {
+    return 1360
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0
+  const pageClientWidth = pageRef.value?.clientWidth || 0
+  const outerWidth = window.outerWidth || 0
+  const innerWidth = window.innerWidth || 0
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter((width) => width > 0)
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth
+  const boundedWidth = Math.min(referenceWidth, visibleWidth)
+
+  return Math.max(1280, Math.round(boundedWidth))
+}
+
+const syncPrepareLayoutWidth = () => {
+  prepareLayoutWidth.value = getPrepareLayoutWidth()
+}
+
+const prepareShellWidth = computed(() => {
+  if (prepareLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(prepareLayoutWidth.value))}px`
+  }
+
+  return `${Math.min(1920, Math.max(1280, Math.round(prepareLayoutWidth.value * 0.9)))}px`
+})
+
 onMounted(async () => {
+  syncPrepareLayoutWidth()
   document.addEventListener('click', closeDropdown)
   window.addEventListener('message', handlePrepareMcIframeMessage)
   window.addEventListener('message', handlePrepareAiIframeMessage)
+  window.addEventListener('resize', syncPrepareLayoutWidth)
+  window.visualViewport?.addEventListener('resize', syncPrepareLayoutWidth)
 
   // 加载课程详情获取章节列表
   try {
@@ -597,11 +637,17 @@ onUnmounted(() => {
   document.removeEventListener('click', closeDropdown)
   window.removeEventListener('message', handlePrepareMcIframeMessage)
   window.removeEventListener('message', handlePrepareAiIframeMessage)
+  window.removeEventListener('resize', syncPrepareLayoutWidth)
+  window.visualViewport?.removeEventListener('resize', syncPrepareLayoutWidth)
 })
 
 // 返回上一页
 const goBack = () => {
   router.back()
+}
+
+const goToCourseDetail = () => {
+  router.push(`/system/course/${route.params.id}`)
 }
 
 const courseInfo = ref({ name: '', id: '' })
@@ -1639,3 +1685,449 @@ const selectResource = async (item: ResourceItem) => {
   }
 }
 </script>
+
+<style scoped>
+.prepare-page {
+  --prepare-shell-width: 1280px;
+  width: 100%;
+  min-width: 1280px;
+  background:
+    radial-gradient(circle at top right, rgba(75, 142, 255, 0.16), transparent 28%),
+    linear-gradient(180deg, #f7faff 0%, #eef3f9 100%);
+  overflow-x: auto;
+}
+
+.prepare-page .prepare-body {
+  width: min(100%, 1800px, var(--prepare-shell-width));
+}
+
+.prepare-page .prepare-header {
+  display: block;
+  width: 100vw;
+  min-width: 100vw;
+  height: auto;
+  margin: 0 0 20px;
+  margin-left: calc(50% - 50vw);
+  padding: 0;
+  border-top: 1px solid rgba(174, 179, 181, 0.18);
+  border-bottom: 1px solid rgba(174, 179, 181, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 28px rgba(46, 51, 53, 0.04);
+  overflow: visible;
+  z-index: 20;
+}
+
+.prepare-page .prepare-header__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(1920px, max(1280px, var(--prepare-shell-width)));
+  min-width: 1280px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 1.5vw, 24px);
+  box-sizing: border-box;
+}
+
+.prepare-page .header-left {
+  gap: 8px;
+  min-width: 0;
+}
+
+.prepare-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 91, 194, 0.08);
+  color: #6b7280;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease,
+    transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prepare-page .back-link:hover {
+  color: #005bc2;
+  border-color: rgba(0, 91, 194, 0.18);
+  background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%);
+  box-shadow: 0 10px 18px rgba(0, 91, 194, 0.08);
+  transform: translateY(-1px);
+}
+
+.prepare-page .back-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.25;
+}
+
+.prepare-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.prepare-breadcrumb__link {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.prepare-breadcrumb__link:hover {
+  color: #005bc2;
+}
+
+.prepare-breadcrumb__separator {
+  color: #c3ceda;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.prepare-page .chapter-dropdown {
+  min-width: 0;
+  position: relative;
+  z-index: 30;
+}
+
+.prepare-page .dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 91, 194, 0.1);
+  background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+  color: #1f2937;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease,
+    box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.prepare-page .dropdown-trigger:hover {
+  color: #005bc2;
+  border-color: rgba(0, 91, 194, 0.18);
+  background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%);
+  box-shadow: 0 10px 18px rgba(0, 91, 194, 0.08);
+  transform: translateY(-1px);
+}
+
+.prepare-page .dropdown-text {
+  max-width: min(320px, 22vw);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.prepare-page .dropdown-arrow {
+  stroke: currentColor;
+  width: 16px;
+  height: 16px;
+  opacity: 0.72;
+}
+
+.prepare-page .dropdown-menu {
+  border: 1px solid #e1e9f4;
+  box-shadow: 0 20px 36px rgba(16, 46, 80, 0.12);
+  border-radius: 16px;
+  z-index: 60;
+}
+
+.prepare-page .dropdown-item:hover {
+  background: #f4f8ff;
+}
+
+.prepare-page .dropdown-item.active {
+  background: rgba(0, 91, 194, 0.08);
+  color: #005bc2;
+}
+
+.prepare-page .prepare-status-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(0, 91, 194, 0.08);
+  border: 1px solid rgba(0, 91, 194, 0.14);
+  color: #005bc2;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.prepare-page .header-right {
+  gap: 10px;
+}
+
+.prepare-page .btn-outline,
+.prepare-page .btn-white,
+.prepare-page .btn-primary {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prepare-page .btn-outline {
+  border-color: #005bc2;
+  color: #005bc2;
+  background: #ffffff;
+}
+
+.prepare-page .btn-outline:hover {
+  background: #f4f8ff;
+}
+
+.prepare-page .btn-white,
+.prepare-page .btn-primary {
+  background: linear-gradient(135deg, #0c6ad6 0%, #005bc2 100%);
+  box-shadow: 0 12px 24px rgba(0, 91, 194, 0.22);
+}
+
+.prepare-page .btn-white:hover,
+.prepare-page .btn-primary:hover {
+  background: linear-gradient(135deg, #095bb8 0%, #004da6 100%);
+}
+
+.prepare-page .prepare-body {
+  margin: 0 auto 28px;
+  gap: 18px;
+  min-height: 0;
+}
+
+.prepare-page .left-sidebar {
+  width: 438px;
+  min-width: 438px;
+  gap: 14px;
+}
+
+.prepare-page .left-sidebar.collapsed {
+  width: 0;
+  min-width: 0;
+}
+
+.prepare-page .left-sidebar.collapsed .tab-sidebar,
+.prepare-page .left-sidebar.collapsed .resource-panel {
+  opacity: 0;
+}
+
+.prepare-page .tab-sidebar {
+  width: 88px;
+  padding: 16px 10px;
+  gap: 10px;
+  border: 1px solid #e4ebf5;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 30px rgba(18, 52, 88, 0.06);
+}
+
+.prepare-page .tab-item {
+  padding: 16px 8px;
+  border-radius: 18px;
+  color: #637381;
+}
+
+.prepare-page .tab-item:hover {
+  background: #f4f8ff;
+  color: #005bc2;
+}
+
+.prepare-page .tab-item.active {
+  background: linear-gradient(180deg, #1d7be5 0%, #005bc2 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 24px rgba(0, 91, 194, 0.2);
+}
+
+.prepare-page .tab-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.prepare-page .resource-panel {
+  width: 336px;
+  min-width: 336px;
+  border: 1px solid #e4ebf5;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 30px rgba(18, 52, 88, 0.06);
+  overflow: hidden;
+}
+
+.prepare-page .resource-list {
+  padding: 14px 14px 18px;
+}
+
+.prepare-page .section-header {
+  margin-bottom: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: #2d3a45;
+  font-weight: 600;
+}
+
+.prepare-page .section-header:hover {
+  background: #f4f8ff;
+  color: #005bc2;
+}
+
+.prepare-page .resource-item-wrapper {
+  margin: 8px 0;
+  border: 1px solid #e8edf3;
+  border-left-width: 1px;
+  border-radius: 18px;
+  background: #f9fbfd;
+}
+
+.prepare-page .resource-item-wrapper:hover {
+  background: #f4f8ff;
+  border-color: rgba(0, 91, 194, 0.12);
+}
+
+.prepare-page .resource-item-wrapper:has(.resource-item.active) {
+  background: rgba(0, 91, 194, 0.08);
+  border-color: rgba(0, 91, 194, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(0, 91, 194, 0.06);
+}
+
+.prepare-page .resource-item {
+  gap: 10px;
+  padding: 14px 14px 12px;
+}
+
+.prepare-page .resource-item:hover,
+.prepare-page .resource-item.active {
+  background: transparent;
+}
+
+.prepare-page .item-info {
+  max-width: none;
+}
+
+.prepare-page .item-name {
+  color: #243444;
+  font-weight: 500;
+}
+
+.prepare-page .item-download,
+.prepare-page .action-link {
+  color: #005bc2;
+}
+
+.prepare-page .item-download:hover {
+  background: rgba(0, 91, 194, 0.08);
+}
+
+.prepare-page .item-actions {
+  border-top-color: #edf2f7;
+}
+
+.prepare-page .personal-header {
+  padding: 14px;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.prepare-page .collapse-btn {
+  right: -16px;
+  width: 32px;
+  height: 72px;
+  border: 1px solid #dfe7f1;
+  border-left: none;
+  border-radius: 0 18px 18px 0;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 24px rgba(18, 52, 88, 0.08);
+}
+
+.prepare-page .left-sidebar.collapsed .collapse-btn {
+  right: -32px;
+}
+
+.prepare-page .collapse-btn:hover {
+  background: #f8fbff;
+}
+
+.prepare-page .preview-area {
+  min-height: 0;
+  padding: 24px;
+  border-radius: 28px;
+  border: 1px solid #e4ebf5;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 250, 255, 0.98) 100%);
+  box-shadow: 0 20px 40px rgba(18, 52, 88, 0.08);
+}
+
+.prepare-page .preview-area:has(.ppt-preview-wrapper) {
+  padding: 0;
+  background: #ffffff;
+}
+
+.prepare-page .preview-loading,
+.prepare-page .preview-empty {
+  gap: 12px;
+  color: #7b8794;
+}
+
+.prepare-page .spinner {
+  border-top-color: #005bc2;
+}
+
+.prepare-page .empty-text,
+.prepare-page .empty-text-large,
+.prepare-page .preview-unsupported {
+  color: #7b8794;
+}
+
+.prepare-page .embedded-editor-header,
+.prepare-page .embedded-editor-body,
+.prepare-page .exercise-preview-body,
+.prepare-page .ucd-preview-card {
+  border: 1px solid #e4ebf5;
+  box-shadow: 0 14px 28px rgba(18, 52, 88, 0.06);
+}
+
+.prepare-page .embedded-editor-close,
+.prepare-page .ucd-btn-edit,
+.prepare-page .ucd-btn-download {
+  background: linear-gradient(135deg, #0c6ad6 0%, #005bc2 100%);
+}
+
+.prepare-page .embedded-editor-close:hover,
+.prepare-page .ucd-btn-edit:hover,
+.prepare-page .ucd-btn-download:hover {
+  background: linear-gradient(135deg, #095bb8 0%, #004da6 100%);
+}
+
+.prepare-page .ucd-icon,
+.prepare-page .mc-icon {
+  background: linear-gradient(135deg, #1d7be5 0%, #005bc2 100%) !important;
+}
+
+@media (max-width: 1500px) {
+  .prepare-page .left-sidebar {
+    width: 408px;
+    min-width: 408px;
+  }
+
+  .prepare-page .resource-panel {
+    width: 306px;
+    min-width: 306px;
+  }
+
+  .prepare-page .preview-area {
+    padding: 20px;
+  }
+}
+</style>

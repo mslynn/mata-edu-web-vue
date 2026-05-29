@@ -1,5 +1,5 @@
 <template>
-  <div class="classroom-page">
+  <div ref="classroomPageRef" class="classroom-page" :style="classroomAdaptiveStyle">
     <!-- 顶部导航栏 -->
     <header class="classroom-header">
       <div class="header-left">
@@ -429,7 +429,7 @@
                           <span>{{ t("taskManagement.answerAnalysis") }}</span>
                           <button
                             class="relative w-11 h-6 rounded-full transition-colors duration-200 focus:outline-none"
-                            :class="answerAnalysisEnabled ? 'bg-[#FF9900]' : 'bg-gray-300'"
+                            :class="answerAnalysisEnabled ? 'bg-[#005BC2]' : 'bg-gray-300'"
                             @click="toggleAnswerAnalysis"
                           >
                             <span
@@ -454,7 +454,7 @@
                         </MButton>
 
                         <MButton
-                          class="!bg-white !text-[#FF9900] !border-gray-200 hover:!bg-orange-50 hover:!border-[#FF9900] px-4 py-1.5 h-9 shadow-sm"
+                          class="!bg-white !text-[#005BC2] !border-gray-200 hover:!bg-blue-50 hover:!border-[#005BC2] px-4 py-1.5 h-9 shadow-sm"
                           @click="handleRefreshList"
                         >
                           {{ t("taskManagement.refreshList") }}
@@ -471,7 +471,7 @@
                       </MButton>
 
                       <MButton
-                        class="!bg-white !text-[#FF9900] !border-gray-200 hover:!bg-orange-50 hover:!border-[#FF9900] px-4 py-1.5 h-9 shadow-sm"
+                        class="!bg-white !text-[#005BC2] !border-gray-200 hover:!bg-blue-50 hover:!border-[#005BC2] px-4 py-1.5 h-9 shadow-sm"
                         @click="handleRefreshList"
                       >
                         {{ t("taskManagement.refreshList") }}
@@ -485,7 +485,7 @@
                       </div>
 
                       <MButton
-                        class="!bg-white !text-[#FF9900] !border-gray-200 hover:!bg-orange-50 hover:!border-[#FF9900] px-4 py-1.5 h-9 shadow-sm"
+                        class="!bg-white !text-[#005BC2] !border-gray-200 hover:!bg-blue-50 hover:!border-[#005BC2] px-4 py-1.5 h-9 shadow-sm"
                         @click="handleRefreshList"
                       >
                         {{ t("taskManagement.refreshList") }}
@@ -517,7 +517,7 @@
 
                   <div class="flex-1 px-6 py-4 overflow-hidden flex flex-col min-h-0 relative">
                     <div v-if="refreshingTaskList" class="absolute inset-0 z-20 bg-white/70 flex items-center justify-center rounded-lg">
-                      <svg class="animate-spin h-8 w-8 text-[#FF9900]" fill="none" viewBox="0 0 24 24">
+                      <svg class="animate-spin h-8 w-8 text-[#005BC2]" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                       </svg>
@@ -537,7 +537,7 @@
                       <template #header-submissionStatus="{ column }">
                         <MFilterPopover v-model="submissionFilter" :options="submissionFilterOptions">
                           <template #trigger>
-                            <div class="flex items-center justify-center gap-1 cursor-pointer hover:text-[#FF9900] transition-colors">
+                            <div class="flex items-center justify-center gap-1 cursor-pointer hover:text-[#005BC2] transition-colors">
                               {{ column.title }}
                               <svg
                                 width="10"
@@ -623,13 +623,13 @@
                         <div class="flex items-center justify-center gap-2">
                           <template v-if="isExerciseTask && isSubmittedStatus(row.submissionStatus)">
                             <button
-                              class="px-3 py-1 text-xs text-[#FF9900] border border-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                              class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                               @click="handleViewAndGrade(row)"
                             >
                               {{ t("taskManagement.view") }}
                             </button>
                             <button
-                              class="px-3 py-1 text-xs text-[#FF9900] border border-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                              class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                               @click="handleReturnToRedo(row)"
                             >
                               {{ t("taskManagement.returnToRedo") }}
@@ -645,7 +645,7 @@
                           </template>
                           <template v-else-if="isSubmittedStatus(row.submissionStatus)">
                             <button
-                              class="px-3 py-1 text-xs text-[#FF9900] border border-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                              class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                               @click="handleViewTaskDetail(row)"
                             >
                               {{ t("taskManagement.view") }}
@@ -667,7 +667,7 @@
                       <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-600">
                         <div
                           class="w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors"
-                          :class="isAllSelected ? 'bg-[#FF9900] border-[#FF9900]' : 'border-gray-300 bg-white'"
+                          :class="isAllSelected ? 'bg-[#005BC2] border-[#005BC2]' : 'border-gray-300 bg-white'"
                           @click="handleSelectAllCheckbox"
                         >
                           <svg v-if="isAllSelected" width="10" height="8" viewBox="0 0 10 8" fill="none">
@@ -682,7 +682,7 @@
                     </div>
                     <div class="flex items-center gap-3">
                       <button
-                        class="flex items-center gap-1.5 px-4 py-1.5 text-sm text-[#FF9900] hover:text-[#e68a00] transition-colors"
+                        class="flex items-center gap-1.5 px-4 py-1.5 text-sm text-[#005BC2] hover:text-[#004a9f] transition-colors"
                         @click="handleBatchReturnToRedo"
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -756,7 +756,7 @@
                   <div class="flex items-center gap-[22px]">
                     <MButton
                       type="primary"
-                      class="!h-[40px] !w-[122px] !rounded-[4px] !border-0 !bg-[#FF9F14] !px-0 !text-[16px] !font-medium !text-white hover:!bg-[#f39000]"
+                      class="!h-[40px] !w-[122px] !rounded-[4px] !border-0 !bg-[#005BC2] !px-0 !text-[16px] !font-medium !text-white hover:!bg-[#004a9f]"
                       @click="openIssueModal"
                     >
                       {{ t("taskManagement.issueTask") }}
@@ -931,13 +931,13 @@
         </p>
         <div class="flex items-center justify-center gap-4">
           <button
-            class="w-[136px] h-[44px] border border-[#FF9900] rounded-lg text-[#FF9900] hover:bg-[#FFF7E6]"
+            class="w-[136px] h-[44px] border border-[#005BC2] rounded-lg text-[#005BC2] hover:bg-[#F4F8FF]"
             @click="showTaskReturnToRedoModal = false"
           >
             {{ t("common.cancel") }}
           </button>
           <button
-            class="w-[136px] h-[44px] bg-[#FF9900] text-white rounded-lg hover:bg-[#E68A00]"
+            class="w-[136px] h-[44px] bg-[#005BC2] text-white rounded-lg hover:bg-[#004a9f]"
             @click="confirmTaskReturnToRedo"
           >
             {{ t("common.confirm") }}
@@ -982,7 +982,7 @@
             {{ t("common.cancel") }}
           </button>
           <button
-            class="w-[136px] h-[44px] bg-[#FF9900] text-white rounded-lg hover:bg-[#E68A00]"
+            class="w-[136px] h-[44px] bg-[#005BC2] text-white rounded-lg hover:bg-[#004a9f]"
             @click="confirmEndClass"
           >
             {{ t("common.confirm") }}
@@ -1113,11 +1113,56 @@ let notifyWs: WebSocket | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let classBeginBroadcastTimer: ReturnType<typeof setInterval> | null = null
 let notifyReconnectTimer: ReturnType<typeof setTimeout> | null = null
+let classroomPageResizeObserver: ResizeObserver | null = null
 let isTeacherClassroomUnmounted = false
 const teacherPeerId = ref("");
+const classroomPageRef = ref<HTMLElement | null>(null);
 const CLASS_DURATION_LIMIT_SECONDS = 2 * 60 * 60;
 const CLASS_BEGIN_BROADCAST_INTERVAL = 3000;
 let hasClassDurationLimitTriggered = false;
+
+const classroomLayoutWidth = ref(1360);
+
+const getClassroomLayoutWidth = () => {
+  if (typeof window === "undefined") {
+    return 1360;
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0;
+  const pageClientWidth = classroomPageRef.value?.clientWidth || 0;
+  const outerWidth = window.outerWidth || 0;
+  const innerWidth = window.innerWidth || 0;
+  const referenceWidth =
+    outerWidth ||
+    innerWidth ||
+    clientWidth ||
+    1360;
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(width => width > 0);
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth;
+  const boundedWidth = Math.min(referenceWidth, visibleWidth);
+  return Math.max(1280, Math.round(boundedWidth));
+};
+
+const syncClassroomLayoutWidth = () => {
+  classroomLayoutWidth.value = getClassroomLayoutWidth();
+};
+
+const classroomShellWidth = computed(() => {
+  if (classroomLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(classroomLayoutWidth.value))}px`;
+  }
+
+  return `${Math.min(
+    1920,
+    Math.max(1280, Math.round(classroomLayoutWidth.value * 0.9))
+  )}px`;
+});
+
+const classroomAdaptiveStyle = computed(() => ({
+  "--classroom-shell-width": classroomShellWidth.value,
+}));
 
 // 课堂计时（秒）
 const classTime = ref(0);
@@ -2593,6 +2638,16 @@ const startClassBeginBroadcast = () => {
 };
 
 onMounted(async () => {
+  syncClassroomLayoutWidth();
+  window.addEventListener("resize", syncClassroomLayoutWidth);
+  window.visualViewport?.addEventListener("resize", syncClassroomLayoutWidth);
+  if (window.ResizeObserver && classroomPageRef.value) {
+    classroomPageResizeObserver = new window.ResizeObserver(() => {
+      syncClassroomLayoutWidth();
+    });
+    classroomPageResizeObserver.observe(classroomPageRef.value);
+  }
+
   // 获取路由参数
   const chapterId = route.params.id as string;
   const classId = route.query.classId as string;
@@ -2763,6 +2818,10 @@ const connectNotifyWebSocket = (classId: string) => {
 
 onUnmounted(() => {
   isTeacherClassroomUnmounted = true;
+  window.removeEventListener("resize", syncClassroomLayoutWidth);
+  window.visualViewport?.removeEventListener("resize", syncClassroomLayoutWidth);
+  classroomPageResizeObserver?.disconnect();
+  classroomPageResizeObserver = null;
   clearNotifyReconnectTimer();
   stopClassBeginBroadcast();
   stopClassroomTimer();
@@ -2778,16 +2837,31 @@ onUnmounted(() => {
 
 <style scoped>
 .classroom-page {
+  --classroom-min-width: 1280px;
+  --classroom-primary: #005bc2;
+  --classroom-primary-hover: #004a9f;
+  --classroom-primary-soft: #f4f8ff;
+  --classroom-primary-light: #e6f0ff;
+  --classroom-border: rgba(174, 179, 181, 0.28);
+  --classroom-shell-width: var(--classroom-min-width);
   height: 100vh;
+  min-width: var(--classroom-min-width);
   display: flex;
   flex-direction: column;
-  background: #f5f5f5;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #f8f9fa;
+  color: #2e3335;
+  font-family: "Manrope", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* 顶部导航栏 */
 .classroom-header {
   height: 50px;
-  background: #ff9900;
+  width: 100%;
+  min-width: var(--classroom-min-width);
+  background: linear-gradient(135deg, var(--classroom-primary) 0%, var(--classroom-primary-hover) 100%);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2839,7 +2913,7 @@ onUnmounted(() => {
 }
 
 .header-btn.active {
-  background: #ff6b6b;
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .header-btn.ai-btn {
@@ -2874,7 +2948,7 @@ onUnmounted(() => {
 
 .btn-tag {
   padding: 2px 6px;
-  background: #ff9900;
+  background: var(--classroom-primary);
   border-radius: 3px;
   font-size: 11px;
 }
@@ -2911,23 +2985,29 @@ onUnmounted(() => {
   background: white;
   border: none;
   border-radius: 20px;
-  color: #ff6b6b;
+  color: var(--classroom-primary);
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .end-class-btn svg {
-  stroke: #ff6b6b;
+  stroke: var(--classroom-primary);
 }
 
 .end-class-btn:hover {
-  background: #fff0f0;
+  background: var(--classroom-primary-soft);
 }
 
 /* 主体内容 */
 .classroom-body {
   flex: 1;
+  width: min(
+    1920px,
+    max(var(--classroom-min-width), var(--classroom-shell-width))
+  );
+  min-width: var(--classroom-min-width);
+  margin: 0 auto;
   display: flex;
   overflow: hidden;
 }
@@ -2951,7 +3031,7 @@ onUnmounted(() => {
 .sidebar-left {
   width: 260px;
   background: white;
-  border-right: 1px solid #e5e5e5;
+  border-right: 1px solid var(--classroom-border);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -2981,7 +3061,7 @@ onUnmounted(() => {
   width: 24px;
   height: 48px;
   background: white;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--classroom-border);
   border-radius: 0 4px 4px 0;
   cursor: pointer;
   display: flex;
@@ -2992,7 +3072,7 @@ onUnmounted(() => {
 
 /* 区块样式 */
 .section-block {
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid rgba(174, 179, 181, 0.2);
 }
 
 .section-title {
@@ -3003,13 +3083,13 @@ onUnmounted(() => {
   font-size: 14px;
   font-weight: 500;
   color: #333;
-  background: #fafafa;
+  background: #f8f9fa;
 }
 
 .section-title .send-btn {
   margin-left: auto;
   padding: 4px 12px;
-  background: #ff9900;
+  background: var(--classroom-primary);
   border: none;
   border-radius: 4px;
   color: white;
@@ -3019,7 +3099,7 @@ onUnmounted(() => {
 }
 
 .section-title .send-btn:hover {
-  background: #e68a00;
+  background: var(--classroom-primary-hover);
 }
 
 /* 资源列表 */
@@ -3039,12 +3119,12 @@ onUnmounted(() => {
 }
 
 .resource-item:hover {
-  background: #f5f5f5;
+  background: var(--classroom-primary-soft);
 }
 
 .resource-item.active {
-  background: #e6f4ff;
-  color: #1890ff;
+  background: var(--classroom-primary-light);
+  color: var(--classroom-primary);
 }
 
 .resource-icon {
@@ -3083,7 +3163,7 @@ onUnmounted(() => {
 }
 
 .group-header:hover {
-  background: #f5f5f5;
+  background: var(--classroom-primary-soft);
 }
 
 .expand-icon {
@@ -3114,13 +3194,13 @@ onUnmounted(() => {
 }
 
 .task-item:hover {
-  background: #f5f5f5;
+  background: var(--classroom-primary-soft);
   color: #333;
 }
 
 .task-item.active {
-  background: #e6f4ff;
-  color: #1890ff;
+  background: var(--classroom-primary-light);
+  color: var(--classroom-primary);
 }
 
 .empty-tip {
@@ -3132,9 +3212,10 @@ onUnmounted(() => {
 /* 中间预览区 */
 .preview-area {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #e8e8e8;
+  background: #eef1f5;
   position: relative;
 }
 
@@ -3149,7 +3230,7 @@ onUnmounted(() => {
   width: 32px;
   height: 32px;
   background: white;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--classroom-border);
   border-radius: 4px;
   cursor: pointer;
   display: flex;
@@ -3158,7 +3239,8 @@ onUnmounted(() => {
 }
 
 .toolbar-btn:hover {
-  background: #f5f5f5;
+  background: var(--classroom-primary-soft);
+  color: var(--classroom-primary);
 }
 
 .preview-content {
@@ -3172,7 +3254,7 @@ onUnmounted(() => {
 .document-viewer {
   width: 100%;
   height: 100%;
-  background: #e8e8e8;
+  background: #eef1f5;
   border-radius: 4px;
   overflow: hidden;
   display: flex;
@@ -3217,7 +3299,7 @@ onUnmounted(() => {
   width: 32px;
   height: 32px;
   border: 3px solid #e5e5e5;
-  border-top-color: #ff9900;
+  border-top-color: var(--classroom-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -3276,7 +3358,7 @@ onUnmounted(() => {
 .ucd-icon {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, #ff9900 0%, #ffb84d 100%);
+  background: linear-gradient(135deg, #005bc2 0%, #4b8eff 100%);
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -3302,7 +3384,7 @@ onUnmounted(() => {
 
 .ucd-btn {
   padding: 8px 24px;
-  background: #ff9900;
+  background: var(--classroom-primary);
   border: none;
   border-radius: 20px;
   color: white;
@@ -3312,13 +3394,13 @@ onUnmounted(() => {
 }
 
 .ucd-btn:hover {
-  background: #e68a00;
+  background: var(--classroom-primary-hover);
 }
 
 /* 下载按钮 */
 .download-btn {
   padding: 8px 24px;
-  background: #ff9900;
+  background: var(--classroom-primary);
   border: none;
   border-radius: 20px;
   color: white;
@@ -3328,7 +3410,7 @@ onUnmounted(() => {
 }
 
 .download-btn:hover {
-  background: #e68a00;
+  background: var(--classroom-primary-hover);
 }
 
 /* 屏幕分享状态 */
@@ -3355,7 +3437,7 @@ onUnmounted(() => {
   right: -4px;
   width: 12px;
   height: 12px;
-  background: #ff6b6b;
+  background: var(--classroom-primary);
   border-radius: 50%;
   border: 2px solid white;
   animation: pulse 1.5s infinite;
@@ -3392,7 +3474,7 @@ onUnmounted(() => {
 
 .stop-share-btn {
   padding: 10px 32px;
-  background: #ff6b6b;
+  background: var(--classroom-primary);
   border: none;
   border-radius: 6px;
   color: white;
@@ -3402,7 +3484,7 @@ onUnmounted(() => {
 }
 
 .stop-share-btn:hover {
-  background: #ff5252;
+  background: var(--classroom-primary-hover);
 }
 
 @keyframes pulse {
@@ -3460,7 +3542,7 @@ onUnmounted(() => {
 
 .stop-share-btn-small {
   padding: 6px 16px;
-  background: #ff6b6b;
+  background: var(--classroom-primary);
   border: none;
   border-radius: 16px;
   color: white;
@@ -3470,7 +3552,7 @@ onUnmounted(() => {
 }
 
 .stop-share-btn-small:hover {
-  background: #ff5252;
+  background: var(--classroom-primary-hover);
 }
 
 /* 连接学生数量徽章 */
@@ -3478,7 +3560,7 @@ onUnmounted(() => {
   min-width: 18px;
   height: 18px;
   padding: 0 6px;
-  background: #ff6b6b;
+  background: var(--classroom-primary);
   border-radius: 9px;
   font-size: 11px;
   font-weight: 500;
@@ -3492,7 +3574,7 @@ onUnmounted(() => {
 .indicator-dot {
   width: 8px;
   height: 8px;
-  background: #ff6b6b;
+  background: var(--classroom-primary);
   border-radius: 50%;
   animation: pulse 1.5s ease-in-out infinite;
 }
@@ -3545,7 +3627,7 @@ onUnmounted(() => {
 }
 
 .pdf-toolbar .page-input:focus {
-  border-color: #ff9900;
+  border-color: var(--classroom-primary);
 }
 
 .pdf-toolbar .tool-btn {
@@ -3579,8 +3661,9 @@ onUnmounted(() => {
 }
 
 .pdf-toolbar .tool-btn.icon.active {
-  background: #ff9900;
-  border-color: #ff9900;
+  background: var(--classroom-primary);
+  border-color: var(--classroom-primary);
+  color: #ffffff;
 }
 
 .pdf-toolbar .tool-btn.small {
@@ -3652,7 +3735,7 @@ onUnmounted(() => {
 }
 
 .page-input:focus {
-  border-color: #ff9900;
+  border-color: var(--classroom-primary);
 }
 
 .jump-btn {

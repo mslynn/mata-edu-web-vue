@@ -8,9 +8,15 @@
 -->
 
 <script setup lang="ts">
+const route = useRoute();
+usePracticePageLayout(() => route.query.studentView === "1");
+
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
-await navigateTo("/system/opt/graffiti/spot", { replace: true });
+await navigateTo({
+  path: "/system/opt/graffiti/spot",
+  query: route.query,
+}, { replace: true });
 </script>

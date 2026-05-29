@@ -1,7 +1,22 @@
 <template>
   <div class="asr-speech-page">
     <div class="asr-speech-shell">
-      <nav class="asr-speech-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
+      <div v-if="isStudentView" class="asr-speech-student-topbar">
+        <button type="button" class="asr-speech-student-back" @click="goBackToIntro">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-else class="asr-speech-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
         <button
           type="button"
           class="asr-speech-breadcrumb__link"
@@ -230,9 +245,12 @@ import { createModel } from "vosk-browser";
 import type { KaldiRecognizer, Model } from "vosk-browser";
 
 const { t } = useI18n();
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
+usePracticePageLayout(() => isStudentView.value);
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 useHead({
@@ -1316,11 +1334,19 @@ const handleRecognitionLanguageChange = async (value: RecognitionLanguageValue) 
 };
 
 const goBackToCenter = async () => {
-  await navigateTo("/system/opt");
+  await navigateTo(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 const goBackToIntro = async () => {
-  await navigateTo("/system/opt/asr");
+  await navigateTo({
+    path: "/system/opt/asr",
+    query: isStudentView.value
+      ? {
+        studentView: "1",
+        ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+      }
+      : {},
+  });
 };
 
 watch(activeSourceTab, async (nextValue, previousValue) => {
@@ -1387,6 +1413,38 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: 14px 20px 18px;
   box-sizing: border-box;
+}
+
+.asr-speech-student-topbar {
+  grid-area: breadcrumb;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.asr-speech-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.asr-speech-student-back:hover {
+  color: #005bc2;
+}
+
+.asr-speech-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .asr-speech-breadcrumb {

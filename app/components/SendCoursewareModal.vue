@@ -10,7 +10,7 @@
       <h2 class="modal-title">{{ t('classroom.sendCoursewareTitle') }}</h2>
       
       <div class="tip-bar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF9900" stroke-width="2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#005BC2" stroke-width="2">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
         <span>{{ t('classroom.sendCoursewareTip') }}</span>
@@ -319,7 +319,7 @@ const getFileIcon = (fileName: string) => {
   justify-content: center;
   gap: 8px;
   padding: 10px 16px;
-  background: #FFF7E6;
+  background: #F4F8FF;
   border-radius: 6px;
   margin-bottom: 20px;
   font-size: 13px;
@@ -402,8 +402,8 @@ const getFileIcon = (fileName: string) => {
 }
 
 .send-btn:not(:disabled):hover {
-  background: #FF9900;
-  border-color: #FF9900;
+  background: #005BC2;
+  border-color: #005BC2;
   color: white;
 }
 
@@ -424,8 +424,8 @@ const getFileIcon = (fileName: string) => {
 }
 
 .recall-btn:not(:disabled):hover {
-  background: #FF6B6B;
-  border-color: #FF6B6B;
+  background: #005BC2;
+  border-color: #005BC2;
   color: white;
 }
 
@@ -497,8 +497,8 @@ const getFileIcon = (fileName: string) => {
 }
 
 .checkbox-wrapper input:checked ~ .checkmark {
-  background: #FF9900;
-  border-color: #FF9900;
+  background: #005BC2;
+  border-color: #005BC2;
 }
 
 .checkbox-wrapper input:checked ~ .checkmark::after {

@@ -10,7 +10,7 @@
           <span class="font-medium text-gray-800">{{ comment.author }}</span>
           <template v-if="replyToName">
             <span class="text-gray-400 mx-1">{{ $t('growth.reply') }}</span>
-            <span class="text-[#FF9900]">@{{ replyToName }}</span>
+            <span class="text-[#005BC2]">@{{ replyToName }}</span>
           </template>
           <span class="mx-1">:</span>
           <span class="break-words">{{ comment.content }}</span>
@@ -19,13 +19,27 @@
           <span>{{ comment.date }}</span>
           <div class="flex items-center gap-3">
             <button 
-              :class="comment.isLiked ? 'flex items-center gap-1 text-[#FF9900]' : 'flex items-center gap-1 hover:text-[#FF9900]'"
+              :class="comment.isLiked ? 'comment-item-action flex items-center gap-1 text-[#005BC2]' : 'comment-item-action flex items-center gap-1'"
               @click="$emit('like', comment)"
             >
-              <img :src="comment.isLiked ? dianzhanActiveIcon : dianzhanIcon" class="w-3 h-3" alt="" />
+              <svg class="w-3 h-3" :class="{ 'text-[#005BC2]': comment.isLiked }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  v-if="comment.isLiked"
+                  fill="currentColor"
+                  stroke="none"
+                  d="M9 10V19H5.5A1.5 1.5 0 0 1 4 17.5v-6A1.5 1.5 0 0 1 5.5 10H9Zm2.5 9H17.2a2.5 2.5 0 0 0 2.44-1.95l1.16-5A2.5 2.5 0 0 0 18.36 9H14V5.5A1.5 1.5 0 0 0 12.5 4a1 1 0 0 0-.9.56L9 10v9h2.5Z"
+                />
+                <path
+                  v-else
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M9 10V19H5.5A1.5 1.5 0 0 1 4 17.5v-6A1.5 1.5 0 0 1 5.5 10H9Zm2.5 9H17.2a2.5 2.5 0 0 0 2.44-1.95l1.16-5A2.5 2.5 0 0 0 18.36 9H14V5.5A1.5 1.5 0 0 0 12.5 4a1 1 0 0 0-.9.56L9 10v9h2.5Z"
+                />
+              </svg>
               <span>{{ comment.likes }}</span>
             </button>
-            <button class="flex items-center gap-1 hover:text-[#FF9900]" @click="$emit('reply', comment)">
+            <button class="comment-item-action flex items-center gap-1" @click="$emit('reply', comment)">
               <img :src="pinlunIcon" class="w-3 h-3" alt="" />
               <span>{{ $t('growth.reply') }}</span>
             </button>
@@ -44,7 +58,7 @@
             :value="replyContent"
             @input="$emit('update:replyContent', ($event.target as HTMLTextAreaElement).value)"
             :placeholder="$t('growth.reply') + ' @' + comment.author"
-            class="w-full border border-gray-200 rounded p-2 text-xs outline-none focus:border-[#FF9900] resize-none"
+            class="comment-item-textarea w-full border border-gray-200 rounded p-2 text-xs outline-none resize-none"
             rows="2"
             maxlength="1500"
           ></textarea>
@@ -56,7 +70,7 @@
               {{ $t('common.cancel') }}
             </button>
             <button 
-              class="px-2 py-0.5 bg-[#FF9900] text-white text-xs rounded hover:bg-[#E68A00] transition-colors disabled:opacity-50"
+              class="comment-item-primary-btn px-2 py-0.5 text-white text-xs rounded transition-colors disabled:opacity-50"
               :disabled="!replyContent?.trim() || submitting"
               @click="$emit('submitReply')"
             >
@@ -72,7 +86,7 @@
       <!-- 第4级及以上显示折叠按钮 -->
       <div v-if="level >= 3 && !expanded" class="pl-10 py-1">
         <button 
-          class="text-xs text-[#FF9900] hover:text-[#E68A00] flex items-center gap-1"
+          class="comment-item-expand-btn text-xs flex items-center gap-1"
           @click="expanded = true"
         >
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -122,8 +136,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import dianzhanIcon from '~/assets/images/dianzhan.png'
-import dianzhanActiveIcon from '~/assets/images/dianzhan_yes.png' // TODO: 替换为高亮图片
 import pinlunIcon from '~/assets/images/pinlun.png'
 
 interface Comment {
@@ -175,3 +187,34 @@ const getTotalChildrenCount = (comment: Comment): number => {
   return count
 }
 </script>
+
+<style scoped>
+.comment-item-action {
+  transition: color 0.2s ease;
+}
+
+.comment-item-action:hover {
+  color: #005bc2;
+}
+
+.comment-item-textarea:focus {
+  border-color: #005bc2;
+}
+
+.comment-item-primary-btn {
+  background: #005bc2;
+}
+
+.comment-item-primary-btn:hover:not(:disabled) {
+  background: #004a9f;
+}
+
+.comment-item-expand-btn {
+  color: #005bc2;
+  transition: color 0.2s ease;
+}
+
+.comment-item-expand-btn:hover {
+  color: #004a9f;
+}
+</style>

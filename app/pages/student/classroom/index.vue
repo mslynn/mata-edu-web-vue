@@ -266,6 +266,7 @@ const STUDENT_PAUSE_AUTO_ENTER_KEY = 'student_pause_auto_enter_classroom'
 const STUDENT_CLASS_TIMER_STATE_KEY = 'student_classroom_timer_state'
 const STUDENT_COURSEWARE_STORAGE_PREFIX = 'student_classroom_courseware'
 const STUDENT_LESSON_ENTER_STATE_KEY = 'student_classroom_lesson_enter'
+const STUDENT_PENDING_TASK_NOTICE_KEY = 'student_pending_classroom_task_notice'
 const STUDENT_NOTIFY_HEARTBEAT_INTERVAL = 30000
 const STUDENT_NOTIFY_RECONNECT_INTERVAL = 3000
 const STUDENT_NOTIFY_MAX_RECONNECT_ATTEMPTS = 10
@@ -315,6 +316,12 @@ const isDocumentFullscreen = ref(false)
 const lessonEnterRequesting = ref(false)
 const lessonEnterRecordedKey = ref('')
 
+interface LessonEnterResult {
+  classStartTimestamp?: number
+  serverTimestamp?: number
+  elapsedSeconds?: number
+}
+
 type ClassroomTaskStatus = 0 | 1
 
 interface ClassroomTaskItem {
@@ -357,6 +364,18 @@ interface StoredClassroomInfo {
   chapterId?: string
   chapterName?: string
   expireAt?: number
+}
+
+interface PendingClassroomTaskNotice {
+  classId?: string
+  className?: string
+  teacherPeerId?: string
+  courseId?: string
+  chapterId?: string
+  chapterName?: string
+  action?: string
+  taskName?: string
+  createdAt?: number
 }
 
 // 保存/清理课堂状态（用于学生首页“返回课堂”入口）
@@ -413,6 +432,33 @@ const clearOngoingClassroom = () => {
   localStorage.removeItem(STUDENT_ONGOING_CLASSROOM_KEY)
 }
 
+const resetCurrentClassroomContext = () => {
+  currentClassId.value = ''
+  currentTeacherPeerId.value = ''
+  currentCourseId.value = ''
+  currentChapterId.value = ''
+  currentChapterName.value = ''
+  className.value = ''
+}
+
+const getStoredPendingTaskNotice = (): PendingClassroomTaskNotice | null => {
+  if (typeof window === 'undefined') return null
+  const stored = localStorage.getItem(STUDENT_PENDING_TASK_NOTICE_KEY)
+  if (!stored) return null
+
+  try {
+    return JSON.parse(stored)
+  } catch {
+    localStorage.removeItem(STUDENT_PENDING_TASK_NOTICE_KEY)
+    return null
+  }
+}
+
+const clearStoredPendingTaskNotice = () => {
+  if (typeof window === 'undefined') return
+  localStorage.removeItem(STUDENT_PENDING_TASK_NOTICE_KEY)
+}
+
 const getStoredLessonEnterState = () => {
   if (typeof window === 'undefined') return null
   const stored = sessionStorage.getItem(STUDENT_LESSON_ENTER_STATE_KEY)
@@ -454,24 +500,18 @@ const ensureLessonEnterRecorded = async () => {
   const lessonKey = firstNonEmptyString(currentClassId.value)
   if (!lessonKey || lessonEnterRequesting.value) return
 
-  if (lessonEnterRecordedKey.value === lessonKey) {
-    return
-  }
-
-  const storedState = getStoredLessonEnterState()
-  if (storedState?.key === lessonKey) {
-    lessonEnterRecordedKey.value = lessonKey
-    return
-  }
-
   lessonEnterRequesting.value = true
   try {
-    await getLessonEnter({
+    const enterResult = (await getLessonEnter({
       peerId: lessonKey
-    })
+    })) as LessonEnterResult | null
+    const elapsedSeconds = Number(enterResult?.elapsedSeconds ?? 0)
+    if (elapsedSeconds >= 0) {
+      startClassTimer(lessonKey, elapsedSeconds)
+    }
     lessonEnterRecordedKey.value = lessonKey
     saveLessonEnterState(lessonKey)
-    console.log('[学生课堂] 已记录进入课堂:', lessonKey)
+    console.log('[学生课堂] 已记录进入课堂:', lessonKey, 'elapsedSeconds:', elapsedSeconds)
   } catch (error) {
     console.error('[学生课堂] 记录进入课堂失败:', error)
   } finally {
@@ -825,6 +865,40 @@ const handleTaskButtonClick = async () => {
   await loadClassroomTasks()
 }
 
+const consumePendingTaskNotice = async () => {
+  const pendingNotice = getStoredPendingTaskNotice()
+  if (!pendingNotice) return
+
+  const action = firstNonEmptyString(pendingNotice.action)
+  const isTaskNotice =
+    action === TASK_ISSUE_ACTION ||
+    action === TASK_REVOKE_ACTION ||
+    action === TASK_REDO_ACTION
+  if (!isTaskNotice) {
+    clearStoredPendingTaskNotice()
+    return
+  }
+
+  syncClassroomContext(pendingNotice)
+  await loadClassroomTasks()
+  taskModalRenderKey.value += 1
+
+  latestTaskNotice.value =
+    action === TASK_REVOKE_ACTION
+      ? firstNonEmptyString(pendingNotice.taskName, '老师撤回了课堂任务')
+      : action === TASK_REDO_ACTION
+        ? firstNonEmptyString(pendingNotice.taskName, '老师已将任务打回重做')
+        : firstNonEmptyString(pendingNotice.taskName, '老师下发了新的课堂任务')
+
+  if (action === TASK_ISSUE_ACTION || action === TASK_REDO_ACTION) {
+    showTaskModal.value = true
+  } else if (classroomTaskGroups.value.length === 0) {
+    showTaskModal.value = false
+  }
+
+  clearStoredPendingTaskNotice()
+}
+
 // 上课计时
 const classTime = ref(0)
 let classTimer: ReturnType<typeof setInterval> | null = null
@@ -834,9 +908,8 @@ const clearClassTimerState = () => {
   localStorage.removeItem(STUDENT_CLASS_TIMER_STATE_KEY)
 }
 
-const getOrCreateClassStartAt = (classId: string) => {
-  const now = Date.now()
-  if (typeof window === 'undefined') return now
+const getStoredClassStartAt = (classId: string) => {
+  if (typeof window === 'undefined') return null
 
   try {
     const stored = localStorage.getItem(STUDENT_CLASS_TIMER_STATE_KEY)
@@ -853,26 +926,36 @@ const getOrCreateClassStartAt = (classId: string) => {
       }
     }
   } catch {
-    // ignore parse error and rewrite state
+    // ignore parse error
   }
 
+  return null
+}
+
+const saveClassStartAt = (classId: string, startAt: number) => {
+  if (typeof window === 'undefined' || !classId || !Number.isFinite(startAt) || startAt <= 0) return
   localStorage.setItem(
     STUDENT_CLASS_TIMER_STATE_KEY,
     JSON.stringify({
       classId: String(classId || ''),
-      startAt: now
+      startAt
     })
   )
-  return now
 }
 
 const syncClassTime = (startAt: number) => {
   classTime.value = Math.max(0, Math.floor((Date.now() - startAt) / 1000))
 }
 
-const startClassTimer = (classId: string) => {
+const startClassTimer = (classId: string, elapsedSeconds?: number) => {
   if (!classId) return
-  const startAt = getOrCreateClassStartAt(classId)
+  const normalizedElapsedSeconds = Number(elapsedSeconds)
+  const hasValidElapsedSeconds =
+    Number.isFinite(normalizedElapsedSeconds) && normalizedElapsedSeconds >= 0
+  const startAt = hasValidElapsedSeconds
+    ? Date.now() - Math.floor(normalizedElapsedSeconds) * 1000
+    : getStoredClassStartAt(classId) || Date.now()
+  saveClassStartAt(classId, startAt)
   syncClassTime(startAt)
   if (classTimer) {
     clearInterval(classTimer)
@@ -902,7 +985,9 @@ const handleClassEnded = (reason = '收到下课通知') => {
   showClassStartedNotice.value = false
   clearOngoingClassroom()
   clearLessonEnterState()
+  clearStoredPendingTaskNotice()
   clearStoredCourseware()
+  resetCurrentClassroomContext()
   setPauseAutoEnterClassroom(false)
   stopClassTimer(true)
   peerJS.destroy()
@@ -1205,6 +1290,32 @@ const connectNotifyWebSocket = () => {
 
       // 处理 CLASS_BEGIN 消息
       if (isClassBeginMessage(message)) {
+        const incomingClassId = firstNonEmptyString(message.classId, message.roomId)
+        const shouldResetPreviousLessonContext =
+          showClassEndModal.value ||
+          (!!incomingClassId &&
+            !!currentClassId.value &&
+            incomingClassId !== currentClassId.value) ||
+          (!classStarted.value &&
+            !!firstNonEmptyString(
+              currentCourseId.value,
+              currentChapterId.value,
+              currentChapterName.value
+            ))
+
+        if (shouldResetPreviousLessonContext) {
+          clearStoredPendingTaskNotice()
+          clearStoredCourseware()
+          latestTaskNotice.value = ''
+          classroomTaskGroups.value = []
+          showTaskModal.value = false
+          receivedCoursewareList.value = []
+          selectedResourceIndex.value = -1
+          previewLoading.value = false
+          showResourceModal.value = false
+          resetCurrentClassroomContext()
+        }
+
         const wasClassStarted = classStarted.value
         markClassroomConfirmed()
         showClassEndModal.value = false
@@ -1218,9 +1329,6 @@ const connectNotifyWebSocket = () => {
         if (!wasClassStarted) {
           showClassStartedNoticeTemporarily()
         }
-        
-        // 开始计时（基于开课时间戳回算，返回首页再进来也不会重置）
-        startClassTimer(classId)
         
         if (teacherPeerId) {
           currentTeacherPeerId.value = teacherPeerId
@@ -1581,6 +1689,8 @@ onMounted(async () => {
   setPauseAutoEnterClassroom(false)
   await ensureLessonEnterRecorded()
 
+  await consumePendingTaskNotice()
+
   if (currentChapterId.value) {
     await loadClassroomTasks()
   }
@@ -1595,9 +1705,6 @@ onMounted(async () => {
         showClassStartedNoticeTemporarily()
       }
       saveOngoingClassroom()
-      // 开始计时（若之前返回过首页，会沿用已有起始时间）
-      startClassTimer(currentClassId.value)
-      
       // 如果有老师的 PeerId，延迟2秒后尝试连接老师请求屏幕分享
       if (currentTeacherPeerId.value) {
         setTimeout(async () => {

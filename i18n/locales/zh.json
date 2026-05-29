@@ -106,6 +106,7 @@
     "userAgreement": "《用户协议》",
     "and": "及",
     "privacyPolicy": "《隐私协议》",
+    "childrenPrivacyPolicy": "《儿童隐私协议》",
     "agreementTip": "我已阅读并同意《用户协议》《隐私协议》。",
     "tips": "提示",
     "submit": "提交",
@@ -1467,6 +1468,36 @@
         "attendanceTitle": "报告阅读率",
         "practiceTitle": "报告维度表现"
       },
+      "reportPage": {
+        "selectReportPlaceholder": "选择报告",
+        "search": "搜索",
+        "generateButton": "生成学情报告",
+        "emptyText": "暂无数据",
+        "generatedSuffix": "学情报告",
+        "generatedSummary": "学情报告已生成，可根据任务完成情况、课堂互动与作品表现继续补充后续章节分析。",
+        "highlights": {
+          "taskCompletion": "任务完成率",
+          "interaction": "课堂互动度",
+          "focusStudents": "重点关注学生"
+        },
+        "stages": {
+          "chapter1": "第一章",
+          "midterm": "期中阶段",
+          "final": "结课阶段"
+        },
+        "modal": {
+          "title": "生成学情报告",
+          "desc1": "学情报告主要反馈学生的AI素养评价和学习情况及学情分析，支持上完课程的第一章节后生成，再次生成报告会覆盖历史报告。",
+          "desc2": "（* 部分课程任务的完成与否影响学情报告的数据准确度，请根据课纲确保已经完成前序任务。）",
+          "tip1": "（* 部分课程任务的完成与否影响学情报告的数据准确度，请根据课纲确保已经完成前序任务。）",
+          "tip2": "（* 自定义课程暂不支持。）",
+          "selectClassPlaceholder": "请选择班级",
+          "selectCoursePlaceholder": "请选择课程",
+          "selectStagePlaceholder": "请选择阶段",
+          "generate": "生成",
+          "generateSuccess": "学情报告已生成"
+        }
+      },
       "dashboardAiReport": {
         "testedStudents": "已测评学生",
         "averageLevel": "平均等级",
@@ -2516,6 +2547,7 @@
   },
   "sidebar": {
     "home": "首页",
+    "accountManagement": "账号管理",
     "classManagement": "班级管理",
     "courseCenter": "课程中心",
     "toolCenter": "玛塔工具中心",

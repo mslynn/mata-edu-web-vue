@@ -1,63 +1,91 @@
 <template>
-  <div class="course-page flex-1 flex flex-col">
-    <!-- 右侧内容区 -->
-    <div class="flex-1 flex flex-col p-4 min-h-0 overflow-hidden w-[96.5%] mx-auto">
-      <!-- 顶部分类标签 -->
-      <div class="flex items-center justify-between mb-4 flex-shrink-0">
-        <!-- 一级分类标签 -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <button v-for="cat in mainCategories" :key="cat.value" :class="[
-            'min-w-[106px] h-[50px] px-4 rounded-[10px] text-sm transition-colors',
-            activeCategory === cat.value
-              ? 'bg-[#FF9900] text-white'
-              : 'bg-white border border-gray-200 text-gray-600 hover:border-[#FF9900]'
-          ]" @click="activeCategory = cat.value">
+  <div class="course-page">
+    <div class="course-page__content">
+      <div class="course-breadcrumb">
+        <div class="course-breadcrumb__trail">
+          <span class="course-breadcrumb__link" @click="goStudentHome">{{ $t('nav.home') }}</span>
+          <span class="course-breadcrumb__separator">/</span>
+          <span class="course-breadcrumb__current">{{ $t('studentHome.courseCenterTitle') }}</span>
+        </div>
+      </div>
+
+      <div class="course-topbar">
+        <div class="course-topbar__tabs">
+          <button
+            v-for="cat in mainCategories"
+            :key="cat.value"
+            :class="['course-pill', { 'is-active': activeCategory === cat.value }]"
+            @click="activeCategory = cat.value"
+          >
             {{ cat.label }}
           </button>
         </div>
       </div>
 
-      <!-- 二级分类 + 搜索 -->
-      <div class="flex items-center justify-between mb-4 flex-shrink-0">
-        <!-- 二级分类标签 -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <button v-for="sub in subCategories" :key="sub.value" :class="[
-            'min-w-[106px] h-[50px] px-4 rounded-[10px] text-sm transition-colors',
-            activeSubCategory === sub.value
-              ? 'bg-[#FF9900] text-white'
-              : 'bg-white border border-gray-200 text-gray-600 hover:border-[#FF9900]'
-          ]" @click="handleSubCategoryClick(sub)">
-            {{ sub.label }}
-          </button>
+      <div class="course-tools">
+        <div class="course-tools__left">
+          <div class="course-filter-strip">
+            <span class="course-filter-strip__label">分类</span>
+            <button
+              v-for="sub in subCategories"
+              :key="sub.value"
+              :class="['course-filter-strip__item', { 'is-active': activeSubCategory === sub.value }]"
+              @click="handleSubCategoryClick(sub)"
+            >
+              {{ sub.label }}
+            </button>
+          </div>
+
+          <div
+            v-if="thirdCategories.length > 0"
+            class="course-filter-strip course-filter-strip--secondary"
+          >
+            <span class="course-filter-strip__label">子类</span>
+            <button
+              v-for="third in thirdCategories"
+              :key="third.value"
+              :class="['course-filter-strip__item', { 'is-active': activeThirdCategory === third.value }]"
+              @click="activeThirdCategory = third.value"
+            >
+              {{ third.label }}
+            </button>
+          </div>
         </div>
-        
-        <!-- 右侧筛选 -->
-        <div class="flex items-center gap-3">
-          <!-- 开通状态下拉 (仅常规课程显示) -->
-          <div v-if="activeCategory !== '教师课程'" class="flex items-center gap-2">
-            <span class="text-sm text-gray-500">{{ $t('common.openStatus') }}</span>
+
+        <div class="course-tools__right">
+          <div v-if="activeCategory !== '教师课程'" class="course-status-filter">
+            <span class="course-status-filter__label">{{ $t('common.openStatus') }}</span>
             <div class="relative">
-              <button type="button"
-                class="flex items-center justify-center gap-2 w-[108px] h-[50px] px-3 bg-white border border-gray-200 rounded-[10px] text-sm text-gray-600 hover:border-[#FF9900] transition-colors"
-                @click="showStatusDropdown = !showStatusDropdown">
+              <button
+                type="button"
+                class="course-status-trigger"
+                @click="showStatusDropdown = !showStatusDropdown"
+              >
                 <span>{{ activeStatusLabel }}</span>
-                <svg class="w-4 h-4 text-gray-400 transition-transform"
-                  :class="{ 'rotate-180': showStatusDropdown }" fill="none" stroke="currentColor"
-                  viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M19 9l-7 7-7-7" />
+                <svg
+                  class="course-status-trigger__arrow"
+                  :class="{ 'is-open': showStatusDropdown }"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
-              <!-- 下拉选项 -->
               <Transition name="dropdown">
-                <div v-if="showStatusDropdown"
-                  class="absolute top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-[5]">
-                  <div v-for="option in statusOptions" :key="option.value"
-                    class="px-3 py-2 text-sm cursor-pointer transition-colors" :class="[
-                      activeStatus === option.value
-                        ? 'bg-[#FFF7E6] text-[#FF9900]'
-                        : 'text-gray-600 hover:bg-gray-50'
-                    ]" @click="selectStatus(option.value)">
+                <div v-if="showStatusDropdown" class="course-status-dropdown">
+                  <div
+                    v-for="option in statusOptions"
+                    :key="option.value"
+                    class="course-status-dropdown__item"
+                    :class="{ 'is-active': activeStatus === option.value }"
+                    @click="selectStatus(option.value)"
+                  >
                     {{ option.label }}
                   </div>
                 </div>
@@ -65,75 +93,82 @@
             </div>
           </div>
 
-          <!-- 搜索框 -->
-          <div class="relative">
-            <input v-model="searchKeyword" type="text" :placeholder="$t('common.searchPlaceholder')"
-              class="pl-9 pr-4 w-[267px] h-[50px] border border-gray-200 rounded-[10px] text-sm outline-none focus:border-[#FF9900]" />
-            <svg class="w-5 h-5 absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" fill="none"
-              stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          <div class="course-search">
+            <svg
+              class="course-search__icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
+            <input
+              v-model="searchKeyword"
+              type="text"
+              :placeholder="$t('common.searchPlaceholder')"
+              class="course-search__input"
+            />
           </div>
         </div>
       </div>
 
-      <!-- 三级分类 -->
-      <div v-if="thirdCategories.length > 0" class="flex items-center gap-2 flex-wrap mb-4 flex-shrink-0">
-        <button v-for="third in thirdCategories" :key="third.value" :class="[
-          'min-w-[106px] h-[50px] px-4 rounded-[10px] text-sm transition-colors',
-          activeThirdCategory === third.value
-            ? 'bg-[#FF9900] text-white'
-            : 'bg-white border border-gray-200 text-gray-600 hover:border-[#FF9900]'
-        ]" @click="activeThirdCategory = third.value">
-          {{ third.label }}
-        </button>
-      </div>
+      <div class="course-board">
+        <div class="course-board__scroll">
+          <div v-if="loading" class="course-board__state">
+            <div class="course-board__text">{{ $t('common.loading') }}</div>
+          </div>
 
-      <!-- 课程列表区域 -->
-      <div class="flex-1 bg-white rounded-lg border border-dashed border-gray-300 p-6 overflow-auto">
-        <!-- 加载中 -->
-        <div v-if="loading" class="flex items-center justify-center h-full">
-          <div class="text-gray-400">{{ $t('common.loading') }}</div>
-        </div>
-        
-        <!-- 课程列表 -->
-        <div v-else-if="courseList.length > 0" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          <NuxtLink v-for="course in courseList" :key="course.id" :to="`/student/course/${course.id}`"
-            class="course-card w-full aspect-[265/380] rounded-[20px] border border-gray-200 shadow-sm cursor-pointer group pt-[5%] px-[8%]">
-            <!-- 课程封面 -->
-            <div class="course-cover w-full aspect-[220/276] bg-gray-200 rounded-[5px] mb-3 flex items-center justify-center relative overflow-hidden">
-              <!-- 状态标签（仅常规课程显示） -->
-              <span 
-                v-if="activeCategory !== '教师课程' && course.status && statusConfig[course.status]" 
-                class="absolute top-2 right-2 px-2 py-0.5 rounded text-xs z-10"
-                :class="[statusConfig[course.status]?.bg, statusConfig[course.status]?.color]"
-              >
-                {{ statusConfig[course.status]?.label }}
-              </span>
-              <!-- 封面图片 -->
-              <img v-if="course.cover" :src="course.cover" alt="课程封面" class="absolute inset-0 w-full h-full object-cover" />
-              <!-- 无封面时显示占位 -->
-              <template v-else>
-                <div class="absolute inset-0 flex items-center justify-center">
-                  <span class="text-gray-400 text-sm">{{ $t('common.courseCover') }}</span>
-                </div>
-                <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
-                  <line x1="0" y1="0" x2="100%" y2="100%" stroke="#ccc" stroke-width="1" />
-                  <line x1="100%" y1="0" x2="0" y2="100%" stroke="#ccc" stroke-width="1" />
-                </svg>
-              </template>
-            </div>
-            <!-- 课程名称 -->
-            <div class="text-[18px] font-normal text-[#4D4D4D] leading-[24px] mb-[6px] text-center mt-[10px]">{{ course.name }}</div>
-            <!-- 课时数 -->
-            <div class="text-[16px] font-normal text-[#ADADAD] leading-[24px] text-center">{{ course.hours }}{{ $t('common.hours') }}</div>
-          </NuxtLink>
-        </div>
+          <div v-else-if="courseList.length > 0" class="course-grid">
+            <NuxtLink
+              v-for="course in courseList"
+              :key="course.id"
+              :to="`/student/course/${course.id}`"
+              class="course-card group"
+            >
+              <div class="course-cover">
+                <span
+                  v-if="activeCategory !== '教师课程' && course.status && statusConfig[course.status]"
+                  class="course-card__status"
+                  :class="getCourseStatusBadgeClass(course.status)"
+                >
+                  {{ statusConfig[course.status]?.label }}
+                </span>
 
-        <!-- 空状态 -->
-        <div v-else class="flex flex-col items-center justify-center h-full text-gray-400">
-          <p>{{ $t('course.noChapter') }}</p>
+                <img
+                  v-if="course.cover"
+                  :src="course.cover"
+                  alt="课程封面"
+                  loading="lazy"
+                  decoding="async"
+                  fetchpriority="low"
+                  class="course-card__image"
+                />
+                <template v-else>
+                  <div class="course-card__cover-empty">
+                    <span class="text-gray-400 text-sm">{{ $t('common.courseCover') }}</span>
+                  </div>
+                  <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+                    <line x1="0" y1="0" x2="100%" y2="100%" stroke="#ccc" stroke-width="1" />
+                    <line x1="100%" y1="0" x2="0" y2="100%" stroke="#ccc" stroke-width="1" />
+                  </svg>
+                </template>
+              </div>
+
+              <div class="course-card__body">
+                <div class="course-card__title">{{ course.name }}</div>
+                <div class="course-card__meta">{{ course.name || '-' }}</div>
+              </div>
+            </NuxtLink>
+          </div>
+
+          <div v-else class="course-board__state">
+            <div class="course-board__text">{{ $t('course.noChapter') }}</div>
+          </div>
         </div>
       </div>
     </div>
@@ -146,11 +181,12 @@ import { useI18n } from 'vue-i18n'
 import { cursorAdmin } from '~/composables/api/curosr'
 
 definePageMeta({
-  layout: 'default'
+  layout: 'blank'
 })
 
 const { t } = useI18n()
 const { getCursorTreeMenu, getCursorList } = cursorAdmin()
+const router = useRouter()
 
 // 菜单树数据接口返回结构
 interface MenuNode {
@@ -195,6 +231,10 @@ const activeStatusLabel = computed(() => {
 const selectStatus = (value: string) => {
   activeStatus.value = value
   showStatusDropdown.value = false
+}
+
+const goStudentHome = () => {
+  router.push('/student')
 }
 
 // 点击外部关闭下拉框
@@ -327,6 +367,19 @@ const statusConfig = computed(() => ({
   trial: { label: t('common.trial'), color: 'text-blue-500', bg: 'bg-blue-50' },
 } as Record<string, { label: string; color: string; bg: string }>))
 
+const getCourseStatusBadgeClass = (status?: string) => {
+  switch (status) {
+    case 'opened':
+      return 'course-card__status--opened'
+    case 'expired':
+      return 'course-card__status--expired'
+    case 'trial':
+      return 'course-card__status--trial'
+    default:
+      return 'course-card__status--default'
+  }
+}
+
 const courseList = ref<Course[]>([])
 const loading = ref(false)
 
@@ -411,24 +464,427 @@ onUnmounted(() => {
 
 <style scoped>
 .course-page {
-  height: calc(100vh - 70px);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(75, 142, 255, 0.16), transparent 24%),
+    linear-gradient(180deg, #f4f8ff 0%, #f8f9fa 100%);
   overflow: hidden;
+  padding: 20px 0 24px;
+}
+
+.course-page__content {
+  width: min(1880px, max(1280px, 96.5vw));
+  height: calc(100vh - 44px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.course-breadcrumb {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: 1px solid #dbe7f5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 28px rgba(18, 43, 73, 0.05);
+}
+
+.course-breadcrumb__trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8b9ab0;
+  font-size: 14px;
+}
+
+.course-breadcrumb__link {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.course-breadcrumb__link:hover {
+  color: #005bc2;
+}
+
+.course-breadcrumb__separator {
+  color: #b5c2d3;
+}
+
+.course-breadcrumb__current {
+  color: #31445d;
+  font-weight: 600;
+}
+
+.course-topbar {
+  flex-shrink: 0;
+  padding: 12px 18px;
+  border-radius: 20px;
+  border: 1px solid #dbe7f5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 30px rgba(18, 43, 73, 0.06);
+}
+
+.course-topbar__tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.course-pill {
+  min-width: 118px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #d8e6fb;
+  background: #ffffff;
+  color: #5f6f86;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.course-pill:hover {
+  border-color: #9bc2ff;
+  color: #005bc2;
+  background: #f7fbff;
+}
+
+.course-pill.is-active {
+  border-color: transparent;
+  background: linear-gradient(90deg, #005bc2 0%, #2d7ef7 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(0, 91, 194, 0.18);
+}
+
+.course-tools {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  border: 1px solid #dbe7f5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 30px rgba(18, 43, 73, 0.06);
+}
+
+.course-tools__left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.course-tools__right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.course-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.course-filter-strip--secondary {
+  padding-top: 4px;
+}
+
+.course-filter-strip__label {
+  color: #7b8ba3;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.course-filter-strip__item {
+  min-width: 96px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid #d8e6fb;
+  background: #ffffff;
+  color: #5f6f86;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.course-filter-strip__item:hover {
+  border-color: #9bc2ff;
+  color: #005bc2;
+  background: #f7fbff;
+}
+
+.course-filter-strip__item.is-active {
+  border-color: #9bc2ff;
+  background: #edf5ff;
+  color: #005bc2;
+  font-weight: 600;
+}
+
+.course-status-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.course-status-filter__label {
+  color: #7b8ba3;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.course-status-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 118px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #d8e6fb;
+  background: #ffffff;
+  color: #5f6f86;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.course-status-trigger:hover {
+  border-color: #9bc2ff;
+  color: #005bc2;
+  background: #f7fbff;
+}
+
+.course-status-trigger__arrow {
+  width: 16px;
+  height: 16px;
+  color: #8da0bb;
+  transition: transform 0.2s ease;
+}
+
+.course-status-trigger__arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.course-status-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid #d8e6fb;
+  background: #ffffff;
+  box-shadow: 0 18px 38px rgba(18, 43, 73, 0.14);
+  z-index: 20;
+}
+
+.course-status-dropdown__item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #5f6f86;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.course-status-dropdown__item:hover {
+  background: #f4f8ff;
+}
+
+.course-status-dropdown__item.is-active {
+  background: #edf5ff;
+  color: #005bc2;
+  font-weight: 600;
+}
+
+.course-search {
+  position: relative;
+}
+
+.course-search__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  color: #94a3b8;
+  transform: translateY(-50%);
+}
+
+.course-search__input {
+  width: 300px;
+  height: 42px;
+  padding: 0 14px 0 42px;
+  border: 1px solid #d8e6fb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #31445d;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.course-search__input:focus {
+  border-color: #9bc2ff;
+  box-shadow: 0 0 0 3px rgba(0, 91, 194, 0.08);
+}
+
+.course-board {
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+  border-radius: 24px;
+  border: 1px solid #dbe7f5;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 16px 34px rgba(18, 43, 73, 0.06);
+}
+
+.course-board__scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.course-board__state {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.course-board__text {
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
 }
 
 .course-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #eef4fb 0%, #e4edf8 100%);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .course-card {
-  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1px solid #e3ebf5;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(18, 43, 73, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .course-card:hover {
-  transform: scale(1.05);
+  transform: translateY(-4px);
+  border-color: #b9d3fb;
+  box-shadow: 0 18px 34px rgba(18, 43, 73, 0.1);
 }
 
 .course-card:hover .course-cover {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 16px 28px rgba(32, 86, 154, 0.14);
+}
+
+.course-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.course-card__cover-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.course-card__body {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 8px 2px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.course-card__title {
+  color: #31445d;
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.course-card__meta {
+  margin-top: 8px;
+  color: #8fa1b8;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.course-card__status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(18, 43, 73, 0.08);
+}
+
+.course-card__status--opened {
+  background: #e8f7ef;
+  color: #1a8f5b;
+}
+
+.course-card__status--expired {
+  background: #feecec;
+  color: #d64545;
+}
+
+.course-card__status--trial {
+  background: #edf5ff;
+  color: #005bc2;
+}
+
+.course-card__status--default {
+  background: #f3f4f6;
+  color: #6b7280;
 }
 
 /* 下拉框动画 */
@@ -441,5 +897,26 @@ onUnmounted(() => {
 .dropdown-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+@media (max-width: 1600px) {
+  .course-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1360px) {
+  .course-page__content {
+    width: max(1280px, 96vw);
+  }
+
+  .course-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .course-tools__right {
+    justify-content: flex-end;
+  }
 }
 </style>

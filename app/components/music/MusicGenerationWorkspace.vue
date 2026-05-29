@@ -98,6 +98,10 @@
           <span class="music-generate-status__text">AI 正在编排旋律与节奏...</span>
         </div>
         <p>{{ songGenerateHint }}</p>
+        <AiServiceAgreementEntry
+          variant="inline"
+          class="music-agreement-inline"
+        />
       </div>
     </div>
 
@@ -556,6 +560,12 @@ const selectedSceneModel = computed({
   align-items: center;
   gap: 8px;
   margin-top: 18px;
+}
+
+.music-agreement-inline {
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .music-generate.is-generating {

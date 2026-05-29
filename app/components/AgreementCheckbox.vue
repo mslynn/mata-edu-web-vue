@@ -26,6 +26,14 @@
         >
           {{ t("auth.privacyPolicy") }}
         </a>
+        {{ t("auth.and") }}
+        <NuxtLink
+          to="/agreement/children-privacy"
+          target="_blank"
+          class="no-underline text-[#3366FF] cursor-pointer"
+        >
+          {{ t("auth.childrenPrivacyPolicy") }}
+        </NuxtLink>
       </span>
     </label>
   </div>

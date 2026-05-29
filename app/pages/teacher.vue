@@ -582,10 +582,10 @@
 import tool1Icon from "~/assets/images/tool1.png";
 import tool2Icon from "~/assets/images/tool2.png";
 import tool4Icon from "~/assets/images/too4.png";
-import aiCover1 from "~/assets/images/1.svg";
-import aiCover2 from "~/assets/images/2.svg";
-import aiCover3 from "~/assets/images/3.svg";
-import aiCover4 from "~/assets/images/4.svg";
+const aiCover1 = "/images/ai-practice/tuxiang.webp";
+const aiCover2 = "/images/ai-practice/shoushi.webp";
+const aiCover3 = "/images/ai-practice/yuyin.webp";
+const aiCover4 = "/images/ai-practice/zitai.webp";
 import heroBannerIllustration from "~/assets/images/banner.svg";
 import { ElMessageBox } from "element-plus";
 import { aiAdmin } from "~/composables/api/ai";
@@ -1764,7 +1764,7 @@ const goToToolCenter = () => {
 };
 
 const goToAICenter = () => {
-  navigateTo("/system/ai");
+  navigateTo("/system/opt");
 };
 
 const handleOpenTool = (toolId: ToolCard["key"]) => {

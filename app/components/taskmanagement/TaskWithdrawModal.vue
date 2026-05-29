@@ -35,7 +35,7 @@
               {{ $t('common.cancel') }}
             </button>
             <button 
-              class="flex-1 px-4 py-2.5 rounded-lg bg-[#FF9900] text-white hover:bg-[#e68a00] transition-colors font-medium shadow-md shadow-orange-500/20"
+              class="flex-1 px-4 py-2.5 rounded-lg bg-[#005BC2] text-white hover:bg-[#004a9f] transition-colors font-medium shadow-md shadow-blue-500/20"
               @click="handleConfirm"
             >
               {{ $t('common.confirm') }}

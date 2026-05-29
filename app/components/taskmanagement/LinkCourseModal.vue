@@ -45,7 +45,7 @@
                     class="px-5 py-1.5 text-sm rounded-full transition-colors"
                     :class="
                       selectedCourseType === type.value
-                        ? 'bg-[#FF9900] text-white'
+                        ? 'bg-[#005bc2] text-white'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     "
                     @click="selectedCourseType = type.value"
@@ -68,9 +68,9 @@
                         class="pb-2 text-sm transition-colors relative"
                         :class="[
                           selectedSubTab === tab.value && !selectedSubTab2
-                            ? 'text-[#FF9900]'
+                            ? 'text-[#005bc2]'
                             : hoveredTab === tab.value
-                              ? 'text-[#FF9900]'
+                              ? 'text-[#005bc2]'
                               : 'text-gray-500 hover:text-gray-700',
                         ]"
                         @click="selectFirstLevel(tab.value)"
@@ -80,7 +80,7 @@
                           v-if="
                             selectedSubTab === tab.value && !selectedSubTab2
                           "
-                          class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FF9900]"
+                          class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#005bc2]"
                         ></div>
                       </button>
                     </div>
@@ -96,7 +96,7 @@
                       class="pb-2 text-sm transition-colors relative"
                       :class="
                         selectedSubTab2 === child.value
-                          ? 'text-[#FF9900]'
+                          ? 'text-[#005bc2]'
                           : 'text-gray-500 hover:text-gray-700'
                       "
                       @click="selectSecondLevel(child.value)"
@@ -104,7 +104,7 @@
                       {{ child.label }}
                       <div
                         v-if="selectedSubTab2 === child.value"
-                        class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FF9900]"
+                        class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#005bc2]"
                       ></div>
                     </button>
                   </div>
@@ -116,7 +116,7 @@
                     v-model="leftSearchKeyword"
                     type="text"
                     :placeholder="$t('linkCourse.searchPlaceholder')"
-                    class="w-full px-4 py-2.5 pr-10 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#FF9900] bg-white"
+                    class="w-full px-4 py-2.5 pr-10 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#005bc2] bg-white"
                   />
                   <svg
                     class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2"
@@ -198,8 +198,8 @@
                             isChapterLinked(chapter.id)
                               ? 'bg-gray-300 border-gray-300 cursor-not-allowed'
                               : isChapterSelected(chapter.id)
-                                ? 'bg-[#FF9900] border-[#FF9900] cursor-pointer hover:border-[#FF9900]'
-                                : 'border-gray-300 cursor-pointer hover:border-[#FF9900]'
+                                ? 'bg-[#005bc2] border-[#005bc2] cursor-pointer hover:border-[#005bc2]'
+                                : 'border-gray-300 cursor-pointer hover:border-[#005bc2]'
                           ]"
                         >
                           <svg
@@ -227,7 +227,7 @@
                   <button
                     class="px-10 py-2 rounded-lg transition-colors text-sm"
                     :class="selectedChapters.length > 0 && !externalLinkSubmitting
-                      ? 'border border-[#FF9900] text-[#FF9900] hover:bg-[#FFF7E6]' 
+                      ? 'border border-[#005bc2] text-[#005bc2] hover:bg-[#f4f8ff]'
                       : 'border border-gray-300 text-gray-400 cursor-not-allowed'"
                     :disabled="selectedChapters.length === 0 || externalLinkSubmitting"
                     @click="handleLink"
@@ -249,7 +249,7 @@
                     v-model="rightSearchKeyword"
                     type="text"
                     :placeholder="$t('linkCourse.searchPlaceholder')"
-                    class="w-full px-4 py-2.5 pr-10 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#FF9900] bg-white"
+                    class="w-full px-4 py-2.5 pr-10 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#005bc2] bg-white"
                   />
                   <svg
                     class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2"
@@ -313,8 +313,8 @@
                           <path d="M6 9l6 6 6-6"/>
                         </svg>
                         <div 
-                          class="w-4 h-4 mr-3 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#FF9900]"
-                          :class="getLinkedCourseCheckState(group.courseId) === 'full' ? 'bg-[#FF9900] border-[#FF9900]' : getLinkedCourseCheckState(group.courseId) === 'partial' ? 'bg-[#FF9900] border-[#FF9900]' : 'border-gray-300'"
+                          class="w-4 h-4 mr-3 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#005bc2]"
+                          :class="getLinkedCourseCheckState(group.courseId) === 'full' ? 'bg-[#005bc2] border-[#005bc2]' : getLinkedCourseCheckState(group.courseId) === 'partial' ? 'bg-[#005bc2] border-[#005bc2]' : 'border-gray-300'"
                           @click.stop="toggleLinkedCourse(group.courseId)"
                         >
                           <svg v-if="getLinkedCourseCheckState(group.courseId) === 'full'" class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -332,8 +332,8 @@
                           class="flex items-center pl-12 pr-4 py-2.5 hover:bg-gray-50"
                         >
                           <div 
-                            class="w-4 h-4 mr-3 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#FF9900]"
-                            :class="selectedLinkedChapters.includes(chapter.id) ? 'bg-[#FF9900] border-[#FF9900]' : 'border-gray-300'"
+                            class="w-4 h-4 mr-3 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#005bc2]"
+                            :class="selectedLinkedChapters.includes(chapter.id) ? 'bg-[#005bc2] border-[#005bc2]' : 'border-gray-300'"
                             @click="toggleLinkedChapter(chapter.id)"
                           >
                             <svg v-if="selectedLinkedChapters.includes(chapter.id)" class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -352,7 +352,7 @@
                   <button
                     class="px-10 py-2 rounded-lg transition-colors text-sm"
                     :class="selectedLinkedChapters.length > 0 
-                      ? 'border border-[#FF9900] text-[#FF9900] hover:bg-[#FFF7E6]' 
+                      ? 'border border-[#005bc2] text-[#005bc2] hover:bg-[#f4f8ff]'
                       : 'border border-gray-300 text-gray-400 cursor-not-allowed'"
                     :disabled="selectedLinkedChapters.length === 0"
                     @click="handleUnlink"
@@ -921,15 +921,15 @@ const getCourseCheckClass = (courseId: number) => {
   }
   // 如果部分章节已关联，显示灰色但可选（选择未关联的章节）
   if (isCoursePartiallyLinked(courseId)) {
-    return 'bg-gray-300 border-gray-300 cursor-pointer hover:border-[#FF9900]';
+    return 'bg-gray-300 border-gray-300 cursor-pointer hover:border-[#005bc2]';
   }
   // 正常选中状态
   const state = getCourseCheckState(courseId);
   if (state === 'full' || state === 'partial') {
-    return 'bg-[#FF9900] border-[#FF9900] cursor-pointer hover:border-[#FF9900]';
+    return 'bg-[#005bc2] border-[#005bc2] cursor-pointer hover:border-[#005bc2]';
   }
   // 未选中状态
-  return 'border-gray-300 cursor-pointer hover:border-[#FF9900]';
+  return 'border-gray-300 cursor-pointer hover:border-[#005bc2]';
 };
 
 const toggleChapter = (chapter: Chapter) => {

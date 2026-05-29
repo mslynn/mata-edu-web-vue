@@ -1,12 +1,27 @@
 <template>
   <div class="pose-exp-page">
     <div class="pose-exp-shell">
-      <div class="pose-exp-breadcrumb">
-        <button type="button" class="pose-exp-breadcrumb__link" @click="goTo('/system/opt')">
+      <div v-if="isStudentView" class="pose-exp-student-topbar">
+        <button type="button" class="pose-exp-student-back" @click="goBackToIntro">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <div v-else class="pose-exp-breadcrumb">
+        <button type="button" class="pose-exp-breadcrumb__link" @click="goBackToAiCenter">
           {{ t("poseExperience.aiPracticeCenter") }}
         </button>
         <span>/</span>
-        <button type="button" class="pose-exp-breadcrumb__link" @click="goTo('/system/opt/pose')">
+        <button type="button" class="pose-exp-breadcrumb__link" @click="goBackToIntro">
           {{ t("poseExperience.poseRecognition") }}
         </button>
         <span>/</span>
@@ -184,12 +199,36 @@
 import { usePoseDetection, type PoseLandmark } from "~/composables/usePoseDetection";
 import { useI18n } from "vue-i18n";
 
-definePageMeta({ layout: "sidebar" });
+definePageMeta({ layout: false });
 const { t } = useI18n();
 useHead(() => ({ title: t("poseExperience.pageTitle") }));
 
 const router = useRouter();
-function goTo(path: string) { router.push(path); }
+const route = useRoute();
+const isStudentView = computed(() => route.query.studentView === "1");
+usePracticePageLayout(() => isStudentView.value);
+
+const poseExperienceRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
+const goBackToAiCenter = () => {
+  router.push(isStudentView.value ? "/student/ai-center" : "/system/opt");
+};
+
+const goBackToIntro = () => {
+  router.push({
+    path: "/system/opt/pose",
+    query: poseExperienceRouteQuery.value,
+  });
+};
 
 interface LearnedPose {
   name: string;
@@ -625,6 +664,38 @@ onUnmounted(() => {
   min-height: 0;
   padding: 24px;
   box-sizing: border-box;
+}
+
+.pose-exp-student-topbar {
+  min-height: 32px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.pose-exp-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.pose-exp-student-back:hover {
+  color: #005bc2;
+}
+
+.pose-exp-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .pose-exp-breadcrumb {

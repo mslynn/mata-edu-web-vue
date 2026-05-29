@@ -55,18 +55,18 @@
                     v-for="(item, index) in questions" 
                     :key="'q-' + index"
                     class="flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-gray-50 text-sm border-b border-gray-100"
-                    :class="selectedQuestionIndex === index ? 'bg-[#E6F7FF]' : ''"
+                    :class="selectedQuestionIndex === index ? 'bg-[#F4F8FF]' : ''"
                     @click="selectQuestion(index)"
                     @mouseenter="showTooltip($event, `(${item.score}${$t('literacy.points')}) ${item.title}`)"
                     @mouseleave="hideTooltip"
                   >
                     <div class="flex items-center flex-1 min-w-0">
-                      <span class="truncate" :class="isQuestionSelected(item.id) ? 'text-[#FF9900] font-medium' : ''">
+                      <span class="truncate" :class="isQuestionSelected(item.id) ? 'text-[#005BC2] font-medium' : ''">
                         ({{ item.score }}{{ $t('literacy.points') }}) {{ item.title }}
                       </span>
                       <span 
                         v-if="isQuestionSelected(item.id)" 
-                        class="ml-1 px-1.5 py-0.5 bg-[#FF9900] text-white text-xs rounded shrink-0"
+                        class="ml-1 px-1.5 py-0.5 bg-[#005BC2] text-white text-xs rounded shrink-0"
                       >
                         {{ $t('literacy.selected') }}
                       </span>
@@ -88,12 +88,12 @@
                     v-for="(item, index) in level1Indicators" 
                     :key="'l1-' + index"
                     class="flex items-center px-3 py-2 cursor-pointer hover:bg-gray-50 text-sm border-b border-gray-100"
-                    :class="selectedLevel1Index === index ? 'bg-[#E6F7FF]' : ''"
+                    :class="selectedLevel1Index === index ? 'bg-[#F4F8FF]' : ''"
                     @click="selectLevel1(index)"
                   >
                     <div 
-                      class="w-4 h-4 mr-2 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#FF9900]"
-                      :class="getLevel1CheckState(item.id) === 'full' ? 'bg-[#FF9900] border-[#FF9900]' : getLevel1CheckState(item.id) === 'partial' ? 'bg-[#FF9900] border-[#FF9900]' : 'border-gray-300'"
+                      class="w-4 h-4 mr-2 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#005BC2]"
+                      :class="getLevel1CheckState(item.id) === 'full' ? 'bg-[#005BC2] border-[#005BC2]' : getLevel1CheckState(item.id) === 'partial' ? 'bg-[#005BC2] border-[#005BC2]' : 'border-gray-300'"
                       @click.stop="toggleLevel1(item)"
                     >
                       <svg v-if="getLevel1CheckState(item.id) === 'full'" class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -101,7 +101,7 @@
                       </svg>
                       <div v-else-if="getLevel1CheckState(item.id) === 'partial'" class="w-2 h-0.5 bg-white"></div>
                     </div>
-                    <span class="truncate flex-1" :class="getLevel1CheckState(item.id) !== 'none' ? 'text-[#FF9900]' : ''">{{ item.name }}</span>
+                    <span class="truncate flex-1" :class="getLevel1CheckState(item.id) !== 'none' ? 'text-[#005BC2]' : ''">{{ item.name }}</span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M9 18l6-6-6-6"/>
                     </svg>
@@ -119,12 +119,12 @@
                     v-for="(item, index) in currentLevel2Indicators" 
                     :key="'l2-' + index"
                     class="flex items-center px-3 py-2 cursor-pointer hover:bg-gray-50 text-sm border-b border-gray-100"
-                    :class="selectedLevel2Index === index ? 'bg-[#E6F7FF]' : ''"
+                    :class="selectedLevel2Index === index ? 'bg-[#F4F8FF]' : ''"
                     @click="selectLevel2(index)"
                   >
                     <div 
-                      class="w-4 h-4 mr-2 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#FF9900]"
-                      :class="getLevel2CheckState(item.id) === 'full' ? 'bg-[#FF9900] border-[#FF9900]' : getLevel2CheckState(item.id) === 'partial' ? 'bg-[#FF9900] border-[#FF9900]' : 'border-gray-300'"
+                      class="w-4 h-4 mr-2 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#005BC2]"
+                      :class="getLevel2CheckState(item.id) === 'full' ? 'bg-[#005BC2] border-[#005BC2]' : getLevel2CheckState(item.id) === 'partial' ? 'bg-[#005BC2] border-[#005BC2]' : 'border-gray-300'"
                       @click.stop="toggleLevel2(item)"
                     >
                       <svg v-if="getLevel2CheckState(item.id) === 'full'" class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -132,7 +132,7 @@
                       </svg>
                       <div v-else-if="getLevel2CheckState(item.id) === 'partial'" class="w-2 h-0.5 bg-white"></div>
                     </div>
-                    <span class="truncate flex-1" :class="getLevel2CheckState(item.id) !== 'none' ? 'text-[#FF9900]' : ''">{{ item.name }}</span>
+                    <span class="truncate flex-1" :class="getLevel2CheckState(item.id) !== 'none' ? 'text-[#005BC2]' : ''">{{ item.name }}</span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M9 18l6-6-6-6"/>
                     </svg>
@@ -154,15 +154,15 @@
                     @mouseleave="hideTooltip"
                   >
                     <div 
-                      class="w-4 h-4 mr-2 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#FF9900]"
-                      :class="isLevel3Selected(item.id) ? 'bg-[#FF9900] border-[#FF9900]' : 'border-gray-300'"
+                    class="w-4 h-4 mr-2 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors hover:border-[#005BC2]"
+                    :class="isLevel3Selected(item.id) ? 'bg-[#005BC2] border-[#005BC2]' : 'border-gray-300'"
                       @click.stop="toggleLevel3(item)"
                     >
                       <svg v-if="isLevel3Selected(item.id)" class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                         <path d="M20 6L9 17l-5-5"/>
                       </svg>
                     </div>
-                    <span class="truncate flex-1 min-w-0" :class="isLevel3Selected(item.id) ? 'text-[#FF9900]' : ''">
+                    <span class="truncate flex-1 min-w-0" :class="isLevel3Selected(item.id) ? 'text-[#005BC2]' : ''">
                       {{ item.name }}
                     </span>
                   </div>
@@ -173,7 +173,7 @@
             <!-- Associated Content -->
             <div class="mt-4">
               <div class="text-sm text-gray-600 mb-2">
-                {{ $t('literacy.associatedContent') }} (<span class="text-[#FF9900]">{{ totalAssociatedCount }}</span>{{ $t('literacy.itemUnit') }})
+                {{ $t('literacy.associatedContent') }} (<span class="text-[#005BC2]">{{ totalAssociatedCount }}</span>{{ $t('literacy.itemUnit') }})
               </div>
               <div class="border rounded-lg max-h-[180px] overflow-auto">
                 <div v-if="associatedByQuestion.length === 0" class="text-gray-400 text-sm text-center py-8">
@@ -200,7 +200,7 @@
                       <span class="text-sm">
                         ({{ group.score }}{{ $t('literacy.points') }}) {{ group.title }}
                       </span>
-                      <span class="text-sm text-[#FF9900] ml-2">({{ group.items.length }}{{ $t('literacy.itemUnit') }})</span>
+                      <span class="text-sm text-[#005BC2] ml-2">({{ group.items.length }}{{ $t('literacy.itemUnit') }})</span>
                     </div>
                     <!-- Associated Items -->
                     <div v-if="expandedQuestions.includes(group.questionId)" class="px-3 pb-3 flex flex-wrap gap-2">
@@ -229,7 +229,7 @@
           <!-- Footer -->
           <div class="flex justify-center py-4 border-t">
             <button 
-              class="px-8 py-2 bg-[#FF9900] text-white rounded hover:bg-[#e68a00]"
+              class="px-8 py-2 bg-[#005BC2] text-white rounded hover:bg-[#004DA6]"
               @click="handleConfig"
             >
               {{ $t('literacy.goConfig') }}
@@ -268,13 +268,13 @@
           <p class="text-gray-600 text-center mb-6">{{ $t('literacy.exitConfirmMessage') }}</p>
           <div class="flex justify-center gap-4">
             <button 
-              class="px-8 py-2 border border-[#FF9900] text-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+              class="px-8 py-2 border border-[#005BC2] text-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
               @click="exitConfirmVisible = false"
             >
               {{ $t('common.cancel') }}
             </button>
             <button 
-              class="px-8 py-2 bg-[#FF9900] text-white rounded hover:bg-[#e68a00] transition-colors"
+              class="px-8 py-2 bg-[#005BC2] text-white rounded hover:bg-[#004DA6] transition-colors"
               @click="confirmExit"
             >
               {{ $t('literacy.exit') }}

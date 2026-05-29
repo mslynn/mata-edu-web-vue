@@ -3,6 +3,8 @@
     <!-- 公用顶部导航栏 -->
     <AppHeader />
     <StudentEvaluationNoticeBridge v-if="shouldShowStudentNoticeBridge" />
+    <StudentEvaluationCountdownFloating v-if="shouldShowStudentNoticeBridge" />
+    <StudentBackToClassroom />
 
     <!-- 页面内容插槽 - 样式由各页面自己控制 -->
     <div class="flex-1 flex flex-col overflow-hidden bg-[#FAFAFA]">
@@ -16,10 +18,14 @@ import { computed } from "vue";
 
 const route = useRoute();
 const shouldShowStudentNoticeBridge = computed(() => {
-  if (!route.path.startsWith("/student")) {
+  if (route.path === "/student/classroom") {
     return false;
   }
 
-  return route.path !== "/student" && route.path !== "/student/classroom";
+  return (
+    route.path.startsWith("/student") ||
+    route.path === "/system/study" ||
+    route.path === "/system/event"
+  );
 });
 </script>

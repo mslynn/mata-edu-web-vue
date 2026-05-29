@@ -324,7 +324,7 @@ export const student = () => {
       if (response.code !== 200) {
         throw new Error(response.msg || "获取学生进入课堂（创建上课记录）失败");
       }
-      return response.rows;
+      return response.data;
     } catch (error: any) {
       throw error;
     }

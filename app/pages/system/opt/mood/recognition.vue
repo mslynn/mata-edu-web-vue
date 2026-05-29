@@ -1,7 +1,22 @@
 <template>
   <div ref="moodRecognitionPageRef" class="mood-recognition-page" :style="pageAdaptiveStyle">
     <div class="page-header">
-      <nav class="mood-recognition-breadcrumb" :aria-label="t('moodWorkbench.breadcrumbAria')">
+      <div v-if="isStudentView" class="mood-recognition-student-topbar">
+        <button type="button" class="mood-recognition-student-back" @click="handleBackToIntro">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10.5 3.5L6 8L10.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ t("common.back") }}</span>
+        </button>
+      </div>
+
+      <nav v-if="!isStudentView" class="mood-recognition-breadcrumb" :aria-label="t('moodWorkbench.breadcrumbAria')">
         <button type="button" class="mood-recognition-breadcrumb__link" @click="handleBackToAiCenter">
           {{ t("moodWorkbench.aiPracticeCenter") }}
         </button>
@@ -28,11 +43,14 @@ import { useI18n } from "vue-i18n";
 import MoodRecognitionWorkbenchPage from "~/components/mood/MoodRecognitionWorkbenchPage.vue";
 
 definePageMeta({
-  layout: "sidebar",
+  layout: false,
 });
 
 const router = useRouter();
+const route = useRoute();
 const { t } = useI18n();
+const isStudentView = computed(() => route.query.studentView === "1");
+usePracticePageLayout(() => isStudentView.value);
 
 const moodRecognitionPageRef = ref<HTMLElement | null>(null);
 const moodRecognitionLayoutWidth = ref(1360);
@@ -81,12 +99,26 @@ const pageAdaptiveStyle = computed(() => ({
   "--mood-recognition-shell-width": moodRecognitionShellWidth.value,
 }));
 
+const moodRecognitionRouteQuery = computed(() => {
+  if (!isStudentView.value) {
+    return {};
+  }
+
+  return {
+    studentView: "1",
+    ...(String(route.query.embedded || "").trim() === "1" ? { embedded: "1" } : {}),
+  };
+});
+
 const handleBackToAiCenter = async () => {
-  await router.push("/system/opt");
+  await router.push(isStudentView.value ? "/student/ai-center" : "/system/opt");
 };
 
 const handleBackToIntro = async () => {
-  await router.push("/system/opt/mood");
+  await router.push({
+    path: "/system/opt/mood",
+    query: moodRecognitionRouteQuery.value,
+  });
 };
 
 const scrollRecognitionPageToTop = () => {
@@ -153,6 +185,37 @@ onBeforeUnmount(() => {
 
 .page-header {
   padding: 0 30px 12px;
+}
+
+.mood-recognition-student-topbar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.mood-recognition-student-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #667386;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.mood-recognition-student-back:hover {
+  color: #005bc4;
+}
+
+.mood-recognition-student-back svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .content-area {

@@ -389,7 +389,7 @@
           {{ t("common.cancel") }}
         </button>
         <button
-          class="w-[136px] h-[44px] bg-[#FF9900] text-white rounded-lg hover:bg-[#E68A00]"
+          class="w-[136px] h-[44px] bg-[#005BC2] text-white rounded-lg hover:bg-[#004a9f]"
           @click="handleConfirmEnableQuickLogin"
         >
           {{ t("studentManage.create") }}
@@ -466,12 +466,12 @@
             style="word-break: break-word"
           >
             {{ t("studentManage.step2")
-            }}<span class="text-[#FF9900] text-sm font-normal ml-1">{{
+            }}<span class="text-[#005BC2] text-sm font-normal ml-1">{{
               t("studentManage.rememberLeader")
             }}</span>
           </p>
           <button
-            class="px-4 py-2 bg-[#FF9900] text-white rounded-lg text-sm hover:bg-[#E68A00] whitespace-nowrap shrink-0"
+            class="px-4 py-2 bg-[#005BC2] text-white rounded-lg text-sm hover:bg-[#004a9f] whitespace-nowrap shrink-0"
             @click="handleAddGroupMember"
           >
             {{ t("studentManage.addMember") }}
@@ -481,7 +481,7 @@
         <!-- 成员表格 -->
         <div class="border border-gray-200 rounded-lg overflow-hidden">
           <table class="w-full">
-            <thead class="bg-[#FFF1DD]">
+            <thead class="bg-[#E6F0FF]">
               <tr>
                 <th
                   class="px-3 py-2 text-left text-sm font-medium text-[#4D4D4D] whitespace-nowrap"
@@ -526,7 +526,7 @@
                     type="radio"
                     :name="'group-leader'"
                     :checked="groupForm.leaderId === member.id"
-                    class="w-4 h-4 accent-[#FF9900]"
+                    class="w-4 h-4 accent-[#005BC2]"
                     @change="groupForm.leaderId = member.id"
                   />
                 </td>
@@ -573,7 +573,7 @@
           {{ t("common.cancel") }}
         </button>
         <button
-          class="w-[120px] h-[44px] bg-[#FF9900] text-white rounded-lg hover:bg-[#E68A00]"
+          class="w-[120px] h-[44px] bg-[#005BC2] text-white rounded-lg hover:bg-[#004a9f]"
           @click="handleConfirmGroup"
         >
           {{ t("common.confirm") }}
@@ -640,13 +640,13 @@
       <!-- 学生列表表格 -->
       <div class="max-h-[300px] overflow-y-auto border border-gray-200 rounded-lg">
         <table class="w-full">
-          <thead class="bg-[#FFF1DD] sticky top-0">
+          <thead class="bg-[#E6F0FF] sticky top-0">
             <tr>
               <th class="w-10 px-2 py-3 text-left text-sm font-medium text-[#4D4D4D]">
                 <input
                   type="checkbox"
                   :checked="isAllMemberSelected"
-                  class="w-4 h-4 accent-[#FF9900]"
+                  class="w-4 h-4 accent-[#005BC2]"
                   @change="toggleAllMemberSelection"
                 />
               </th>
@@ -665,14 +665,14 @@
             <tr
               v-for="(student, index) in filteredAvailableStudents"
               :key="student.id"
-              class="border-b border-gray-100 last:border-b-0 hover:bg-[#FFF1DD] cursor-pointer"
+              class="border-b border-gray-100 last:border-b-0 hover:bg-[#F4F8FF] cursor-pointer"
               @click="toggleStudentSelection(student)"
             >
               <td class="px-2 py-3">
                 <input
                   type="checkbox"
                   :checked="selectedMemberIds.includes(student.id)"
-                  class="w-4 h-4 accent-[#FF9900]"
+                  class="w-4 h-4 accent-[#005BC2]"
                   @click.stop
                   @change="toggleStudentSelection(student)"
                 />
@@ -701,7 +701,7 @@
           <div
             v-for="id in selectedMemberIds"
             :key="id"
-            class="group inline-flex items-center gap-1 px-3 py-1 bg-white border border-gray-200 rounded-lg text-sm text-[#4D4D4D] hover:border-[#FF9900] hover:bg-[#FFF1DD] cursor-pointer transition-colors"
+            class="group inline-flex items-center gap-1 px-3 py-1 bg-white border border-gray-200 rounded-lg text-sm text-[#4D4D4D] hover:border-[#005BC2] hover:bg-[#F4F8FF] cursor-pointer transition-colors"
           >
             <span>{{ getStudentNameById(id) }}</span>
             <button
@@ -729,7 +729,7 @@
           {{ t("common.cancel") }}
         </button>
         <button
-          class="w-[120px] h-[44px] bg-[#FF9900] text-white rounded-lg hover:bg-[#E68A00]"
+          class="w-[120px] h-[44px] bg-[#005BC2] text-white rounded-lg hover:bg-[#004a9f]"
           @click="handleConfirmAddMembers"
         >
           {{ t("common.confirm") }}
@@ -785,7 +785,7 @@
           {{ t("common.cancel") }}
         </button>
         <button
-          class="w-[136px] h-[40px] bg-[#FF9900] text-white rounded-lg hover:bg-[#E68A00]"
+          class="w-[136px] h-[40px] bg-[#005BC2] text-white rounded-lg hover:bg-[#004a9f]"
           @click="handleConfirmDeleteGroup"
         >
           {{ t("common.confirm") }}
@@ -1439,6 +1439,14 @@ watch(activeTab, (val) => {
   margin-bottom: 16px;
 }
 
+.modal-header :deep(button.bg-\[\#FF9900\]) {
+  background: #005bc2 !important;
+}
+
+.modal-header :deep(button.bg-\[\#FF9900\]:hover) {
+  background: #004a9f !important;
+}
+
 .header-right {
   display: flex;
   align-items: center;
@@ -1450,7 +1458,7 @@ watch(activeTab, (val) => {
 }
 
 .quick-login-btn {
-  color: #ff9900;
+  color: #005bc2;
   white-space: nowrap;
 }
 
@@ -1460,7 +1468,7 @@ watch(activeTab, (val) => {
   flex-wrap: wrap;
   gap: 8px;
   padding: 12px 16px;
-  background: #fff8e6;
+  background: #f4f8ff;
   border-radius: 8px;
   margin-bottom: 16px;
   font-size: 13px;
@@ -1472,7 +1480,7 @@ watch(activeTab, (val) => {
 
 .new-tag {
   padding: 2px 8px;
-  background: #ff9900;
+  background: #005bc2;
   color: white;
   border-radius: 4px;
   font-size: 11px;
@@ -1488,7 +1496,7 @@ watch(activeTab, (val) => {
 }
 
 .copy-btn {
-  color: #ff9900;
+  color: #005bc2;
   padding: 0 4px;
 }
 
@@ -1519,7 +1527,7 @@ watch(activeTab, (val) => {
 }
 
 .count.logged {
-  color: #ff9900;
+  color: #005bc2;
 }
 
 .count.not-logged {
@@ -1527,7 +1535,7 @@ watch(activeTab, (val) => {
 }
 
 .count.primary {
-  color: #ff9900;
+  color: #005bc2;
 }
 
 .group-stats-bar {
@@ -1564,16 +1572,16 @@ watch(activeTab, (val) => {
 .kick-btn {
   padding: 4px 12px;
   font-size: 12px;
-  color: #ff6b6b;
+  color: #ef4444;
   background: transparent;
-  border: 1px solid #ff6b6b;
+  border: 1px solid #ef4444;
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .kick-btn:hover {
-  background: #fff0f0;
+  background: #fef2f2;
 }
 
 /* 小组管理样式 */
@@ -1601,21 +1609,21 @@ watch(activeTab, (val) => {
 }
 
 .group-action-btn.primary {
-  background: #ff9900;
+  background: #005bc2;
   color: white;
 }
 
 .group-action-btn.primary:hover {
-  background: #e68a00;
+  background: #004a9f;
 }
 
 .group-action-btn.default {
-  background: #fff1dd;
-  color: #4d4d4d;
+  background: #f4f8ff;
+  color: #005bc2;
 }
 
 .group-action-btn.default:hover {
-  background: #ffe4c4;
+  background: #e6f0ff;
 }
 
 .group-action-btn.disabled {
@@ -1645,7 +1653,8 @@ watch(activeTab, (val) => {
 }
 
 .table-action-btn:hover {
-  border-color: #ff9900;
+  border-color: #005bc2;
+  color: #005bc2;
 }
 
 .table-action-btn.delete {
@@ -1695,7 +1704,7 @@ watch(activeTab, (val) => {
 .checkbox {
   width: 16px;
   height: 16px;
-  accent-color: #ff9900;
+  accent-color: #005bc2;
 }
 
 .selected-count {
@@ -1704,7 +1713,7 @@ watch(activeTab, (val) => {
 }
 
 .count-num {
-  color: #ff9900;
+  color: #005bc2;
   font-weight: 600;
 }
 
@@ -1724,6 +1733,6 @@ watch(activeTab, (val) => {
 }
 
 .batch-btn:hover {
-  color: #ff9900;
+  color: #005bc2;
 }
 </style>

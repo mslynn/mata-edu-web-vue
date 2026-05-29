@@ -1,23 +1,23 @@
 <template>
     <div class="growth-detail-page flex-1 flex flex-col">
         <!-- 顶部导航 -->
-        <div class="detail-header flex items-center gap-1 px-6 py-4">
-            <button class="back-btn" @click="goBack">
+        <div class="detail-header">
+            <button class="back-btn" :aria-label="$t('common.back')" @click="goBack">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
             </button>
-            <div class="breadcrumb text-sm text-gray-500">
-                <span class="cursor-pointer hover:text-[#FF9900]" @click="goBack">{{ $t('growth.teacherTraining') }}</span>
-                <span class="mx-2">></span>
-                <span class="text-gray-800">{{ courseInfo.name }}</span>
+            <div class="breadcrumb">
+                <span class="breadcrumb__entry" @click="goBack">{{ $t('growth.teacherTraining') }}</span>
+                <span class="breadcrumb__separator">/</span>
+                <span class="breadcrumb__current">{{ courseInfo.name }}</span>
             </div>
         </div>
 
         <!-- 内容区 -->
-        <div class="flex-1 overflow-auto p-6">
+        <div class="detail-content flex-1 overflow-auto p-6">
             <!-- 课程信息卡片 -->
-            <div class="course-info-card bg-white rounded-lg p-6 mb-6 flex gap-6">
+            <div class="course-info-card bg-white p-6 mb-6 flex gap-6">
                 <!-- 封面图 -->
                 <div class="cover-box">
                     <img v-if="courseInfo.cover" :src="courseInfo.cover" :alt="courseInfo.name" class="w-full h-full object-cover" />
@@ -33,11 +33,11 @@
                 </div>
                 <!-- 课程信息 -->
                 <div class="course-meta flex-1">
-                    <h1 class="text-2xl font-bold text-gray-800 mb-4">{{ courseInfo.name }}</h1>
-                    <p class="text-sm text-gray-500 leading-relaxed mb-4">{{ courseInfo.description }}</p>
+                    <h1 class="course-meta__title">{{ courseInfo.name }}</h1>
+                    <p class="course-meta__desc">{{ courseInfo.description }}</p>
                     <!-- 标签 -->
-                    <div class="flex items-center gap-4 text-sm text-gray-400">
-                        <span v-for="tag in courseInfo.tags" :key="tag">{{ tag }}</span>
+                    <div v-if="courseInfo.tags.length" class="course-tags">
+                        <span v-for="tag in courseInfo.tags" :key="tag" class="course-tag">{{ tag }}</span>
                     </div>
                 </div>
             </div>
@@ -48,7 +48,7 @@
             </div>
             
             <!-- 课程内容 -->
-            <div class="course-content bg-white rounded-lg border border-dashed border-gray-300">
+            <div class="course-content bg-white border border-dashed border-gray-300">
                 <!-- 章节列表 -->
                 <div class="chapter-list">
                     <div 
@@ -155,38 +155,156 @@ onMounted(() => {
 .growth-detail-page {
     height: calc(100vh - 70px);
     overflow: hidden;
+    background:
+        radial-gradient(circle at top left, rgba(75, 142, 255, 0.14) 0%, transparent 26%),
+        radial-gradient(circle at top right, rgba(0, 91, 194, 0.1) 0%, transparent 24%),
+        linear-gradient(180deg, #f7fbff 0%, #f3f8ff 18%, #ffffff 100%);
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px 10px;
+}
+
+.detail-content {
+    position: relative;
 }
 
 .back-btn {
-    width: 69px;
-    height: 50px;
-    background: #FF9900;
-    border-radius: 10px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    border: none;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(194, 214, 242, 0.92);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
+    color: #005bc2;
+    box-shadow: 0 10px 24px rgba(0, 91, 194, 0.08);
     cursor: pointer;
-    margin-right: 12px;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .back-btn:hover {
-    background: #E68A00;
+    transform: translateY(-1px);
+    border-color: rgba(75, 142, 255, 0.45);
+    background: #ffffff;
+    box-shadow: 0 14px 28px rgba(0, 91, 194, 0.12);
+}
+
+.breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(214, 228, 248, 0.95);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+    backdrop-filter: blur(14px);
+    color: #6a7a92;
+    font-size: 13px;
+}
+
+.breadcrumb__entry {
+    color: #005bc2;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb__entry:hover {
+    color: #4b8eff;
+}
+
+.breadcrumb__separator {
+    color: #a1b3cf;
+}
+
+.breadcrumb__current {
+    color: #23344e;
+    font-weight: 600;
 }
 
 .cover-box {
     width: 220px;
     height: 276px;
     flex-shrink: 0;
-    background: #f5f5f5;
-    border-radius: 8px;
+    background: linear-gradient(180deg, #f7fbff 0%, #edf4ff 100%);
+    border-radius: 22px;
     overflow: hidden;
     position: relative;
+    box-shadow: inset 0 0 0 1px rgba(214, 228, 248, 0.9);
 }
 
 .course-info-card {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    border-radius: 28px;
+    border: 1px solid rgba(221, 233, 248, 0.96);
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.05);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at top right, rgba(75, 142, 255, 0.1) 0%, transparent 28%),
+        linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+}
+
+.course-info-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(75, 142, 255, 0.16) 0%, transparent 68%);
+    pointer-events: none;
+}
+
+.course-meta {
+    position: relative;
+    z-index: 1;
+    padding: 8px 0;
+}
+
+.course-meta__title {
+    margin: 8px 0 16px;
+    color: #22324a;
+    font-size: 38px;
+    line-height: 1.14;
+    font-weight: 800;
+}
+
+.course-meta__desc {
+    margin: 0 0 20px;
+    max-width: 780px;
+    color: #6b7280;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.course-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.course-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #f4f8ff;
+    border: 1px solid #d7e6fb;
+    color: #356bb3;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .course-content-tab {
@@ -195,29 +313,49 @@ onMounted(() => {
     height: 38px;
     line-height: 38px;
     padding: 0 20px;
-    background: #FF9900;
+    background: linear-gradient(135deg, #4b8eff 0%, #005bc2 100%);
     color: white;
     font-size: 14px;
-    border-radius: 10px 10px 0 0;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 12px 24px rgba(0, 91, 194, 0.18);
 }
 
 .course-content {
-    border-radius: 0 10px 10px 10px;
+    border-radius: 0 18px 18px 18px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.04);
+    border-color: #d9e5f5 !important;
 }
 
 .start-btn {
     width: 121px;
     height: 38px;
-    background: #FF9900;
+    background: linear-gradient(135deg, #4b8eff 0%, #005bc2 100%);
     color: white;
     font-size: 14px;
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;
+    box-shadow: 0 10px 22px rgba(0, 91, 194, 0.16);
     cursor: pointer;
-    transition: background 0.2s;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
 }
 
 .start-btn:hover {
-    background: #E68A00;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(0, 91, 194, 0.22);
+    filter: saturate(1.03);
+}
+
+.chapter-item {
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.chapter-item:hover {
+    background: #f7fbff;
 }
 </style>

@@ -1,29 +1,29 @@
 ﻿<template>
-  <div class="h-full flex flex-col bg-white overflow-hidden">
-    <!-- Row 1: Breadcrumb & Custom Exercise Button (White Background) -->
-    <div class="pl-[6%] pr-[5%] py-4 flex items-center justify-between">
-      <div class="flex items-center text-sm text-gray-500">
-        <span
-          class="hover:text-gray-700 transition-colors cursor-pointer"
-          @click="goHome"
-          >{{ $t("nav.home") }}</span
-        >
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <span class="text-gray-900 font-medium">{{ $t("taskManagement.title") }}</span>
+  <div ref="taskManagementPageRef" class="task-management-page" :style="taskManagementAdaptiveStyle">
+    <div class="task-management-shell">
+    <div class="task-management-breadcrumb-row">
+      <div class="task-management-breadcrumb">
+        <span class="task-management-breadcrumb__link" @click="goHome">
+          {{ $t("nav.home") }}
+        </span>
+        <span class="task-management-breadcrumb__separator">&gt;</span>
+        <span class="task-management-breadcrumb__current">
+          {{ $t("taskManagement.title") }}
+        </span>
       </div>
       <MButton
         type="primary"
-        class="!bg-[#FF9900] !text-white hover:!bg-[#e68a00] shadow-md shadow-orange-500/20 active:scale-95 transition-all"
+        class="!bg-[#005BC2] !text-white hover:!bg-[#004a9f] shadow-md shadow-blue-500/20 active:scale-95 transition-all"
         @click="handleCustomTask"
       >
         {{ $t("taskManagement.customExercise") }}
       </MButton>
     </div>
 
-    <!-- Row 2: Pending Review Cards (Separate Background Block) -->
+    <!-- 待批改任务区 -->
     <div
       v-if="pendingReviewTasks.length > 0"
-      class="mx-[6%] mr-[5%] mb-3 bg-[#e3ebf3]/60 rounded-xl px-5 py-4"
+      class="task-pending-panel"
     >
       <div class="flex flex-wrap gap-3">
         <div
@@ -34,7 +34,7 @@
         >
           <!-- 待批改标签 - 右上角斜角 -->
           <div
-            class="absolute -right-6 -top-1 bg-[#FF9900] text-white text-xs px-8 py-1 rotate-[30deg] origin-center"
+            class="absolute -right-6 -top-1 bg-[#005BC2] text-white text-xs px-8 py-1 rotate-[30deg] origin-center"
           >
             {{ $t("taskManagement.pendingReview") }}
           </div>
@@ -49,19 +49,19 @@
           <!-- 选中时底部的主题色线条 -->
           <div
             v-if="selectedPendingIndex === index"
-            class="absolute bottom-0 left-4 right-4 h-1 bg-[#FF9900] rounded-full"
+            class="absolute bottom-0 left-4 right-4 h-1 bg-[#005BC2] rounded-full"
           ></div>
         </div>
       </div>
     </div>
 
-    <!-- Row 3: Filters & Main Content (Separate Background Block) -->
+    <!-- 筛选与主内容区 -->
     <div
-      class="flex-1 flex flex-col overflow-hidden mx-[6%] mr-[5%] mb-4 bg-[#e3ebf3]/60 rounded-xl"
+      class="task-management-panel"
     >
-      <!-- Filters Row -->
-      <div class="px-5 py-4 relative z-50">
-        <div class="flex flex-wrap items-center gap-4">
+      <!-- 筛选行 -->
+      <div class="task-management-filter-row">
+        <div class="task-management-filter-row__main">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-gray-600">{{
               $t("class.className")
@@ -69,7 +69,8 @@
             <MSelect
               v-model="filters.class"
               :options="classOptions"
-              class="w-[200px]"
+              class="task-management-select w-[200px]"
+              dropdown-class="task-management-select-dropdown"
               :placeholder="$t('taskManagement.selectClass')"
               @change="handleClassChange"
             />
@@ -81,7 +82,8 @@
             <MSelect
               v-model="filters.course"
               :options="courseOptions"
-              class="w-[200px]"
+              class="task-management-select w-[200px]"
+              dropdown-class="task-management-select-dropdown"
               :placeholder="$t('taskManagement.selectCourse')"
               :disabled="!filters.class"
               @change="handleCourseChange"
@@ -91,7 +93,8 @@
             <MSelect
               v-model="filters.topic"
               :options="topicOptions"
-              class="w-[240px]"
+              class="task-management-select w-[240px]"
+              dropdown-class="task-management-select-dropdown"
               :placeholder="$t('taskManagement.selectChapter')"
               :disabled="!filters.course"
             />
@@ -112,8 +115,8 @@
                 :class="[
                   'px-3 py-1.5 text-sm font-medium border-b-2 transition-colors',
                   activeTab === tab.value
-                    ? 'text-[#FF9900] border-[#FF9900]'
-                    : 'text-gray-500 border-transparent hover:text-gray-700',
+                    ? 'text-[#005BC2] border-[#005BC2]'
+                    : 'text-gray-500 border-transparent hover:text-[#005BC2]',
                 ]"
                 @click="activeTab = tab.value"
               >
@@ -139,7 +142,7 @@
               v-else
               class="flex h-full min-h-[120px] items-center justify-center text-sm text-gray-400"
             >
-              {{ $t("taskManagement.noTask") }}
+              {{ isAssessmentTab ? "暂无测评" : $t("taskManagement.noTask") }}
             </div>
           </div>
         </div>
@@ -196,7 +199,7 @@
                   </Transition>
 
                   <h2 class="text-[24px] font-bold leading-none text-[#122B49]">
-                    {{ $t("taskManagement.noTask") }}
+              {{ isAssessmentTab ? "暂无测评" : $t("taskManagement.noTask") }}
                   </h2>
                 </div>
               </div>
@@ -227,8 +230,8 @@
                       class="w-[190px] rounded-[14px] overflow-hidden cursor-pointer border transition-all duration-200 bg-white"
                       :class="
                         selectedEditor === editor.id
-                          ? 'border-[#2EA9DF] shadow-[0_8px_20px_rgba(46,169,223,0.2)]'
-                          : 'border-[#BDBDBD] hover:border-[#95CAE3]'
+                          ? 'border-[#005BC2] shadow-[0_8px_20px_rgba(0,91,194,0.18)]'
+                          : 'border-[#BDBDBD] hover:border-[#7CB3F0]'
                       "
                       @click="selectedEditor = editor.id"
                     >
@@ -260,7 +263,7 @@
                         class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors"
                         :class="
                           selectedEditor === editor.id
-                            ? 'border-[#2EA9DF] bg-[#2EA9DF]'
+                            ? 'border-[#005BC2] bg-[#005BC2]'
                             : 'border-[#BDBDBD] bg-white'
                         "
                       >
@@ -290,7 +293,7 @@
                 <div class="mt-6 pb-4">
                   <MButton
                     type="primary"
-                    class="!bg-[#2EA9DF] !text-white hover:!bg-[#1e9bd3] !h-9 !px-6 !text-[14px] shadow-md active:scale-95 transition-all"
+                    class="!bg-[#005BC2] !text-white hover:!bg-[#004a9f] !h-9 !px-6 !text-[14px] shadow-md active:scale-95 transition-all"
                     :class="{
                       '!bg-gray-200 !text-gray-400 !shadow-none !cursor-not-allowed hover:!bg-gray-200':
                         !selectedEditor || freeCodingIssuing,
@@ -320,7 +323,7 @@
                           : $t("taskManagement.currentStudentSubmitted")
                       }}：</span
                     >
-                    <span class="text-[#1890FF] font-medium mx-1">{{
+                    <span class="text-[#005BC2] font-medium mx-1">{{
                       submittedCount
                     }}</span>
                     <span
@@ -359,7 +362,7 @@
                             @click="toggleAnswerAnalysis"
                             class="relative w-11 h-6 rounded-full transition-colors duration-200 focus:outline-none"
                             :class="
-                              answerAnalysisEnabled ? 'bg-[#FF9900]' : 'bg-gray-300'
+                              answerAnalysisEnabled ? 'bg-[#005BC2]' : 'bg-gray-300'
                             "
                           >
                             <span
@@ -385,7 +388,7 @@
 
                         <MButton
                           v-if="isAssessmentTab"
-                          class="!bg-white !text-[#39A9FF] !border-[#A8D7FF] hover:!bg-[#F3FAFF] hover:!border-[#7EC4FF] px-4 py-1.5 h-9 shadow-sm"
+                          class="!bg-white !text-[#005BC2] !border-[#B8D4FF] hover:!bg-[#F4F8FF] hover:!border-[#4B8EFF] px-4 py-1.5 h-9 shadow-sm"
                           @click="handleViewTaskDetail"
                         >
                           {{ $t("taskManagement.viewExamDetails") }}
@@ -415,7 +418,7 @@
                         <!-- Refresh Button with Tooltip -->
                         <div class="relative group">
                           <MButton
-                            class="!bg-white !text-[#FF9900] !border-gray-200 hover:!bg-orange-50 hover:!border-[#FF9900] px-4 py-1.5 h-9 shadow-sm"
+                            class="!bg-white !text-[#005BC2] !border-gray-200 hover:!bg-[#F4F8FF] hover:!border-[#005BC2] px-4 py-1.5 h-9 shadow-sm"
                             @click="handleRefreshList"
                           >
                             {{ $t("taskManagement.refreshList") }}
@@ -453,7 +456,7 @@
                       <!-- Refresh Button with Tooltip -->
                       <div class="relative group">
                         <button
-                          class="px-4 py-1.5 h-9 bg-white text-[#FF9900] border border-gray-200 text-sm rounded-md hover:bg-orange-50 hover:border-[#FF9900] transition-colors font-medium shadow-sm"
+                          class="px-4 py-1.5 h-9 bg-white text-[#005BC2] border border-gray-200 text-sm rounded-md hover:bg-[#F4F8FF] hover:border-[#005BC2] transition-colors font-medium shadow-sm"
                           @click="handleRefreshList"
                         >
                           {{ $t("taskManagement.refreshList") }}
@@ -490,7 +493,7 @@
                       <!-- Refresh Button with Tooltip -->
                       <div class="relative group">
                         <button
-                          class="px-4 py-1.5 h-9 bg-white text-[#FF9900] border border-gray-200 text-sm rounded-md hover:bg-orange-50 hover:border-[#FF9900] transition-colors font-medium shadow-sm"
+                          class="px-4 py-1.5 h-9 bg-white text-[#005BC2] border border-gray-200 text-sm rounded-md hover:bg-[#F4F8FF] hover:border-[#005BC2] transition-colors font-medium shadow-sm"
                           @click="handleRefreshList"
                         >
                           {{ $t("taskManagement.refreshList") }}
@@ -518,7 +521,8 @@
                           :placeholder="$t('taskManagement.moreActions')"
                           trigger="hover"
                           placement="bottom-center"
-                          dropdown-class="w-[160px]"
+                          class="task-management-select"
+                          dropdown-class="task-management-select-dropdown w-[160px]"
                           @update:model-value="handleMoreAction"
                         />
                       </div>
@@ -530,11 +534,11 @@
                 <div class="flex-1 flex flex-col min-h-0 bg-white">
                   <!-- Blue Hint Bar for Upload Tasks -->
                   <!-- <div v-if="(isUploadTask || isFreeCodingLikeTask) && isTaskIssued" class="mx-6 mt-4 px-4 py-2.5 bg-[#E6F7FF] border border-[#91D5FF] rounded-md flex items-center gap-2">
-                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-[#1890FF] shrink-0">
+                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-[#005BC2] shrink-0">
                         <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
                         <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                      </svg>
-                     <span class="text-sm text-[#1890FF]">{{ $t('taskManagement.uploadTaskHint') }}</span>
+                     <span class="text-sm text-[#005BC2]">{{ $t('taskManagement.uploadTaskHint') }}</span>
                   </div> -->
 
                   <div
@@ -547,7 +551,7 @@
                     >
                       <div class="flex flex-col items-center gap-2">
                         <svg
-                          class="animate-spin h-8 w-8 text-[#FF9900]"
+                          class="animate-spin h-8 w-8 text-[#005BC2]"
                           fill="none"
                           viewBox="0 0 24 24"
                         >
@@ -586,7 +590,7 @@
                         >
                           <template #trigger>
                             <div
-                              class="flex items-center justify-center gap-1 cursor-pointer hover:text-[#FF9900] transition-colors"
+                              class="flex items-center justify-center gap-1 cursor-pointer hover:text-[#005BC2] transition-colors"
                             >
                               {{ column.title }}
                               <svg
@@ -663,7 +667,7 @@
                           class="px-2 py-1 rounded text-xs"
                           :class="
                             row.submissionStatus === 'submitted'
-                              ? 'bg-[#E6F7FF] text-[#1890FF]'
+                              ? 'bg-[#E6F0FF] text-[#005BC2]'
                               : 'bg-[#FFF1F0] text-[#FF4D4F]'
                           "
                         >
@@ -687,8 +691,8 @@
                           class="px-2 py-1 rounded text-xs"
                           :class="
                             row.reviewStatus === 'reviewed'
-                              ? 'bg-[#E6F7FF] text-[#1890FF]'
-                              : 'bg-[#FFF7E6] text-[#FA8C16]'
+                              ? 'bg-[#E6F0FF] text-[#005BC2]'
+                              : 'bg-[#F4F8FF] text-[#005BC2]'
                           "
                         >
                           {{
@@ -725,13 +729,13 @@
                             v-if="isAssessmentTab && row.submissionStatus === 'submitted'"
                           >
                             <button
-                              class="inline-flex h-8 min-w-[88px] shrink-0 items-center justify-center rounded-md bg-[#FF9900] px-3 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#f39000]"
+                              class="inline-flex h-8 min-w-[88px] shrink-0 items-center justify-center rounded-md bg-[#005BC2] px-3 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#004a9f]"
                               @click="handleViewAndGrade(row)"
                             >
                               {{ $t("taskManagement.reviewAndView") }}
                             </button>
                             <button
-                              class="inline-flex h-8 min-w-[88px] shrink-0 items-center justify-center rounded-md border border-[#FF9900] bg-white px-3 text-sm font-medium text-[#FF9900] whitespace-nowrap transition-colors hover:bg-[#FFF7E6]"
+                              class="inline-flex h-8 min-w-[88px] shrink-0 items-center justify-center rounded-md border border-[#005BC2] bg-white px-3 text-sm font-medium text-[#005BC2] whitespace-nowrap transition-colors hover:bg-[#F4F8FF]"
                               @click="openAssessmentActionModal(row)"
                             >
                               {{ getAssessmentActionLabel(row) }}
@@ -744,13 +748,13 @@
                             "
                           >
                             <button
-                              class="px-3 py-1 text-xs text-[#FF9900] border border-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                              class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                               @click="handleViewAndGrade(row)"
                             >
                               {{ $t("taskManagement.view") }}
                             </button>
                             <button
-                              class="px-3 py-1 text-xs text-[#FF9900] border border-[#FF9900] rounded hover:bg-[#FFF7E6] transition-colors"
+                              class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                               @click="handleReturnToRedo(row)"
                             >
                               {{ $t("taskManagement.returnToRedo") }}
@@ -851,7 +855,7 @@
                           class="w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors"
                           :class="
                             isAllSelected
-                              ? 'bg-[#FF9900] border-[#FF9900]'
+                              ? 'bg-[#005BC2] border-[#005BC2]'
                               : 'border-gray-300 bg-white'
                           "
                           @click="handleSelectAllCheckbox"
@@ -884,7 +888,7 @@
                     </div>
                     <div class="flex items-center gap-3">
                       <button
-                        class="flex items-center gap-1.5 px-4 py-1.5 text-sm text-[#FF9900] hover:text-[#e68a00] transition-colors"
+                        class="flex items-center gap-1.5 px-4 py-1.5 text-sm text-[#005BC2] hover:text-[#004a9f] transition-colors"
                         @click="handleBatchReturnToRedo"
                       >
                         <svg
@@ -1079,14 +1083,14 @@
                     <div class="flex items-center gap-5">
                       <MButton
                         type="primary"
-                        class="!h-[40px] !w-[118px] !rounded-[8px] !border-0 !bg-[#39A9FF] !px-0 !text-[16px] !font-medium !text-white hover:!bg-[#249dff]"
+                        class="!h-[40px] !w-[118px] !rounded-[8px] !border-0 !bg-[#005BC2] !px-0 !text-[16px] !font-medium !text-white hover:!bg-[#004a9f]"
                         @click="openIssueModal"
                       >
                         {{ $t("taskManagement.issueExam") }}
                       </MButton>
 
                       <MButton
-                        class="!h-[40px] !w-[118px] !rounded-[8px] !border !border-[#A8D7FF] !bg-white !px-0 !text-[16px] !font-medium !text-[#39A9FF] hover:!border-[#7EC4FF] hover:!bg-[#F3FAFF]"
+                        class="!h-[40px] !w-[118px] !rounded-[8px] !border !border-[#B8D4FF] !bg-white !px-0 !text-[16px] !font-medium !text-[#005BC2] hover:!border-[#4B8EFF] hover:!bg-[#F4F8FF]"
                         @click="handleViewTaskDetail"
                       >
                         {{ $t("taskManagement.viewExamFile") }}
@@ -1151,7 +1155,7 @@
                     <div class="flex items-center gap-[22px]">
                       <MButton
                         type="primary"
-                        class="!h-[40px] !w-[122px] !rounded-[4px] !border-0 !bg-[#FF9F14] !px-0 !text-[16px] !font-medium !text-white hover:!bg-[#f39000]"
+                        class="!h-[40px] !w-[122px] !rounded-[4px] !border-0 !bg-[#005BC2] !px-0 !text-[16px] !font-medium !text-white hover:!bg-[#004a9f]"
                         @click="openIssueModal"
                       >
                         {{ $t("taskManagement.issueTask") }}
@@ -1171,6 +1175,7 @@
           </div>
         </div>
       </div>
+    </div>
     </div>
 
     <TaskIssueModal
@@ -1337,13 +1342,13 @@
             </p>
             <div class="flex justify-center gap-4">
               <button
-                class="px-8 py-2 border border-[#FF9900] text-[#FF9900] rounded hover:bg-[#FFF7E6]"
+                class="px-8 py-2 border border-[#005BC2] text-[#005BC2] rounded hover:bg-[#F4F8FF]"
                 @click="showReturnToRedoModal = false"
               >
                 {{ $t("common.cancel") }}
               </button>
               <button
-                class="px-8 py-2 bg-[#FF9900] text-white rounded hover:bg-[#e68a00]"
+                class="px-8 py-2 bg-[#005BC2] text-white rounded hover:bg-[#004a9f]"
                 @click="confirmReturnToRedo"
               >
                 {{ $t("common.confirm") }}
@@ -1372,6 +1377,7 @@ const runtimeConfig = useRuntimeConfig();
 const taskApi = taskmanagementcenterApi();
 const { startDistribute, withdrawExam } = cursorAdmin();
 const { ssoLogin, createAi, updateAi } = aiAdmin();
+definePageMeta({ layout: "blank" });
 const {
   parseMessageData,
   getMessageType,
@@ -1383,6 +1389,49 @@ const {
   isMessageFromIframe,
   postFileBufferToIframe,
 } = useIframeFileBridge();
+
+const taskManagementPageRef = ref<HTMLElement | null>(null);
+let taskManagementResizeObserver: ResizeObserver | null = null;
+const taskManagementLayoutWidth = ref(1360);
+
+// 沿用 teacher2 首页缩放策略：用窗口外层宽度作为参考，避免浏览器缩放时频繁切版。
+const getTaskManagementLayoutWidth = () => {
+  if (typeof window === "undefined") {
+    return 1360;
+  }
+
+  const clientWidth = document.documentElement?.clientWidth || 0;
+  const pageClientWidth = taskManagementPageRef.value?.clientWidth || 0;
+  const outerWidth = window.outerWidth || 0;
+  const innerWidth = window.innerWidth || 0;
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360;
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter((width) => width > 0);
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth;
+  const boundedWidth = Math.min(referenceWidth, visibleWidth);
+
+  return Math.max(1280, Math.round(boundedWidth));
+};
+
+const syncTaskManagementLayoutWidth = () => {
+  taskManagementLayoutWidth.value = getTaskManagementLayoutWidth();
+};
+
+const taskManagementShellWidth = computed(() => {
+  if (taskManagementLayoutWidth.value <= 1700) {
+    return `${Math.max(1280, Math.round(taskManagementLayoutWidth.value))}px`;
+  }
+
+  return `${Math.min(
+    1920,
+    Math.max(1280, Math.round(taskManagementLayoutWidth.value * 0.9))
+  )}px`;
+});
+
+const taskManagementAdaptiveStyle = computed(() => ({
+  "--task-management-shell-width": taskManagementShellWidth.value,
+}));
 
 // --- Filter Data & State ---
 const filters = ref({
@@ -3667,14 +3716,21 @@ const handleAssessmentIssueSubmit = async (data: {
   examDuration: number;
 }) => {
   try {
-    const payload = assessmentIssueEvaluationIds.value.length
-      ? {
-          ...data,
-          evaluationIds: assessmentIssueEvaluationIds.value,
-        }
-      : data;
+    if (assessmentIssueMode.value === "redistribute") {
+      await taskApi.bindEvaluation({
+        ...data,
+        evaluationIds: assessmentIssueEvaluationIds.value,
+      });
+    } else {
+      const payload = assessmentIssueEvaluationIds.value.length
+        ? {
+            ...data,
+            evaluationIds: assessmentIssueEvaluationIds.value,
+          }
+        : data;
 
-    await startDistribute(payload);
+      await startDistribute(payload);
+    }
     showAssessmentIssueModal.value = false;
     const successMessage =
       assessmentIssueMode.value === "returnToRedo"
@@ -3688,7 +3744,6 @@ const handleAssessmentIssueSubmit = async (data: {
     await fetchEvaluationList();
   } catch (error) {
     console.error("下发测评失败:", error);
-    ElMessage.error("下发测评失败");
   }
 };
 
@@ -3767,18 +3822,223 @@ const handleBatchReturnToRedo = async () => {
 
 // 初始化
 onMounted(async () => {
+  syncTaskManagementLayoutWidth();
+  window.addEventListener("resize", syncTaskManagementLayoutWidth);
+  window.visualViewport?.addEventListener("resize", syncTaskManagementLayoutWidth);
+  if (window.ResizeObserver && taskManagementPageRef.value) {
+    taskManagementResizeObserver = new window.ResizeObserver(() => {
+      syncTaskManagementLayoutWidth();
+    });
+    taskManagementResizeObserver.observe(taskManagementPageRef.value);
+  }
+
   await fetchChapterData();
   await fetchCorrectTaskList();
   window.addEventListener("message", handleTaskAiIframeMessage);
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("resize", syncTaskManagementLayoutWidth);
+  window.visualViewport?.removeEventListener("resize", syncTaskManagementLayoutWidth);
+  taskManagementResizeObserver?.disconnect();
+  taskManagementResizeObserver = null;
   window.removeEventListener("message", handleTaskAiIframeMessage);
 });
 </script>
 
 <style scoped>
-/* Ensure the page takes full height of its container if setup in a layout */
+.task-management-page {
+  width: 100%;
+  min-width: 1280px;
+  min-height: 100vh;
+  overflow-x: auto;
+  overflow-y: auto;
+  background: #f8f9fa;
+  color: #122b49;
+}
+
+.task-management-shell {
+  width: var(--task-management-shell-width);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 0 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-management-breadcrumb-row {
+  min-height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(15, 42, 76, 0.04);
+}
+
+.task-management-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.task-management-breadcrumb__link {
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.task-management-breadcrumb__link:hover {
+  color: #005bc2;
+}
+
+.task-management-breadcrumb__separator {
+  color: #9ca3af;
+}
+
+.task-management-breadcrumb__current {
+  color: #122b49;
+  font-weight: 600;
+}
+
+.task-pending-panel,
+.task-management-panel {
+  background: #eef4fb;
+  border: 1px solid rgba(184, 212, 255, 0.6);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(15, 42, 76, 0.06);
+}
+
+.task-pending-panel {
+  padding: 16px 20px;
+}
+
+.task-management-panel {
+  flex: 1;
+  min-height: calc(100vh - 112px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.task-management-filter-row {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.task-management-filter-row__main {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 1700px) {
+  .task-management-shell {
+    padding: 24px 8px 28px;
+  }
+
+  .task-management-panel {
+    min-height: calc(100vh - 108px);
+  }
+}
+
+@media (max-width: 1500px) {
+  .task-management-shell {
+    padding: 20px 8px 24px;
+    gap: 10px;
+  }
+
+  .task-management-breadcrumb-row {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  .task-management-filter-row {
+    padding: 14px 18px;
+  }
+
+  .task-management-filter-row__main {
+    gap: 14px;
+  }
+
+  .task-management-panel {
+    min-height: calc(100vh - 94px);
+  }
+}
+
+.task-management-select :deep(.hover\:border-\[\#FF9900\]:hover) {
+  border-color: #005bc2;
+}
+
+.task-management-select :deep(.border-\[\#FF9900\]) {
+  border-color: #005bc2;
+}
+
+.task-management-select :deep(.ring-\[\#FF9900\]\/20) {
+  --tw-ring-color: rgba(0, 91, 194, 0.2);
+}
+
+:global(.task-management-select-dropdown [class~="text-[#FF9900]"]) {
+  color: #005bc2 !important;
+}
+
+:global(.task-management-select-dropdown [class~="bg-[#FF9900]/10"]) {
+  background-color: rgba(0, 91, 194, 0.1) !important;
+}
+
+:global(.task-management-select-dropdown [class~="hover:bg-[#FF9900]/10"]:hover) {
+  background-color: rgba(0, 91, 194, 0.1) !important;
+}
+
+:global(.task-management-select-dropdown [class~="hover:text-[#FF9900]"]:hover) {
+  color: #005bc2 !important;
+}
+
+:global(.task-management-select-dropdown input[class~="focus:border-[#FF9900]"]:focus) {
+  border-color: #005bc2 !important;
+}
+
+.task-management-page :deep([class*="text-[#FF9900]"]) {
+  color: #005bc2 !important;
+}
+
+.task-management-page :deep([class*="bg-[#FF9900]"]) {
+  background-color: #005bc2 !important;
+}
+
+.task-management-page :deep([class*="border-[#FF9900]"]) {
+  border-color: #005bc2 !important;
+}
+
+.task-management-page :deep([class*="hover:text-[#FF9900]"]:hover) {
+  color: #005bc2 !important;
+}
+
+.task-management-page :deep([class*="hover:border-[#FF9900]"]:hover) {
+  border-color: #005bc2 !important;
+}
+
+.task-management-page :deep([class*="hover:bg-[#FFF7E6]"]:hover),
+.task-management-page :deep([class*="hover:bg-orange-50"]:hover) {
+  background-color: #f4f8ff !important;
+}
+
+.task-management-page :deep([class*="hover:bg-[#e68a00]"]:hover),
+.task-management-page :deep([class*="hover:bg-[#f39000]"]:hover) {
+  background-color: #004a9f !important;
+}
 
 /* 任务学生列表：表头固定，内容滚动 */
 .task-student-table {
@@ -3899,7 +4159,7 @@ onBeforeUnmount(() => {
   width: 36px;
   height: 36px;
   border: 3px solid #f3f3f3;
-  border-top-color: #ff9900;
+  border-top-color: #005bc2;
   border-radius: 50%;
   animation: task-iframe-spin 0.8s linear infinite;
 }

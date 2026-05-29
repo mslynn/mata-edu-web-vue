@@ -16,6 +16,9 @@
 
       <div class="sidebar-shell-main">
         <div class="sidebar-shell-content">
+          <StudentEvaluationNoticeBridge v-if="shouldShowStudentNoticeBridge" />
+          <StudentEvaluationCountdownFloating v-if="shouldShowStudentNoticeBridge" />
+          <StudentBackToClassroom />
           <slot />
         </div>
       </div>
@@ -36,6 +39,17 @@ const pageOwnedSidebarPaths = new Set([
 ]);
 
 const pageOwnsSidebar = computed(() => pageOwnedSidebarPaths.has(route.path));
+const shouldShowStudentNoticeBridge = computed(() => {
+  if (route.path === "/student/classroom") {
+    return false;
+  }
+
+  return (
+    route.path.startsWith("/student") ||
+    route.path === "/system/study" ||
+    route.path === "/system/event"
+  );
+});
 
 const getSidebarLayoutWidth = () => {
   if (typeof window === "undefined") {

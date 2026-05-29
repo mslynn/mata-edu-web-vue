@@ -13,15 +13,15 @@
     </div>
 
     <!-- 顶部导航 -->
-    <div class="detail-header flex items-center gap-4 px-6 py-4 bg-white">
-      <button class="back-btn" @click="goBack">
+    <div class="detail-header flex items-center gap-3 px-6 py-4 bg-white border-b border-gray-100">
+      <button class="back-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#F4F8FF]" @click="goBack">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
-      <div class="breadcrumb text-sm text-gray-500">
-        <span class="cursor-pointer hover:text-[#FF9900]" @click="goBack">{{ $t('growth.teacherCommunity') }}</span>
-        <span class="mx-2">></span>
+      <div class="breadcrumb flex items-center text-sm text-gray-500">
+        <span class="cursor-pointer transition-colors hover:text-[#005BC2]" @click="goBack">{{ $t('growth.teacherCommunity') }}</span>
+        <span class="mx-2 text-gray-300">/</span>
         <span class="text-gray-800">{{ topicDetail.title }}</span>
       </div>
     </div>
@@ -47,17 +47,31 @@
               <span>{{ topicDetail.date }}</span>
             </div>
             <div class="flex items-center gap-4">
-              <button class="flex items-center gap-1 text-gray-400 hover:text-[#FF9900]" @click="handleLike">
+              <button class="topic-action-btn flex items-center gap-1 text-gray-400" @click="handleLike">
                
-                <img :src="topicDetail.isLiked ? dianzhanActiveIcon : dianzhanIcon" class="w-5 h-5" alt="" />
-                <span :class="{ 'text-[#FF9900]': topicDetail.isLiked }">{{ topicDetail.likes }}</span>
+                <svg class="w-5 h-5" :class="{ 'text-[#005BC2]': topicDetail.isLiked }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    v-if="topicDetail.isLiked"
+                    fill="currentColor"
+                    stroke="none"
+                    d="M9 10V19H5.5A1.5 1.5 0 0 1 4 17.5v-6A1.5 1.5 0 0 1 5.5 10H9Zm2.5 9H17.2a2.5 2.5 0 0 0 2.44-1.95l1.16-5A2.5 2.5 0 0 0 18.36 9H14V5.5A1.5 1.5 0 0 0 12.5 4a1 1 0 0 0-.9.56L9 10v9h2.5Z"
+                  />
+                  <path
+                    v-else
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M9 10V19H5.5A1.5 1.5 0 0 1 4 17.5v-6A1.5 1.5 0 0 1 5.5 10H9Zm2.5 9H17.2a2.5 2.5 0 0 0 2.44-1.95l1.16-5A2.5 2.5 0 0 0 18.36 9H14V5.5A1.5 1.5 0 0 0 12.5 4a1 1 0 0 0-.9.56L9 10v9h2.5Z"
+                  />
+                </svg>
+                <span :class="{ 'text-[#005BC2]': topicDetail.isLiked }">{{ topicDetail.likes }}</span>
               </button>
-              <button class="flex items-center gap-1 text-gray-400 hover:text-[#FF9900]" @click="handleCollect">
-                <svg class="w-5 h-5" :class="{ 'text-[#FF9900]': topicDetail.isCollected }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button class="topic-action-btn flex items-center gap-1 text-gray-400" @click="handleCollect">
+                <svg class="w-5 h-5" :class="{ 'text-[#005BC2]': topicDetail.isCollected }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path v-if="topicDetail.isCollected" fill="currentColor" stroke="none" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
                   <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
                 </svg>
-                <span :class="{ 'text-[#FF9900]': topicDetail.isCollected }">{{ topicDetail.collects }}</span>
+                <span :class="{ 'text-[#005BC2]': topicDetail.isCollected }">{{ topicDetail.collects }}</span>
               </button>
               <div class="flex items-center gap-1 text-gray-400">
                 <img :src="pinlunIcon" class="w-5 h-5" alt="" />
@@ -73,12 +87,12 @@
               <textarea 
                 v-model="commentContent"
                 :placeholder="$t('growth.commentPlaceholder')"
-                class="flex-1 border border-gray-200 rounded-lg p-3 text-sm outline-none focus:border-[#FF9900] resize-none"
+                class="topic-textarea flex-1 border border-gray-200 rounded-lg p-3 text-sm outline-none resize-none"
                 rows="3"
                 maxlength="1500"
               ></textarea>
               <button 
-                class="self-end px-6 py-2 bg-[#FF9900] text-white text-sm rounded hover:bg-[#E68A00] transition-colors disabled:opacity-50"
+                class="topic-primary-btn self-end px-6 py-2 text-white text-sm rounded transition-colors disabled:opacity-50"
                 :disabled="!commentContent.trim() || submitting"
                 @click="handleComment"
               >
@@ -106,11 +120,25 @@
                       <span>{{ comment.date }}</span>
                     </div>
                     <div class="flex items-center gap-4">
-                      <button class="flex items-center gap-1 hover:text-[#FF9900]" @click="handleCommentLike(comment)">
-                        <img :src="comment.isLiked ? dianzhanActiveIcon : dianzhanIcon" class="w-4 h-4" alt="" />
-                        <span :class="{ 'text-[#FF9900]': comment.isLiked }">{{ comment.likes }}</span>
+                      <button class="topic-action-btn flex items-center gap-1" @click="handleCommentLike(comment)">
+                        <svg class="w-4 h-4" :class="{ 'text-[#005BC2]': comment.isLiked }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            v-if="comment.isLiked"
+                            fill="currentColor"
+                            stroke="none"
+                            d="M9 10V19H5.5A1.5 1.5 0 0 1 4 17.5v-6A1.5 1.5 0 0 1 5.5 10H9Zm2.5 9H17.2a2.5 2.5 0 0 0 2.44-1.95l1.16-5A2.5 2.5 0 0 0 18.36 9H14V5.5A1.5 1.5 0 0 0 12.5 4a1 1 0 0 0-.9.56L9 10v9h2.5Z"
+                          />
+                          <path
+                            v-else
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.5"
+                            d="M9 10V19H5.5A1.5 1.5 0 0 1 4 17.5v-6A1.5 1.5 0 0 1 5.5 10H9Zm2.5 9H17.2a2.5 2.5 0 0 0 2.44-1.95l1.16-5A2.5 2.5 0 0 0 18.36 9H14V5.5A1.5 1.5 0 0 0 12.5 4a1 1 0 0 0-.9.56L9 10v9h2.5Z"
+                          />
+                        </svg>
+                        <span :class="{ 'text-[#005BC2]': comment.isLiked }">{{ comment.likes }}</span>
                       </button>
-                      <button class="flex items-center gap-1 hover:text-[#FF9900]" @click="handleReplyClick(comment)">
+                      <button class="topic-action-btn flex items-center gap-1" @click="handleReplyClick(comment)">
                         <img :src="pinlunIcon" class="w-4 h-4" alt="" />
                         <span>{{ $t('growth.reply') }}</span>
                       </button>
@@ -122,10 +150,10 @@
                   
                   <!-- 回复输入框 -->
                   <div v-if="replyingTo?.id === comment.id" class="mt-3 p-3 bg-gray-50 rounded-lg">
-                    <textarea v-model="replyContent" :placeholder="'回复 ' + comment.author" class="w-full border border-gray-200 rounded-lg p-2 text-sm outline-none focus:border-[#FF9900] resize-none" rows="2" maxlength="1500"></textarea>
+                    <textarea v-model="replyContent" :placeholder="'回复 ' + comment.author" class="topic-textarea w-full border border-gray-200 rounded-lg p-2 text-sm outline-none resize-none" rows="2" maxlength="1500"></textarea>
                     <div class="flex items-center justify-end gap-2 mt-2">
                       <button class="px-3 py-1 text-sm text-gray-500 hover:text-gray-700" @click="cancelReply">{{ $t('common.cancel') }}</button>
-                      <button class="px-3 py-1 bg-[#FF9900] text-white text-sm rounded hover:bg-[#E68A00] disabled:opacity-50" :disabled="!replyContent.trim() || submitting" @click="handleReply">{{ $t('growth.reply') }}</button>
+                      <button class="topic-primary-btn px-3 py-1 text-white text-sm rounded disabled:opacity-50" :disabled="!replyContent.trim() || submitting" @click="handleReply">{{ $t('growth.reply') }}</button>
                     </div>
                   </div>
 
@@ -166,8 +194,6 @@
 import { ref, onMounted } from 'vue'
 import { growthAdmin } from '~/composables/api/growth'
 
-import dianzhanIcon from '~/assets/images/dianzhan.png'
-import dianzhanActiveIcon from '~/assets/images/dianzhan_yes.png' // TODO: 替换为高亮图片
 import pinlunIcon from '~/assets/images/pinlun.png'
 
 definePageMeta({
@@ -443,25 +469,44 @@ onMounted(() => {
 
 <style scoped>
 .topic-detail-page {
+  --topic-primary: #005bc2;
+  --topic-primary-hover: #004a9f;
+  --topic-primary-soft: #f4f8ff;
+
   height: calc(100vh - 70px);
   overflow: hidden;
 }
 
 .back-btn {
-  width: 69px;
-  height: 50px;
-  background: #FF9900;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
+  color: #4b5563;
   border: none;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .back-btn:hover {
-  background: #E68A00;
+  color: var(--topic-primary);
+}
+
+.topic-action-btn {
+  transition: color 0.2s ease;
+}
+
+.topic-action-btn:hover {
+  color: var(--topic-primary);
+}
+
+.topic-textarea:focus {
+  border-color: var(--topic-primary);
+}
+
+.topic-primary-btn {
+  background: var(--topic-primary);
+  transition: background-color 0.2s ease;
+}
+
+.topic-primary-btn:hover:not(:disabled) {
+  background: var(--topic-primary-hover);
 }
 
 .content-wrapper {

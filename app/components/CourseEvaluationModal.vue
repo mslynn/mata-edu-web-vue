@@ -326,7 +326,7 @@ const handleGradingClassSelect = async (option: { value: string; label: string }
 }
 
 .distribute-text {
-  color: #FF6B6B;
+  color: #005bc2;
   font-size: 13px;
   margin-left: 8px;
 }
@@ -335,7 +335,7 @@ const handleGradingClassSelect = async (option: { value: string; label: string }
 }
 
 .distribute-text.partial {
-  color: #fa8c16;
+  color: #005bc2;
 }
 
 .hover-actions {
@@ -365,15 +365,15 @@ const handleGradingClassSelect = async (option: { value: string; label: string }
 .hover-btn {
   padding: 6px 16px;
   background: white;
-  border: 1px solid #FF9900;
+  border: 1px solid #005bc2;
   border-radius: 20px;
-  color: #FF9900;
+  color: #005bc2;
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
 }
 .hover-btn:hover {
-  background: #FFF7E6;
+  background: #f4f8ff;
 }
 .hover-btn.disabled {
   border-color: #ddd;

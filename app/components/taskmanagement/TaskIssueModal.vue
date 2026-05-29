@@ -51,33 +51,33 @@
     <!-- Custom Footer -->
     <template #footer>
       <div class="flex items-center justify-center gap-6 w-full px-4 pb-2">
-        <!-- Free Coding: Orange theme buttons -->
+        <!-- Free Coding: teacher2 蓝色主题按钮 -->
         <template v-if="isFreeCoding">
           <MButton 
             type="primary"
-            class="!bg-[#FF9900] !text-white hover:!bg-[#e68a00] px-8 py-2.5 min-w-[140px] shadow-lg shadow-orange-500/20"
+            class="!bg-[#005BC2] !text-white hover:!bg-[#004a9f] px-8 py-2.5 min-w-[140px] shadow-lg shadow-blue-500/20"
             @click="handleGroup"
           >
             {{ $t('taskManagement.sendToGroup') }}
           </MButton>
           <MButton 
-            class="!bg-white !text-[#FF9900] border !border-[#FF9900] hover:!bg-orange-50 px-8 py-2.5 min-w-[140px]"
+            class="!bg-white !text-[#005BC2] border !border-[#005BC2] hover:!bg-[#F4F8FF] px-8 py-2.5 min-w-[140px]"
             @click="handleStudent"
           >
             {{ $t('taskManagement.sendToStudent') }}
           </MButton>
         </template>
-        <!-- Default: Orange buttons -->
+        <!-- Default: teacher2 蓝色主题按钮 -->
         <template v-else>
           <MButton 
-            class="!bg-white !text-[#FF9900] border !border-[#FF9900] hover:!bg-orange-50 px-8 py-2.5 min-w-[140px]"
+            class="!bg-white !text-[#005BC2] border !border-[#005BC2] hover:!bg-[#F4F8FF] px-8 py-2.5 min-w-[140px]"
             @click="handleGroup"
           >
             {{ $t('taskManagement.sendToGroup') }}
           </MButton>
           <MButton 
             type="primary"
-            class="!bg-[#FF9900] !text-white hover:!bg-[#e68a00] px-8 py-2.5 min-w-[140px] shadow-lg shadow-orange-500/20"
+            class="!bg-[#005BC2] !text-white hover:!bg-[#004a9f] px-8 py-2.5 min-w-[140px] shadow-lg shadow-blue-500/20"
             @click="handleStudent"
           >
             {{ $t('taskManagement.sendToStudent') }}
@@ -143,6 +143,6 @@ const handleStudent = () => {
 <style scoped>
 /* Customize radio accent color just in case tailwind class doesn't catch all browsers */
 input[type="radio"] {
-  accent-color: #FF9900;
+  accent-color: #005BC2;
 }
 </style>

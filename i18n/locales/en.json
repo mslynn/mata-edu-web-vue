@@ -433,6 +433,7 @@
     "and": "and",
     "applyTrialAccount": "Apply for a trial account",
     "campusLogin": "Account login",
+    "childrenPrivacyPolicy": "“Children’s Privacy Policy”",
     "classCodeLogin": "Class code login",
     "classCodePasswordTip": "Please enter the class code and password",
     "codeSendFailed": "Failed to send verification code",
@@ -2511,6 +2512,7 @@
   },
   "sidebar": {
     "home": "Home",
+    "accountManagement": "Account Management",
     "classManagement": "Class Management",
     "courseCenter": "Course Center",
     "toolCenter": "Matatalab Tool Center",

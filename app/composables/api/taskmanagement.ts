@@ -432,7 +432,7 @@ export const taskmanagementcenterApi = () => {
     examDate?: string;
     examTime?: string;
     examDuration?: number;
-    evaluationId: string[];
+    evaluationIds: string[];
   }) => {
     try {
       const response = await http.post("/system/evaluation/redo", data);

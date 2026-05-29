@@ -1,14 +1,14 @@
 <template>
   <Teleport to="body">
     <Transition name="task-answer-fade">
-      <div v-if="modelValue" class="task-answer-overlay">
-        <button class="task-answer-close" @click="closeModal" aria-label="关闭">
-          <svg class="task-answer-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-
+      <div v-if="modelValue" class="task-answer-overlay" @click.self="closeModal">
         <div class="task-answer-panel">
+          <button class="task-answer-close" @click="closeModal" aria-label="关闭">
+            <svg class="task-answer-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
           <header class="task-answer-header">
             <h2 class="task-answer-title">{{ displayTitle }}</h2>
             <div v-if="showStudentMeta" class="task-answer-student-meta">
@@ -21,7 +21,7 @@
                   :model-value="studentScoreStars"
                   :size="18"
                   :gap="2"
-                  fill-color="#f7b84b"
+                  fill-color="#4b8eff"
                   empty-color="#d5dbe3"
                   readonly
                 />
@@ -51,7 +51,26 @@
                   >
                     {{ question.score }}分
                   </span>
+                  <span
+                    v-if="readonly"
+                    class="task-answer-review-badge"
+                    :class="`is-${getQuestionReviewState(question)}`"
+                  >
+                    {{ getQuestionReviewLabel(question) }}
+                  </span>
                 </h3>
+                <div
+                  v-else-if="readonly"
+                  class="task-answer-blank-review-head"
+                >
+                  <span class="task-answer-blank-review-index">{{ index + 1 }}.</span>
+                  <span
+                    class="task-answer-review-badge"
+                    :class="`is-${getQuestionReviewState(question)}`"
+                  >
+                    {{ getQuestionReviewLabel(question) }}
+                  </span>
+                </div>
                 <div v-if="question.imageUrl" class="task-answer-question-image-wrap">
                   <img :src="question.imageUrl" class="task-answer-question-image" alt="题目图片" />
                 </div>
@@ -64,10 +83,12 @@
                     v-for="option in question.options"
                     :key="option.id"
                     class="task-answer-option-item"
+                    :class="readonly ? getOptionReviewClass(question, option) : ''"
                   >
                     <input
                       v-model="singleAnswers[question.id]"
                       class="task-answer-input"
+                      :class="readonly ? getOptionInputReviewClass(question, option) : ''"
                       type="radio"
                       :name="`single_${question.id}`"
                       :value="option.id"
@@ -91,10 +112,12 @@
                     v-for="option in question.options"
                     :key="option.id"
                     class="task-answer-option-item"
+                    :class="readonly ? getOptionReviewClass(question, option) : ''"
                   >
                     <input
                       v-model="multipleAnswers[question.id]"
                       class="task-answer-input"
+                      :class="readonly ? getOptionInputReviewClass(question, option) : ''"
                       type="checkbox"
                       :value="option.id"
                       :disabled="readonly"
@@ -123,6 +146,7 @@
                       v-if="part.blankIndex"
                       v-model="ensureBlankAnswers(question.id)[part.blankIndex]"
                       class="task-answer-blank-inline-input"
+                      :class="readonly ? getBlankReviewClass(question, part.blankIndex) : ''"
                       type="text"
                       :placeholder="`第${part.blankIndex}空`"
                       :readonly="readonly"
@@ -155,7 +179,7 @@
                     />
                   </svg>
 
-                  <div class="task-answer-connect-columns">
+                    <div class="task-answer-connect-columns">
                     <div class="task-answer-connect-column">
                       <div
                         v-for="source in getSourceOptions(question)"
@@ -249,6 +273,59 @@
                     </div>
                   </div>
                 </div>
+
+                <div
+                  v-if="readonly && question.type === 'connect'"
+                  class="task-answer-connect-review"
+                >
+                  <div
+                    v-for="source in getSourceOptions(question)"
+                    :key="`connect_review_${question.id}_${source.id}`"
+                    class="task-answer-connect-review-row"
+                    :class="isConnectPairCorrect(question, source.id) ? 'is-correct' : 'is-wrong'"
+                  >
+                    <span class="task-answer-connect-review-pair">
+                      {{ getConnectDisplayLabel(question, source) }} → {{ getStudentConnectTargetLabel(question, source.id) }}
+                    </span>
+                    <span class="task-answer-connect-review-state">
+                      {{ isConnectPairCorrect(question, source.id) ? '正确' : '错误' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div v-if="readonly" class="task-answer-analysis-toggle-row">
+                  <button
+                    class="task-answer-analysis-toggle"
+                    type="button"
+                    @click="toggleAnalysis(question.id)"
+                  >
+                    {{ isAnalysisExpanded(question.id) ? '收起解析' : '答案解析' }}
+                  </button>
+                </div>
+
+                <Transition name="task-answer-slide">
+                  <div
+                    v-if="readonly && isAnalysisExpanded(question.id)"
+                    class="task-answer-analysis-card"
+                  >
+                    <div class="task-answer-analysis-line">
+                      <span class="task-answer-analysis-label">你的答案：</span>
+                      <span class="task-answer-analysis-value">{{ getStudentAnswerText(question) }}</span>
+                    </div>
+                    <div class="task-answer-analysis-line">
+                      <span class="task-answer-analysis-label">正确答案：</span>
+                      <span class="task-answer-analysis-value task-answer-analysis-value--correct">
+                        {{ getCorrectAnswerText(question) }}
+                      </span>
+                    </div>
+                    <div class="task-answer-analysis-line">
+                      <span class="task-answer-analysis-label">解析：</span>
+                      <span class="task-answer-analysis-value">
+                        {{ getQuestionAnalysisText(question) || '暂无解析' }}
+                      </span>
+                    </div>
+                  </div>
+                </Transition>
               </section>
             </div>
 
@@ -358,6 +435,7 @@ const loading = ref(false);
 const submitting = ref(false);
 const detailData = ref<any>(null);
 const questions = ref<QuestionItem[]>([]);
+const expandedAnalysis = ref<string[]>([]);
 const singleAnswers = reactive<Record<string, string>>({});
 const multipleAnswers = reactive<Record<string, string[]>>({});
 const blankAnswers = reactive<Record<string, Record<number, string>>>({});
@@ -454,6 +532,10 @@ const normalizeQuestionScore = (value: any): number | null => {
   return score;
 };
 
+const normalizeCompareText = (value: any) => {
+  return String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+};
+
 const normalizeQuestions = (data: any): QuestionItem[] => {
   const list = Array.isArray(data?.questions) ? data.questions : [];
   return list
@@ -490,6 +572,17 @@ const clearAnswerState = () => {
   clearRecord(blankAnswers);
   clearRecord(connectAnswers);
 };
+
+const toggleAnalysis = (questionId: string) => {
+  const index = expandedAnalysis.value.indexOf(questionId);
+  if (index >= 0) {
+    expandedAnalysis.value.splice(index, 1);
+    return;
+  }
+  expandedAnalysis.value.push(questionId);
+};
+
+const isAnalysisExpanded = (questionId: string) => expandedAnalysis.value.includes(questionId);
 
 const fillAnswerStateFromDetail = () => {
   clearAnswerState();
@@ -594,6 +687,206 @@ const showStudentMeta = computed(() => {
   }
   return props.readonly || !!studentDisplayName.value || studentScoreStars.value > 0;
 });
+
+const getOptionCandidateIds = (question: QuestionItem, option: QuestionOption) => {
+  const optionIndex = question.options.findIndex((item) => item.id === option.id);
+  const rawOption =
+    optionIndex >= 0 && Array.isArray(question.raw?.options)
+      ? question.raw.options[optionIndex]
+      : null;
+
+  return [
+    option.id,
+    rawOption?.optionId,
+    rawOption?.id,
+    rawOption?.tempId,
+    rawOption?.optionTempId,
+  ]
+    .filter(Boolean)
+    .map((entry: any) => String(entry));
+};
+
+const findOptionByAnyId = (question: QuestionItem, value: any) => {
+  const targetId = firstIdString(value);
+  if (!targetId) return null;
+
+  for (const option of question.options) {
+    if (getOptionCandidateIds(question, option).includes(targetId)) {
+      return option;
+    }
+  }
+
+  return question.options.find((option) => option.id === targetId) || null;
+};
+
+const getCorrectOptionIds = (question: QuestionItem) => {
+  const answers = Array.isArray(question.raw?.answers) ? question.raw.answers : [];
+  return answers
+    .map((answer: any) => findOptionByAnyId(question, answer?.optionTempId || answer?.optionId)?.id || "")
+    .filter(Boolean);
+};
+
+const getSelectedOptionIds = (question: QuestionItem) => {
+  if (question.type === "single" || question.type === "judge") {
+    const id = firstIdString(singleAnswers[question.id]);
+    return id ? [id] : [];
+  }
+
+  if (question.type === "multiple") {
+    return ensureMultipleAnswers(question.id).map((item) => firstIdString(item)).filter(Boolean);
+  }
+
+  return [];
+};
+
+const isOptionCorrect = (question: QuestionItem, option: QuestionOption) => {
+  return getCorrectOptionIds(question).includes(option.id);
+};
+
+const isOptionSelected = (question: QuestionItem, option: QuestionOption) => {
+  return getSelectedOptionIds(question).includes(option.id);
+};
+
+const getOptionReviewClass = (question: QuestionItem, option: QuestionOption) => {
+  if (!props.readonly) return "";
+  if (isOptionCorrect(question, option)) return "is-review-correct";
+  if (isOptionSelected(question, option)) return "is-review-wrong";
+  return "";
+};
+
+const getOptionInputReviewClass = (question: QuestionItem, option: QuestionOption) => {
+  if (!props.readonly) return "";
+  if (isOptionCorrect(question, option)) return "is-review-correct";
+  if (isOptionSelected(question, option)) return "is-review-wrong";
+  return "is-review-default";
+};
+
+const getCorrectBlankAnswers = (question: QuestionItem, blankIndex: number) => {
+  const answers = Array.isArray(question.raw?.answers) ? question.raw.answers : [];
+  return answers
+    .filter((answer: any) => Number(answer?.blankIndex) === blankIndex)
+    .map((answer: any) => String(answer?.blankText ?? "").trim())
+    .filter(Boolean);
+};
+
+const isBlankCorrect = (question: QuestionItem, blankIndex: number) => {
+  const currentValue = normalizeCompareText(ensureBlankAnswers(question.id)[blankIndex]);
+  if (!currentValue) return false;
+  return getCorrectBlankAnswers(question, blankIndex).some(
+    (answer) => normalizeCompareText(answer) === currentValue
+  );
+};
+
+const getBlankReviewClass = (question: QuestionItem, blankIndex: number | null) => {
+  if (!props.readonly || !blankIndex) return "";
+  const currentValue = normalizeCompareText(ensureBlankAnswers(question.id)[blankIndex]);
+  if (!currentValue) return "is-review-empty";
+  return isBlankCorrect(question, blankIndex) ? "is-review-correct" : "is-review-wrong";
+};
+
+const getCorrectConnectAnswerMap = (question: QuestionItem) => {
+  const answers = Array.isArray(question.raw?.answers) ? question.raw.answers : [];
+  return answers.reduce<Record<string, string>>((result, answer: any) => {
+    const sourceId = findOptionByAnyId(question, answer?.optionTempId)?.id || "";
+    const targetId = findOptionByAnyId(question, answer?.matchOptionTempId)?.id || "";
+    if (sourceId && targetId) {
+      result[sourceId] = targetId;
+    }
+    return result;
+  }, {});
+};
+
+const isConnectPairCorrect = (question: QuestionItem, sourceId: string) => {
+  const currentTargetId = firstIdString(getConnectAnswerMap(question.id)[sourceId]);
+  const correctTargetId = firstIdString(getCorrectConnectAnswerMap(question)[sourceId]);
+  return !!currentTargetId && currentTargetId === correctTargetId;
+};
+
+const hasQuestionAnswered = (question: QuestionItem) => {
+  if (question.type === "single" || question.type === "judge" || question.type === "multiple") {
+    return getSelectedOptionIds(question).length > 0;
+  }
+
+  if (question.type === "blank") {
+    return Object.values(ensureBlankAnswers(question.id)).some((value) => !!String(value ?? "").trim());
+  }
+
+  return Object.keys(getConnectAnswerMap(question.id)).length > 0;
+};
+
+const isQuestionCorrect = (question: QuestionItem) => {
+  if (!hasQuestionAnswered(question)) return false;
+
+  if (question.type === "single" || question.type === "judge" || question.type === "multiple") {
+    const selectedIds = [...getSelectedOptionIds(question)].sort();
+    const correctIds = [...getCorrectOptionIds(question)].sort();
+    return selectedIds.length === correctIds.length && selectedIds.every((item, index) => item === correctIds[index]);
+  }
+
+  if (question.type === "blank") {
+    for (let blankIndex = 1; blankIndex <= question.blankCount; blankIndex += 1) {
+      if (!isBlankCorrect(question, blankIndex)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  const sourceOptions = getSourceOptions(question);
+  if (!sourceOptions.length) return false;
+  return sourceOptions.every((source) => isConnectPairCorrect(question, source.id));
+};
+
+const getQuestionReviewState = (question: QuestionItem) => {
+  if (!hasQuestionAnswered(question)) return "unanswered";
+  return isQuestionCorrect(question) ? "correct" : "wrong";
+};
+
+const getQuestionReviewLabel = (question: QuestionItem) => {
+  const state = getQuestionReviewState(question);
+  if (state === "correct") return "回答正确";
+  if (state === "wrong") return "回答错误";
+  return "未作答";
+};
+
+const getQuestionAnalysisText = (question: QuestionItem) => {
+  return firstNonEmptyString(
+    question.raw?.analysis,
+    question.raw?.answerAnalysis,
+    question.raw?.analysisText,
+    question.raw?.answerExplain
+  );
+};
+
+const getStudentConnectTargetLabel = (question: QuestionItem, sourceId: string) => {
+  const targetId = firstIdString(getConnectAnswerMap(question.id)[sourceId]);
+  if (!targetId) return "未作答";
+  const targetOption = question.options.find((option) => option.id === targetId);
+  return targetOption ? getConnectDisplayLabel(question, targetOption) : "未作答";
+};
+
+const getStudentAnswerText = (question: QuestionItem) => {
+  if (!hasQuestionAnswered(question)) return "未作答";
+
+  if (question.type === "single" || question.type === "judge" || question.type === "multiple") {
+    const labels = getSelectedOptionIds(question)
+      .map((optionId) => question.options.find((option) => option.id === optionId)?.label || "")
+      .filter(Boolean);
+    return labels.join("、") || "未作答";
+  }
+
+  if (question.type === "blank") {
+    return Array.from({ length: question.blankCount }, (_, index) => {
+      const blankIndex = index + 1;
+      const answer = String(ensureBlankAnswers(question.id)[blankIndex] ?? "").trim();
+      return `第${blankIndex}空：${answer || "未作答"}`;
+    }).join("；");
+  }
+
+  return getSourceOptions(question)
+    .map((source) => `${getConnectDisplayLabel(question, source)}→${getStudentConnectTargetLabel(question, source.id)}`)
+    .join("，");
+};
 
 const ensureMultipleAnswers = (questionId: string) => {
   if (!Array.isArray(multipleAnswers[questionId])) {
@@ -851,9 +1144,64 @@ const getTargetOptions = (question: QuestionItem) => {
   return question.options.slice(mid);
 };
 
+const toLowerAlphabetLabel = (index: number) => {
+  if (index < 0) return "";
+  let current = index + 1;
+  let result = "";
+  while (current > 0) {
+    current -= 1;
+    result = String.fromCharCode(97 + (current % 26)) + result;
+    current = Math.floor(current / 26);
+  }
+  return result;
+};
+
+const getConnectDisplayLabel = (question: QuestionItem, option: QuestionOption) => {
+  if (option.groupType === "source") {
+    const sourceIndex = getSourceOptions(question).findIndex((item) => item.id === option.id);
+    return sourceIndex >= 0 ? String(sourceIndex + 1) : option.label;
+  }
+
+  if (option.groupType === "target") {
+    const targetIndex = getTargetOptions(question).findIndex((item) => item.id === option.id);
+    return targetIndex >= 0 ? toLowerAlphabetLabel(targetIndex) : option.label;
+  }
+
+  return option.label;
+};
+
+const getCorrectAnswerText = (question: QuestionItem) => {
+  if (question.type === "blank") {
+    return Array.from({ length: question.blankCount }, (_, index) => {
+      const blankIndex = index + 1;
+      const answers = getCorrectBlankAnswers(question, blankIndex);
+      return `第${blankIndex}空：${answers.join(" / ") || "-"}`;
+    }).join("；");
+  }
+
+  if (question.type === "connect") {
+    const correctAnswerMap = getCorrectConnectAnswerMap(question);
+    return getSourceOptions(question)
+      .map((source) => {
+        const targetId = correctAnswerMap[source.id];
+        const targetOption = question.options.find((option) => option.id === targetId);
+        return `${getConnectDisplayLabel(question, source)}→${
+          targetOption ? getConnectDisplayLabel(question, targetOption) : "-"
+        }`;
+      })
+      .join("，");
+  }
+
+  return question.options
+    .filter((option) => isOptionCorrect(question, option))
+    .map((option) => option.label)
+    .join("、") || "-";
+};
+
 const fetchTaskDetail = async () => {
   if (!props.taskId && !props.evaluationId) return;
   loading.value = true;
+  expandedAnalysis.value = [];
   try {
     if (props.evaluationId) {
       detailData.value = await getEvaluationWithAnswers(String(props.evaluationId));
@@ -1088,45 +1436,74 @@ watch(
   opacity: 0;
 }
 
+.task-answer-slide-enter-active,
+.task-answer-slide-leave-active {
+  transition: all 0.2s ease;
+}
+
+.task-answer-slide-enter-from,
+.task-answer-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
 .task-answer-overlay {
   position: fixed;
   inset: 0;
   z-index: 1900;
   background: rgba(17, 24, 39, 0.42);
-  padding-left: 40px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .task-answer-panel {
-  width: 100%;
-  height: 100%;
+  position: relative;
+  width: min(1520px, calc(100vw - 48px));
+  height: min(920px, calc(100vh - 48px));
+  max-height: calc(100vh - 48px);
+  border-radius: 20px;
   background: #d8dde4;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
 }
 
 .task-answer-close {
   position: absolute;
-  left: 0;
-  top: 52px;
+  top: 20px;
+  left: 20px;
+  z-index: 3;
   width: 40px;
   height: 40px;
   border: none;
-  background: #ef476f;
-  color: #ffffff;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #4b5563;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.task-answer-close:hover {
+  background: #f4f8ff;
+  color: #005bc2;
+  transform: translateY(-1px);
 }
 
 .task-answer-close-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .task-answer-header {
   position: relative;
-  padding: 40px 16px 22px;
+  padding: 34px 24px 22px 76px;
   flex-shrink: 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(216, 221, 228, 0) 100%);
   border-bottom: 1px solid rgba(148, 163, 184, 0.24);
@@ -1221,12 +1598,57 @@ watch(
   height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid #ffbb66;
-  background: #fff6e8;
-  color: #ff8f00;
+  border: 1px solid #bcd4f5;
+  background: #f4f8ff;
+  color: #005bc2;
   font-size: 16px;
   font-weight: 500;
   line-height: 1;
+}
+
+.task-answer-review-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.task-answer-review-badge.is-correct {
+  background: #ecfdf3;
+  color: #039855;
+  border: 1px solid #a6f4c5;
+}
+
+.task-answer-review-badge.is-wrong {
+  background: #fef3f2;
+  color: #d92d20;
+  border: 1px solid #fecdca;
+}
+
+.task-answer-review-badge.is-unanswered {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #dbe3eb;
+}
+
+.task-answer-blank-review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.task-answer-blank-review-index {
+  color: #111827;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .task-answer-question-image-wrap {
@@ -1255,6 +1677,16 @@ watch(
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+
+.task-answer-option-item.is-review-correct {
+  background: rgba(3, 152, 85, 0.08);
+}
+
+.task-answer-option-item.is-review-wrong {
+  background: rgba(217, 45, 32, 0.08);
 }
 
 .task-answer-option-content {
@@ -1287,8 +1719,8 @@ watch(
 }
 
 .task-answer-input:checked {
-  border-color: #ff9900;
-  background: #ff9900;
+  border-color: #005bc2;
+  background: #005bc2;
 }
 
 .task-answer-input[type="radio"]::after {
@@ -1329,6 +1761,21 @@ watch(
 .task-answer-input:disabled {
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+.task-answer-input.is-review-correct {
+  border-color: #039855;
+  background: #039855;
+}
+
+.task-answer-input.is-review-wrong {
+  border-color: #d92d20;
+  background: #d92d20;
+}
+
+.task-answer-input.is-review-default {
+  border-color: #cbd5e1;
+  background: #ffffff;
 }
 
 .task-answer-option-text {
@@ -1384,7 +1831,22 @@ watch(
 }
 
 .task-answer-blank-inline-input:focus {
-  border-bottom-color: #ff9900;
+  border-bottom-color: #005bc2;
+}
+
+.task-answer-blank-inline-input.is-review-correct {
+  border-bottom-color: #039855;
+  color: #039855;
+}
+
+.task-answer-blank-inline-input.is-review-wrong {
+  border-bottom-color: #d92d20;
+  color: #d92d20;
+}
+
+.task-answer-blank-inline-input.is-review-empty {
+  border-bottom-color: #cbd5e1;
+  color: #94a3b8;
 }
 
 .task-answer-connect-board {
@@ -1406,7 +1868,7 @@ watch(
 }
 
 .task-answer-connect-line {
-  stroke: #49c06a;
+  stroke: #005bc2;
   stroke-width: 3.5;
   stroke-linecap: round;
 }
@@ -1482,14 +1944,103 @@ watch(
 }
 
 .task-answer-connect-dot.is-linked {
-  border-color: #35b769;
+  border-color: #005bc2;
 }
 
 .task-answer-connect-dot-core {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #2ea6ff;
+  background: #005bc2;
+}
+
+.task-answer-connect-review {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-answer-connect-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.task-answer-connect-review-row.is-correct {
+  background: rgba(3, 152, 85, 0.08);
+  color: #027a48;
+}
+
+.task-answer-connect-review-row.is-wrong {
+  background: rgba(217, 45, 32, 0.08);
+  color: #b42318;
+}
+
+.task-answer-connect-review-pair {
+  line-height: 1.4;
+}
+
+.task-answer-connect-review-state {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.task-answer-analysis-toggle-row {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.task-answer-analysis-toggle {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #bcd4f5;
+  background: #ffffff;
+  color: #005bc2;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.task-answer-analysis-toggle:hover {
+  background: #f4f8ff;
+}
+
+.task-answer-analysis-card {
+  margin-top: 12px;
+  border-radius: 12px;
+  border-left: 3px solid #005bc2;
+  background: #f4f8ff;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-answer-analysis-line {
+  color: #475467;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.task-answer-analysis-label {
+  color: #005bc2;
+  font-weight: 600;
+}
+
+.task-answer-analysis-value {
+  color: #475467;
+}
+
+.task-answer-analysis-value--correct {
+  color: #027a48;
+  font-weight: 500;
 }
 
 .task-answer-empty {
@@ -1531,7 +2082,7 @@ watch(
   height: 40px;
   border: none;
   border-radius: 8px;
-  background: #ff9900;
+  background: #005bc2;
   color: #ffffff;
   font-size: 16px;
   font-weight: 500;
@@ -1541,7 +2092,7 @@ watch(
 }
 
 .task-answer-submit:hover:not(:disabled) {
-  background: #e68a00;
+  background: #004a9f;
 }
 
 .task-answer-submit:disabled {
@@ -1549,9 +2100,35 @@ watch(
   opacity: 0.65;
 }
 
+@media (min-width: 1900px) {
+  .task-answer-panel {
+    width: min(1640px, calc(100vw - 64px));
+    height: min(940px, calc(100vh - 64px));
+    max-height: calc(100vh - 64px);
+  }
+}
+
 @media (max-width: 1280px) {
+  .task-answer-overlay {
+    padding: 18px;
+  }
+
+  .task-answer-panel {
+    width: calc(100vw - 36px);
+    height: calc(100vh - 36px);
+    max-height: calc(100vh - 36px);
+    border-radius: 16px;
+  }
+
+  .task-answer-close {
+    top: 16px;
+    left: 16px;
+    width: 36px;
+    height: 36px;
+  }
+
   .task-answer-header {
-    padding-top: 28px;
+    padding: 28px 16px 16px 60px;
     padding-bottom: 16px;
   }
 
@@ -1657,6 +2234,19 @@ watch(
     width: 88px;
     height: 34px;
     font-size: 16px;
+  }
+}
+
+@media (max-width: 1500px) and (min-width: 1281px) {
+  .task-answer-panel {
+    width: min(1380px, calc(100vw - 40px));
+    height: min(860px, calc(100vh - 40px));
+    max-height: calc(100vh - 40px);
+  }
+
+  .task-answer-question-list,
+  .task-answer-loading {
+    width: min(100%, 1380px);
   }
 }
 </style>

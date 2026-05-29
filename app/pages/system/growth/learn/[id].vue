@@ -1,105 +1,105 @@
 <template>
-  <div class="preview-page">
-    <!-- 公共头部 -->
-    <AppHeader />
-    
-    <!-- 顶部导航 -->
-    <div class="preview-header">
+  <div class="learn-page">
+    <!-- 顶部导航栏 -->
+    <header class="learn-header">
       <div class="header-left">
-        <a href="javascript:;" class="back-link" @click="goBack">
-          <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
+        <button class="back-btn" @click="goBack">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
-        </a>
-        <span class="course-name">{{ chapterName }}</span>
+        </button>
+        <span class="chapter-name">{{ chapterName }}</span>
       </div>
-    </div>
+    </header>
 
-    <div class="preview-body">
-      <!-- 左侧资源列表 -->
-      <div class="left-sidebar" :class="{ collapsed: panelCollapsed }">
-        <!-- 资源列表面板 -->
-        <div class="resource-panel">
-          <!-- 资料文件夹 -->
-          <div class="folder-section">
-            <div class="folder-header">
-              <img :src="folderIcon" alt="folder" class="folder-icon" />
-              <span class="folder-name">资料</span>
+    <!-- 主体内容 -->
+    <div class="learn-body">
+      <!-- 左侧边栏：资料 -->
+      <aside class="sidebar-left" :class="{ collapsed: panelCollapsed }">
+        <div class="sidebar-content">
+          <div class="section-block">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              <span>资料</span>
             </div>
             <div class="resource-list">
               <template v-if="resources.length > 0">
-                <div v-for="item in resources" :key="item.resourceId" class="resource-item"
+                <div
+                  v-for="item in resources"
+                  :key="item.resourceId"
+                  class="resource-item"
                   :class="{ active: selectedResource?.resourceId === item.resourceId }"
-                  @click="selectResource(item)">
-                  <img class="item-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
-                  <div class="item-info">
-                    <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
-                  </div>
+                  @click="selectResource(item)"
+                >
+                  <img
+                    class="resource-icon"
+                    :src="getFileIconSrc(getFileType(item.fileName))"
+                    :alt="getFileType(item.fileName)"
+                  />
+                  <span class="resource-name" :title="item.fileName">{{ item.fileName }}</span>
                 </div>
               </template>
-              <div v-else class="empty-content">
-                <p class="empty-text">{{ $t('common.noData') }}</p>
-              </div>
+              <div v-else class="empty-tip">{{ $t('common.noData') }}</div>
             </div>
           </div>
         </div>
 
-        <!-- 折叠按钮 -->
         <button class="collapse-btn" @click="panelCollapsed = !panelCollapsed">
-          <svg class="collapse-icon" :class="{ rotated: panelCollapsed }" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path :d="panelCollapsed ? 'M9 18l6-6-6-6' : 'M15 18l-6-6 6-6'" />
           </svg>
         </button>
-      </div>
+      </aside>
 
-      <!-- 右侧预览区域 -->
-      <div class="preview-area">
-        <div v-if="previewLoading" class="preview-loading">
-          <div class="spinner"></div>
-          <span>{{ $t('common.loading') }}</span>
-        </div>
-        <div v-else-if="!selectedResource" class="preview-empty">
-          <svg class="empty-svg-large" viewBox="0 0 200 200" fill="none">
-            <circle cx="100" cy="100" r="80" fill="#f0f0f0" />
-            <rect x="55" y="50" width="90" height="110" rx="8" fill="white" stroke="#ddd" stroke-width="2" />
-            <circle cx="80" cy="80" r="8" fill="#e8e8e8" />
-            <line x1="95" y1="80" x2="130" y2="80" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round" />
-            <circle cx="80" cy="105" r="8" fill="#e8e8e8" />
-            <line x1="95" y1="105" x2="125" y2="105" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round" />
-            <circle cx="80" cy="130" r="8" fill="#e8e8e8" />
-            <line x1="95" y1="130" x2="120" y2="130" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round" />
-          </svg>
-          <p class="empty-text-large">{{ $t('prepare.selectResourceToPreview') }}</p>
-        </div>
-        <div v-else class="preview-content">
-          <!-- Word/PPT/PDF/图片/Excel 使用 iframe 预览 -->
-          <div v-if="['word', 'ppt', 'pdf', 'image', 'excel'].includes(getFileType(selectedResource.fileName))" class="ppt-preview-wrapper">
-            <iframe :src="pptPreviewUrl" class="ppt-iframe" frameborder="0" allowfullscreen></iframe>
+      <!-- 中间预览区 -->
+      <main class="preview-area">
+        <div class="preview-content">
+          <div v-if="previewLoading" class="preview-loading">
+            <div class="spinner"></div>
+            <span>{{ $t('common.loading') }}</span>
           </div>
-          <!-- 视频预览 -->
-          <div v-else-if="getFileType(selectedResource.fileName) === 'video'" class="video-preview-wrapper">
-            <video :src="selectedResource.resourceUrl" controls class="preview-video" preload="metadata">
-              {{ $t('prepare.browserNotSupportVideo') }}
-            </video>
+          <div v-else-if="!selectedResource" class="empty-preview">
+            <svg class="empty-svg-large" viewBox="0 0 200 200" fill="none">
+              <circle cx="100" cy="100" r="80" fill="#e6f0ff" />
+              <rect x="55" y="50" width="90" height="110" rx="8" fill="white" stroke="#cfd9e6" stroke-width="2" />
+              <circle cx="80" cy="80" r="8" fill="#dbe6f3" />
+              <line x1="95" y1="80" x2="130" y2="80" stroke="#dbe6f3" stroke-width="3" stroke-linecap="round" />
+              <circle cx="80" cy="105" r="8" fill="#dbe6f3" />
+              <line x1="95" y1="105" x2="125" y2="105" stroke="#dbe6f3" stroke-width="3" stroke-linecap="round" />
+              <circle cx="80" cy="130" r="8" fill="#dbe6f3" />
+              <line x1="95" y1="130" x2="120" y2="130" stroke="#dbe6f3" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <p>{{ $t('prepare.selectResourceToPreview') }}</p>
           </div>
-          <!-- 不支持预览 -->
-          <div v-else class="preview-unsupported">
-            <p>{{ $t('prepare.previewNotSupported') }}</p>
-          </div>
+          <template v-else>
+            <div
+              v-if="['word', 'ppt', 'pdf', 'image', 'excel'].includes(getFileType(selectedResource.fileName))"
+              class="iframe-preview-wrapper"
+            >
+              <iframe :src="pptPreviewUrl" class="preview-iframe" frameborder="0" allowfullscreen></iframe>
+            </div>
+            <div v-else-if="getFileType(selectedResource.fileName) === 'video'" class="video-preview-wrapper">
+              <video :src="selectedResource.resourceUrl" controls class="preview-video" preload="metadata">
+                {{ $t('prepare.browserNotSupportVideo') }}
+              </video>
+            </div>
+            <div v-else class="empty-preview">
+              <p>{{ $t('prepare.previewNotSupported') }}</p>
+            </div>
+          </template>
         </div>
-      </div>
+      </main>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { growthAdmin } from '~/composables/api/growth'
-import '~/assets/css/prepare.css'
 
-// 引入图标
-import folderIcon from '~/assets/images/ziliao.png'
 import docIcon from '~/assets/images/doc.png'
 import xlsIcon from '~/assets/images/xls.png'
 import pdfIcon from '~/assets/images/pdf.png'
@@ -113,13 +113,10 @@ const route = useRoute()
 const router = useRouter()
 const { getTeacherCourseChapterResourceList } = growthAdmin()
 
-// 章节ID从路由参数获取
 const chapterId = computed(() => route.params.id as string)
-const chapterName = computed(() => route.query.chapterName as string || '')
-const courseName = computed(() => route.query.courseName as string || '')
+const chapterName = computed(() => (route.query.chapterName as string) || '')
 const panelCollapsed = ref(false)
 
-// 资源数据
 interface ResourceItem {
   resourceId: number
   chapterId: string
@@ -136,7 +133,6 @@ const selectedResource = ref<ResourceItem | null>(null)
 const previewLoading = ref(false)
 const pptPreviewUrl = ref('')
 
-// base64 编码
 const base64Encode = (str: string): string => {
   if (typeof window !== 'undefined') {
     return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode(parseInt(p1, 16))))
@@ -144,7 +140,6 @@ const base64Encode = (str: string): string => {
   return str
 }
 
-// 生成预览地址
 const config = useRuntimeConfig()
 const getPptPreviewUrl = (url: string): string => {
   const previewBaseUrl = (config.public.previewBaseUrl as string)?.trim() || 'http://192.168.0.145:8012'
@@ -159,14 +154,11 @@ onMounted(async () => {
 
 const goBack = () => router.back()
 
-// 加载章节资源
 const loadChapterResources = async (id: string) => {
   try {
     const data = await getTeacherCourseChapterResourceList(id)
     if (data) {
       resources.value = data || []
-      
-      // 自动选中第一个资源
       if (resources.value.length > 0 && resources.value[0]) {
         selectResource(resources.value[0])
       }
@@ -189,13 +181,11 @@ const getFileType = (fileName: string) => {
   return typeMap[ext] || 'default'
 }
 
-// 根据文件类型获取图标图片路径
 const getFileIconSrc = (type: string) => {
   const iconMap: Record<string, string> = {
-   
     word: docIcon,
     excel: xlsIcon,
-    ppt:pptIcon,
+    ppt: pptIcon,
     pdf: pdfIcon,
     video: mp4Icon,
     image: pngIcon
@@ -208,7 +198,7 @@ const selectResource = async (item: ResourceItem) => {
   pptPreviewUrl.value = ''
   selectedResource.value = item
   previewLoading.value = true
-  
+
   try {
     const fileType = getFileType(item.fileName)
     if (['word', 'ppt', 'pdf', 'image', 'excel'].includes(fileType) && item.resourceUrl) {
@@ -223,148 +213,251 @@ const selectResource = async (item: ResourceItem) => {
 </script>
 
 <style scoped>
-.preview-page {
-  min-height: 100vh;
-  background: #f5f5f5;
+.learn-page {
+  --classroom-min-width: 1280px;
+  --classroom-primary: #005bc2;
+  --classroom-primary-hover: #004a9f;
+  --classroom-primary-soft: #f4f8ff;
+  --classroom-primary-light: #e6f0ff;
+  --classroom-border: rgba(174, 179, 181, 0.28);
+  height: 100vh;
+  min-width: var(--classroom-min-width);
   display: flex;
   flex-direction: column;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #f8f9fa;
+  color: #2e3335;
+  font-family: "Manrope", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.preview-header {
+/* 顶部导航 */
+.learn-header {
   height: 50px;
-  background: #FF9900;
+  width: 100%;
+  min-width: var(--classroom-min-width);
+  background: linear-gradient(135deg, var(--classroom-primary) 0%, var(--classroom-primary-hover) 100%);
   display: flex;
   align-items: center;
-  padding: 0 20px;
+  padding: 0 16px;
+  flex-shrink: 0;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
-.back-link {
+.back-btn {
   width: 32px;
   height: 32px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
+  margin-right: 8px;
 }
-.back-link:hover { background: rgba(255, 255, 255, 0.3); }
-.back-icon { width: 20px; height: 20px; }
 
-.course-name { font-size: 16px; color: white; font-weight: 500; }
+.back-btn:hover { background: rgba(255, 255, 255, 0.25); }
 
-.preview-body { flex: 1; display: flex; overflow: hidden; }
+.chapter-name {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+}
 
-.left-sidebar {
-  width: 280px;
-  background: white;
+/* 主体 */
+.learn-body {
+  flex: 1;
+  width: min(1920px, max(var(--classroom-min-width), 100%));
+  min-width: var(--classroom-min-width);
+  margin: 0 auto;
   display: flex;
+  overflow: hidden;
+}
+
+/* 左侧栏 */
+.sidebar-left {
+  width: 260px;
+  background: white;
+  border-right: 1px solid var(--classroom-border);
+  display: flex;
+  flex-direction: column;
   position: relative;
   transition: width 0.3s;
 }
-.left-sidebar.collapsed { width: 0; }
-.left-sidebar.collapsed .resource-panel { display: none; }
 
-.resource-panel { flex: 1; overflow-y: auto; padding: 20px; }
-
-.folder-section {
-  margin-bottom: 16px;
+.sidebar-left.collapsed { width: 0; }
+.sidebar-left.collapsed .sidebar-content {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.folder-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-}
-
-.folder-icon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-.folder-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: #333;
-}
-
-.resource-list {
-  padding-left: 8px;
-}
-
-.resource-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  cursor: pointer;
-  border-radius: 6px;
-  margin-bottom: 4px;
-}
-.resource-item:hover { background: #f5f5f5; }
-.resource-item.active { background: #FFF8F0; }
-
-.item-icon-img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.item-info { flex: 1; min-width: 0; }
-.item-name { 
-  font-size: 14px; 
-  color: #333; 
-  display: block; 
-  overflow: hidden; 
-  text-overflow: ellipsis; 
-  white-space: nowrap; 
+.sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  transition: opacity 0.2s;
 }
 
 .collapse-btn {
   position: absolute;
-  right: -12px;
   top: 50%;
+  right: -12px;
   transform: translateY(-50%);
   width: 24px;
   height: 48px;
   background: white;
-  border: 1px solid #ddd;
-  border-radius: 0 6px 6px 0;
+  border: 1px solid var(--classroom-border);
+  border-radius: 0 4px 4px 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10;
 }
-.collapse-btn:hover { background: #f5f5f5; }
-.collapse-icon { width: 16px; height: 16px; transition: transform 0.3s; }
-.collapse-icon.rotated { transform: rotate(180deg); }
 
-.preview-area { flex: 1; display: flex; align-items: center; justify-content: center; background: #fafafa; overflow: hidden; }
-.preview-loading { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #999; }
-.spinner { width: 32px; height: 32px; border: 3px solid #eee; border-top-color: #FF9900; border-radius: 50%; animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.section-block { border-bottom: 1px solid rgba(174, 179, 181, 0.2); }
 
-.preview-empty { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.empty-svg-large { width: 120px; height: 120px; }
-.empty-text-large { color: #999; font-size: 14px; }
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  background: #f8f9fa;
+}
 
-.preview-content { width: 100%; height: 100%; }
-.ppt-preview-wrapper { width: 100%; height: 100%; }
-.ppt-iframe { width: 100%; height: 100%; border: none; }
-.video-preview-wrapper { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #000; }
-.preview-video { max-width: 100%; max-height: 100%; }
-.preview-unsupported { display: flex; align-items: center; justify-content: center; color: #999; }
+.resource-list { padding: 8px 12px; }
 
-.empty-content { display: flex; align-items: center; justify-content: center; height: 100px; }
-.empty-text { color: #999; font-size: 14px; }
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #333;
+}
+
+.resource-item:hover { background: var(--classroom-primary-soft); }
+.resource-item.active {
+  background: var(--classroom-primary-light);
+  color: var(--classroom-primary);
+}
+
+.resource-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.resource-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-tip {
+  padding: 8px;
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 预览区 */
+.preview-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #eef1f5;
+  position: relative;
+}
+
+.preview-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.iframe-preview-wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+.preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.video-preview-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.preview-video {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.empty-preview {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  gap: 16px;
+}
+
+.empty-preview p { margin: 0; font-size: 14px; }
+
+.empty-svg-large {
+  width: 140px;
+  height: 140px;
+}
+
+/* 加载 */
+.preview-loading {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #666;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e5e5e5;
+  border-top-color: var(--classroom-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 </style>
