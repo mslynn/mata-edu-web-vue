@@ -161,7 +161,7 @@
     "home": "首页",
     "classManagement": "班级管理",
     "courseCenter": "课程中心",
-    "toolCenter": "玛塔工具中心",
+    "toolCenter": "工具中心",
     "aiCenter": "AI实践中心",
     "studyCenter": "学情中心",
     "teacherGrowth": "教师成长中心",
@@ -205,6 +205,8 @@
     "createChapter": "创建章节",
     "description": "简介",
     "coursePermission": "课程权限",
+    "courseStage": "课程学段",
+    "selectStage": "请选择学段",
     "privateOnly": "仅自己可见",
     "publicToSchool": "全校老师可见",
     "permissionTip": "*若删除课程，课程需为「",
@@ -906,7 +908,7 @@
     "remarks": "描述"
   },
   "tool": {
-    "pageTitle": "玛塔工具中心",
+    "pageTitle": "工具中心",
     "heroTitleLine1": "激发无限创意",
     "heroTitleLine2": "数字工具赋能智慧教学",
     "heroDesc": "配套智能教具，软硬件结合，探索未来教育的无限可能。为每一个创意提供触手可及的实现路径。",
@@ -2542,7 +2544,7 @@
     "savedToLibrary": "已保存至图书馆",
     "ebookDownloadStarted": "电子书已开始下载",
     "nextChapterReserved": "下一章节入口已预留，可继续扩展续写流程",
-    "loadDraftFailed": "读取故事草稿失败",
+    "loadDraftFailed": "读取故事草稿失败",  
     "bookTitle": "《{title}》"
   },
   "sidebar": {
@@ -2550,7 +2552,7 @@
     "accountManagement": "账号管理",
     "classManagement": "班级管理",
     "courseCenter": "课程中心",
-    "toolCenter": "玛塔工具中心",
+    "toolCenter": "工具中心",
     "aiPracticeCenter": "AI实践中心",
     "learningCenter": "学情中心",
     "teacherGrowthCenter": "教师成长中心",

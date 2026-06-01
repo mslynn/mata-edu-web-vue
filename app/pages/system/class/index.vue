@@ -399,7 +399,12 @@
           </div>
 
           <!-- 表格 - 可滚动区域 -->
-          <div class="class-table-wrap flex-1 overflow-auto min-h-0">
+          <div
+            :class="[
+              'class-table-wrap flex-1 overflow-auto min-h-0',
+              activeAction === 'batch' ? 'class-table-wrap--selectable' : '',
+            ]"
+          >
             <MTable
               :columns="tableColumns"
               :data="studentList"
@@ -713,7 +718,12 @@
           </div>
 
           <!-- 表格 -->
-          <div class="class-table-wrap flex-1 overflow-auto min-h-0">
+          <div
+            :class="[
+              'class-table-wrap flex-1 overflow-auto min-h-0',
+              groupActiveAction === 'batch' ? 'class-table-wrap--selectable' : '',
+            ]"
+          >
             <MTable
               :columns="groupTableColumns"
               :data="groupList"
@@ -4228,8 +4238,34 @@ const handleTabChange = (newTab: string) => {
   border-color: var(--class-primary);
 }
 
+.class-table-wrap--selectable :deep(.m-table__select-box.is-checked),
+.class-table-wrap--selectable :deep(.m-table__select-box.is-indeterminate) {
+  background: var(--class-primary) !important;
+  border-color: var(--class-primary) !important;
+}
+
+.class-table-wrap--selectable :deep(.m-table__select-box:not(.is-disabled):hover) {
+  border-color: var(--class-primary) !important;
+}
+
 .class-batch-bar__summary {
   color: var(--class-text-main);
+}
+
+.class-table-wrap--selectable :deep(.m-table__head-cell:nth-child(1)),
+.class-table-wrap--selectable :deep(.m-table__cell:nth-child(1)) {
+  width: 52px;
+  min-width: 52px;
+  max-width: 52px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.class-table-wrap--selectable :deep(.m-table__head-cell:nth-child(2)),
+.class-table-wrap--selectable :deep(.m-table__cell:nth-child(2)) {
+  width: 64px;
+  min-width: 64px;
+  max-width: 64px;
 }
 
 .class-batch-bar__count {
@@ -4727,31 +4763,53 @@ const handleTabChange = (newTab: string) => {
 }
 
 .class-theme-modal__mode-switch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
   margin-bottom: 20px;
+  padding: 0 4px;
+  border-bottom: 1px solid #eef2f6;
 }
 
 .class-theme-modal__mode-btn {
-  height: 42px;
-  border: 1px solid rgba(0, 91, 194, 0.2);
-  border-radius: 14px;
-  background: #ffffff;
-  color: var(--class-primary, #005bc2);
+  position: relative;
+  height: 40px;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: #6b7a90;
   font-size: 14px;
-  font-weight: 700;
-  transition: all 0.2s ease;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.class-theme-modal__mode-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--class-primary, #005bc2);
+  border-radius: 2px;
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .class-theme-modal__mode-btn:hover {
-  background: rgba(0, 91, 194, 0.06);
+  color: var(--class-primary, #005bc2);
 }
 
 .class-theme-modal__mode-btn.is-active {
-  border-color: var(--class-primary, #005bc2);
-  background: var(--class-primary, #005bc2);
-  color: #ffffff;
+  color: var(--class-primary, #005bc2);
+  font-weight: 600;
+}
+
+.class-theme-modal__mode-btn.is-active::after {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 .class-theme-modal__import-actions {

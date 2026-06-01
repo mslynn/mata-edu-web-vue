@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2026-04-03 17:23:41
- * @LastEditTime: 2026-05-27 16:56:00
+ * @LastEditTime: 2026-06-01 10:31:11
  * @LastEditors: lynn
  * @Description: In User Settings Edit
  * @FilePath: \mata-edu-web\app\composables\api\study.ts
@@ -928,7 +928,7 @@ export const studyApi = () => {
   const getSituationReportList = async (data: {
     studentId: string;
     courseId: string;
-    reportType: 'term_final';
+    reportType: "term_final";
   }) => {
     try {
       const response = await http.get("/system/situation/report/list", data);
@@ -944,7 +944,7 @@ export const studyApi = () => {
   const publiGenerate = async (data: {
     classId: string;
     courseId: string;
-    reportType: 'term_final';
+    reportType: "term_final";
   }) => {
     try {
       const response = await http.post(
@@ -963,10 +963,7 @@ export const studyApi = () => {
   };
   //【学情报告】查询生成报告联动选项
 
-  const getSituationReportoptions = async (data: {
-    classId?: string;
-   
-  }) => {
+  const getSituationReportoptions = async (data: { classId?: string }) => {
     try {
       const response = await http.get("/system/situation/report/options", data);
       if (response.code !== 200) {
@@ -977,6 +974,59 @@ export const studyApi = () => {
       throw error;
     }
   };
+
+  //学期设置
+
+  //查询学期列表
+  const getSemesterList = async (data: { classId?: string }) => {
+    try {
+      const response = await http.get("/system/sem/list", data);
+      if (response.code !== 200) {
+        throw new Error(response.msg || "查询学期列表失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  //新增学期
+  const createSemester = async (data: { semName: string ;startDate:string;endDate:string}) => {
+    try {
+      const response = await http.post("/system/sem", data);
+      if (response.code !== 200) {
+        throw new Error(response.msg || "新增学期失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  //修改学期
+    const updateSemester = async (data: { id: string; semName: string ;startDate:string;endDate:string}) => {
+    try {
+      const response = await http.put("/system/sem", data);
+      if (response.code !== 200) {
+        throw new Error(response.msg || "修改学期失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+
+  //删除学期
+  const deleteSemester = async (ids: string) => {
+    try {
+      const response = await http.del(`/system/sem/${ids}`);
+        if (response.code !== 200) {
+        throw new Error(response.msg || "删除学期失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+
   return {
     getSituationCascade,
     getCourseChapterCascade,
@@ -1015,6 +1065,10 @@ export const studyApi = () => {
     getSituationReportList,
     publiGenerate,
     getSituationReportoptions,
+    getSemesterList,
+    createSemester,
+    updateSemester,
+    deleteSemester,
   };
 };
 

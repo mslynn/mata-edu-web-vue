@@ -448,7 +448,7 @@ const toolList: Tool[] = [
     hasGooglePlay: true,
     appStoreKey: "tool.downloadTheAppStore",
     googlePlayKey: "tool.downloadTheGooglePlay",
-    appStoreUrl: "https://apps.apple.com/us/app/matatacode/id1448969038",
+    appStoreUrl: "https://apps.apple.com/cn/app/matatacode-kids/id1448969038",
     googlePlayUrl:
       "https://play.google.com/store/apps/details?id=com.matatalab.matatacode",
   },
@@ -480,7 +480,7 @@ const toolList: Tool[] = [
       "https://rrrorwxhlpoolo5m.ldycdn.com/attachment/kijkKBliqnRllSnllimilrSR7ww7fgzb73r/MatataXplore.dmg",
     windowsUrl:
       "https://jjrorwxhlpoolo5m.ldycdn.com/attachment/kjjkKBliqnRllSnllipiljSR7ww7fgzb73r/MatataXplore.exe",
-    appStoreUrl: "https://apps.apple.com/us/app/matataxplore/id6450284009",
+    appStoreUrl: "https://apps.apple.com/cn/app/matataxplore/id6450284009",
     googlePlayUrl:
       "https://play.google.com/store/apps/details?id=com.matatalab.mtts&pli=1",
   },

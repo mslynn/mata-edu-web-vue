@@ -186,9 +186,11 @@ import zhCn from "element-plus/es/locale/lang/zh-cn";
 import enLocale from "element-plus/es/locale/lang/en";
 import MModal from "~/components/ui/MModal.vue";
 import MTable from "~/components/ui/MTable.vue";
+import { studyApi } from "~/composables/api/study";
 
 const { t, locale } = useI18n();
 const elementLocale = computed(() => locale.value === "en" ? enLocale : zhCn);
+const { getSemesterList, createSemester, updateSemester, deleteSemester } = studyApi();
 
 export interface SemesterItem {
   key: string;
@@ -204,7 +206,6 @@ interface SemesterForm {
 
 const props = defineProps<{
   modelValue: boolean;
-  items: SemesterItem[];
 }>();
 
 const emit = defineEmits<{
@@ -222,9 +223,7 @@ const editingForm = ref<SemesterForm>({
 });
 const editingRange = ref<[string, string] | []>([]);
 const pendingDeleteItem = ref<SemesterItem | null>(null);
-
-const cloneItems = (items: SemesterItem[]) =>
-  items.map((item) => ({ ...item }));
+const loading = ref(false);
 
 const tableColumns = computed(() => [
   { key: "label", title: t("study.homePage.semesterColumnLabel"), minWidth: "180px" },
@@ -241,6 +240,25 @@ const tableRows = computed(() =>
     raw: item,
   }))
 );
+
+const loadSemesterList = async () => {
+  loading.value = true;
+  try {
+    const data = await getSemesterList({});
+    const list = Array.isArray(data) ? data : (data as any)?.rows || [];
+    localItems.value = list.map((item: any) => ({
+      key: String(item.id || item.semId),
+      label: item.semName,
+      start: (item.startDate || "").slice(0, 10),
+      end: (item.endDate || "").slice(0, 10),
+    }));
+    emit("save", [...localItems.value]);
+  } catch (error) {
+    console.error("加载学期列表失败:", error);
+  } finally {
+    loading.value = false;
+  }
+};
 
 const createEmptyForm = (): SemesterForm => ({
   key: null,
@@ -298,46 +316,40 @@ const handleEditorVisibility = (value: boolean) => {
   cancelEdit();
 };
 
-const saveEdit = () => {
+const saveEdit = async () => {
   const label = editingForm.value.label.trim();
   if (!label || editingRange.value.length !== 2) return;
 
   const [start, end] = editingRange.value;
   if (!start || !end) return;
 
-  const nextItem: SemesterItem = {
-    key: editingForm.value.key || `semester_${Date.now()}`,
-    label,
-    start,
-    end,
-  };
-
-  const existingIndex = localItems.value.findIndex((item) => item.key === nextItem.key);
-  if (existingIndex >= 0) {
-    localItems.value.splice(existingIndex, 1, nextItem);
-  } else {
-    localItems.value.push(nextItem);
+  try {
+    if (editorMode.value === "create") {
+      await createSemester({ semName: label, startDate: start, endDate: end });
+      ElMessage.success(t("study.homePage.semesterCreateSuccess"));
+    } else {
+      await updateSemester({ id: editingForm.value.key!, semName: label, startDate: start, endDate: end });
+      ElMessage.success(t("study.homePage.semesterEditSuccess"));
+    }
+    cancelEdit();
+    await loadSemesterList();
+  } catch (error: any) {
+    ElMessage.error(error?.message || "操作失败");
   }
-
-  localItems.value = [...localItems.value].sort((a, b) => a.start.localeCompare(b.start));
-  emit("save", cloneItems(localItems.value));
-  ElMessage.success(editorMode.value === "create" ? t("study.homePage.semesterCreateSuccess") : t("study.homePage.semesterEditSuccess"));
-  cancelEdit();
 };
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!pendingDeleteItem.value) return;
 
-  const { key } = pendingDeleteItem.value;
-  localItems.value = localItems.value.filter((item) => item.key !== key);
-  emit("save", cloneItems(localItems.value));
-  ElMessage.success(t("study.homePage.semesterDeleteSuccess"));
-
-  if (editingForm.value?.key === key) {
+  try {
+    await deleteSemester(pendingDeleteItem.value.key);
+    ElMessage.success(t("study.homePage.semesterDeleteSuccess"));
+    cancelDelete();
     cancelEdit();
+    await loadSemesterList();
+  } catch (error: any) {
+    ElMessage.error(error?.message || "删除失败");
   }
-
-  cancelDelete();
 };
 
 const formatRange = (start: string, end: string) => {
@@ -357,9 +369,7 @@ watch(
       cancelDelete();
       return;
     }
-    localItems.value = cloneItems(props.items);
-    cancelEdit();
-    cancelDelete();
+    loadSemesterList();
   },
   { immediate: true }
 );

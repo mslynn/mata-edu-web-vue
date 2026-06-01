@@ -883,20 +883,20 @@
         </h3>
 
         <!-- Tab 切换（编辑时不显示） -->
-        <div v-if="!isEditTeacher" class="flex gap-3 mb-6">
+        <div v-if="!isEditTeacher" class="flex items-center gap-7 mb-5 px-1 border-b border-[#eef2f6]">
           <button :class="[
-            'flex-1 h-[50px] text-[15px] font-medium rounded-[10px] transition-all',
-            addTeacherTab === 'import' 
-              ? 'bg-[#FF9900] text-white' 
-              : 'bg-[#FFF8F0] text-[#333] hover:bg-[#FFEDCC]'
+            'user-modal-tab relative h-10 px-1 text-[14px] transition-colors bg-transparent border-0',
+            addTeacherTab === 'import'
+              ? 'user-modal-tab--active text-[#005bc2] font-semibold'
+              : 'text-[#6b7a90] font-medium hover:text-[#005bc2]'
           ]" @click="addTeacherTab = 'import'">
             {{ $t('user.batchImportAdd') }}
           </button>
           <button :class="[
-            'flex-1 h-[50px] text-[15px] font-medium rounded-[10px] transition-all',
-            addTeacherTab === 'manual' 
-              ? 'bg-[#FF9900] text-white' 
-              : 'bg-[#FFF8F0] text-[#333] hover:bg-[#FFEDCC]'
+            'user-modal-tab relative h-10 px-1 text-[14px] transition-colors bg-transparent border-0',
+            addTeacherTab === 'manual'
+              ? 'user-modal-tab--active text-[#005bc2] font-semibold'
+              : 'text-[#6b7a90] font-medium hover:text-[#005bc2]'
           ]" @click="addTeacherTab = 'manual'">
             {{ $t('user.manualAdd') }}
           </button>
@@ -1214,12 +1214,12 @@
           </svg>
         </button>
         <h3 class="user-class-modal__title text-center text-lg font-medium text-[#4D4D4D] mb-6">{{ $t('user.addStudent') }}</h3>
-        <div class="flex justify-center gap-3 mb-6">
+        <div class="flex items-center gap-7 mb-5 px-1 border-b border-[#eef2f6]">
           <button
-            :class="['w-[136px] h-[40px] rounded-lg text-[14px] font-medium transition-colors', addStudentMode === 'batch' ? 'bg-[#FF9900] text-white' : 'border border-gray-300 text-[#FF9900]']"
+            :class="['user-modal-tab relative h-10 px-1 text-[14px] transition-colors bg-transparent border-0', addStudentMode === 'batch' ? 'user-modal-tab--active text-[#005bc2] font-semibold' : 'text-[#6b7a90] font-medium hover:text-[#005bc2]']"
             @click="addStudentMode = 'batch'">{{ $t('user.batchImportAdd') }}</button>
           <button
-            :class="['w-[136px] h-[40px] rounded-lg text-[14px] font-medium transition-colors', addStudentMode === 'manual' ? 'bg-[#FF9900] text-white' : 'border border-gray-300 text-[#FF9900]']"
+            :class="['user-modal-tab relative h-10 px-1 text-[14px] transition-colors bg-transparent border-0', addStudentMode === 'manual' ? 'user-modal-tab--active text-[#005bc2] font-semibold' : 'text-[#6b7a90] font-medium hover:text-[#005bc2]']"
             @click="addStudentMode = 'manual'">{{ $t('user.manualAdd') }}</button>
         </div>
         <template v-if="addStudentMode === 'batch'">
@@ -5093,5 +5093,28 @@ onMounted(async () => {
   .user-page--teacher-theme :deep(.m-pagination) {
     padding: 10px 18px 12px;
   }
+}
+
+.user-modal-tab {
+  cursor: pointer;
+}
+
+.user-modal-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #005bc2;
+  border-radius: 2px;
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.user-modal-tab--active::after {
+  opacity: 1;
+  transform: scaleX(1);
 }
 </style>

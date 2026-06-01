@@ -11,10 +11,9 @@ const previewBaseUrl = process.env.NUXT_PUBLIC_PREVIEW_BASE_URL || (process.env.
   ? 'https://edu-view.matatastudio.com'
   : 'https://edu-view.matatastudio.com')
 
-//编程平台iframe地址 
-const toolCreateBaseUrl = process.env.NUXT_PUBLIC_TOOL_CREATE_URL || (process.env.NODE_ENV === 'production'
-  ? 'https://pre.matatalab.com/'
-  : 'http://192.168.0.199:8601/')
+// VinciBot / Nous 编程平台入口
+const vincibotCreateUrl = 'https://vinci.matatastudio.com/'
+const nousCreateUrl = 'https://nous.matatastudio.com/'
 
 //websocket通信
 const signalingUrl = process.env.NUXT_PUBLIC_SIGNALING_URL || (process.env.NODE_ENV === 'production'
@@ -57,8 +56,8 @@ export default defineNuxtConfig({
       // 预览服务地址
       previewBaseUrl: previewBaseUrl || 'https://edu-view.matatastudio.com',
       // 工具中心创建地址
-      vincibotCreateUrl: toolCreateBaseUrl,
-      nousCreateUrl: toolCreateBaseUrl,
+      vincibotCreateUrl,
+      nousCreateUrl,
       // WebRTC 信令服务器地址
       signalingUrl: signalingUrl || 'ws://192.168.0.60:8001/resource/websocket',
       // Cloudflare Turnstile 站点公钥

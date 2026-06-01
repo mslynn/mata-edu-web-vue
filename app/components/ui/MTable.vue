@@ -65,12 +65,12 @@
                 class="m-table__select-box w-4 h-4 rounded border flex items-center justify-center transition-colors mx-auto"
                 :class="{
                   'is-disabled border-gray-200 bg-gray-100 cursor-not-allowed': !isRowSelectable(row),
-                  'is-checked cursor-pointer': isRowSelectable(row) && selectedKeys.includes(row[rowKey || 'id']),
-                  'border-gray-300 bg-white cursor-pointer': isRowSelectable(row) && !selectedKeys.includes(row[rowKey || 'id'])
+                  'is-checked cursor-pointer': isRowSelectable(row) && isKeySelected(row[rowKey || 'id']),
+                  'border-gray-300 bg-white cursor-pointer': isRowSelectable(row) && !isKeySelected(row[rowKey || 'id'])
                 }"
                 @click.stop="handleSelect(row)"
               >
-                <svg v-if="isRowSelectable(row) && selectedKeys.includes(row[rowKey || 'id'])" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                <svg v-if="isRowSelectable(row) && isKeySelected(row[rowKey || 'id'])" width="10" height="8" viewBox="0 0 10 8" fill="none">
                   <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>
@@ -155,6 +155,13 @@ const isRowSelectable = (row: any): boolean => {
   return props.selectableFilter(row)
 }
 
+const normalizeKey = (key: string | number | null | undefined) => String(key ?? '')
+
+const isKeySelected = (key: string | number) => {
+  const normalized = normalizeKey(key)
+  return props.selectedKeys.some(selectedKey => normalizeKey(selectedKey) === normalized)
+}
+
 const selectableData = computed(() => {
   if (!props.selectableFilter) return props.data
   return props.data.filter(row => props.selectableFilter!(row))
@@ -168,12 +175,12 @@ const emit = defineEmits<{
 
 const isAllSelected = computed(() => {
   if (!selectableData.value.length) return false
-  return selectableData.value.every(row => props.selectedKeys.includes(row[props.rowKey || 'id']))
+  return selectableData.value.every(row => isKeySelected(row[props.rowKey || 'id']))
 })
 
 const isIndeterminate = computed(() => {
   if (!selectableData.value.length) return false
-  const selectedCount = selectableData.value.filter(row => props.selectedKeys.includes(row[props.rowKey || 'id'])).length
+  const selectedCount = selectableData.value.filter(row => isKeySelected(row[props.rowKey || 'id'])).length
   return selectedCount > 0 && selectedCount < selectableData.value.length
 })
 
@@ -183,12 +190,12 @@ const handleSelect = (row: any) => {
   let newKeys: (string | number)[]
   let newRows: any[]
   
-  if (props.selectedKeys.includes(key)) {
-    newKeys = props.selectedKeys.filter(k => k !== key)
-    newRows = props.data.filter(r => newKeys.includes(r[props.rowKey || 'id']))
+  if (isKeySelected(key)) {
+    newKeys = props.selectedKeys.filter(k => normalizeKey(k) !== normalizeKey(key))
+    newRows = props.data.filter(r => newKeys.some(k => normalizeKey(k) === normalizeKey(r[props.rowKey || 'id'])))
   } else {
     newKeys = [...props.selectedKeys, key]
-    newRows = props.data.filter(r => newKeys.includes(r[props.rowKey || 'id']))
+    newRows = props.data.filter(r => newKeys.some(k => normalizeKey(k) === normalizeKey(r[props.rowKey || 'id'])))
   }
   
   emit('select', newKeys, newRows)

@@ -448,6 +448,7 @@ const handleCreateCourse = async (data: any) => {
                 courseCoverUrl: data.coverUrl || editCourseData.value.coverUrl || '',
                 courseDesc: data.description || '',
                 coursePermission: data.permission === 'public' ? 1 : 0,
+                courseStageLabels: Array.isArray(data.courseStageLabels) ? data.courseStageLabels.join(',') : '',
                 chapterList: data.chapters.map((c: any) => ({
                     chapterId: c.chapterId || undefined,
                     chapterName: c.name,
@@ -461,6 +462,7 @@ const handleCreateCourse = async (data: any) => {
                 courseCoverUrl: data.coverUrl || '',
                 courseDesc: data.description || '',
                 coursePermission: data.permission === 'public' ? 1 : 0,
+                courseStageLabels: Array.isArray(data.courseStageLabels) ? data.courseStageLabels.join(',') : '',
                 chapterList: data.chapters.map((c: any) => ({
                     chapterName: c.name,
                     delFlag: c.delFlag,

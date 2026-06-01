@@ -1472,7 +1472,6 @@
 
     <SemesterSettingsModal
       v-model="showSemesterSettingsModal"
-      :items="semesterItems"
       @save="handleSemesterSave"
     />
   </div>
@@ -2057,20 +2056,7 @@ const today = new Date().toISOString().slice(0, 10);
 
 const showSemesterSettingsModal = ref(false);
 
-const semesterItems = ref<SemesterItem[]>([
-  {
-    key: "2025-fall",
-    label: locale.value === "en" ? "2025 Fall Semester" : "2025秋季学期",
-    start: "2025-07-01",
-    end: "2026-01-09",
-  },
-  {
-    key: "2026-spring",
-    label: locale.value === "en" ? "2026 Spring Semester" : "2026春季学期",
-    start: "2026-03-01",
-    end: "2026-06-30",
-  },
-]);
+const semesterItems = ref<SemesterItem[]>([]);
 
 const studyDatePresets = computed(() => [
   { key: "all", label: t("study.homePage.allDates"), start: "2021-04-27", end: today },

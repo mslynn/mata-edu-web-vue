@@ -141,6 +141,46 @@
                 </div>
               </div>
 
+              <!-- 课程学段 -->
+              <div class="form-row items-start">
+                <label class="create-course-form-label mt-3">{{ $t('course.courseStage') }}：</label>
+                <div class="form-input-wrapper">
+                  <div class="stage-select" :class="{ 'stage-select--open': stageDropdownOpen }" @click.stop="stageDropdownOpen = !stageDropdownOpen">
+                    <div class="stage-select__tags">
+                      <template v-if="formData.courseStageLabels.length > 0">
+                        <span class="stage-tag">
+                          {{ formData.courseStageLabels[0] }}
+                          <button type="button" class="stage-tag__close" @click.stop="removeStage(0)">×</button>
+                        </span>
+                        <span v-if="formData.courseStageLabels.length > 1" class="stage-tag stage-tag--count">
+                          + {{ formData.courseStageLabels.length - 1 }}
+                        </span>
+                      </template>
+                      <span v-else class="stage-select__placeholder">{{ $t('course.selectStage') }}</span>
+                    </div>
+                    <svg class="stage-select__arrow" :class="{ 'is-open': stageDropdownOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </div>
+                  <Transition name="dropdown-fade">
+                    <div v-if="stageDropdownOpen" class="stage-dropdown">
+                      <div
+                        v-for="opt in stageOptionsList"
+                        :key="opt"
+                        class="stage-dropdown__item"
+                        :class="{ 'is-selected': formData.courseStageLabels.includes(opt) }"
+                        @click.stop="toggleStage(opt)"
+                      >
+                        <span>{{ opt }}</span>
+                        <svg v-if="formData.courseStageLabels.includes(opt)" class="stage-dropdown__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </Transition>
+                </div>
+              </div>
+
               <!-- 简介 -->
               <div class="form-row items-start">
                 <label class="create-course-form-label mt-3">{{ $t('course.description') }}：</label>
@@ -235,8 +275,26 @@ const formData = ref({
   description: '',
   permission: 'private',
   coverUrl: '',
+  courseStageLabels: [] as string[],
   chapters: [{ id: chapterId++, name: '', delFlag: 0 }] as { id: number; name: string; chapterId?: number; delFlag: number }[],
 })
+
+// 学段多选
+const stageOptionsList = ['幼儿园', '小学', '初中', '高中']
+const stageDropdownOpen = ref(false)
+
+const toggleStage = (stage: string) => {
+  const idx = formData.value.courseStageLabels.indexOf(stage)
+  if (idx >= 0) {
+    formData.value.courseStageLabels.splice(idx, 1)
+  } else {
+    formData.value.courseStageLabels.push(stage)
+  }
+}
+
+const removeStage = (index: number) => {
+  formData.value.courseStageLabels.splice(index, 1)
+}
 
 // 触发文件选择
 const triggerUpload = () => {
@@ -288,9 +346,11 @@ const resetForm = () => {
     description: '',
     permission: 'private',
     coverUrl: '',
+    courseStageLabels: [],
     chapters: [{ id: chapterId++, name: '', delFlag: 0 }] as { id: number; name: string; chapterId?: number; delFlag: number }[],
   }
   errors.value = {}
+  stageDropdownOpen.value = false
 }
 
 // 是否编辑模式
@@ -312,12 +372,15 @@ const loadCourseDetail = async (courseId: string | number) => {
         description: data.courseDesc || '',
         permission: data.coursePermission === 1 ? 'public' : 'private',
         coverUrl: data.courseCoverUrl || '',
+        courseStageLabels: data.courseStageLabels
+          ? data.courseStageLabels.split(',').filter(Boolean)
+          : [],
         chapters: data.chapterList?.length
           ? data.chapterList.map((c: any) => ({
             id: chapterId++,
             name: c.chapterName || '',
             chapterId: c.chapterId,
-            delFlag: 0 // 默认未删除
+            delFlag: 0
           }))
           : [{ id: chapterId++, name: '', delFlag: 0 }],
       }
@@ -1421,5 +1484,135 @@ p.cover-img::after {
     margin-top: 14px;
     padding-top: 14px;
   }
+}
+
+.stage-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.stage-select--open {
+  border-color: #005bc2;
+  box-shadow: 0 0 0 3px rgba(0, 91, 194, 0.1);
+}
+
+.stage-select__tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.stage-select__placeholder {
+  color: #98a2b3;
+  font-size: 14px;
+}
+
+.stage-select__arrow {
+  width: 18px;
+  height: 18px;
+  color: #667085;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.stage-select__arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.stage-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #eef4ff;
+  color: #005bc2;
+  font-size: 13px;
+}
+
+.stage-tag--count {
+  background: #f2f4f7;
+  color: #475467;
+}
+
+.stage-tag__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: transparent;
+  color: #005bc2;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.stage-tag__close:hover {
+  background: rgba(0, 91, 194, 0.12);
+}
+
+.stage-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  padding: 4px 0;
+}
+
+.stage-dropdown__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: #344054;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.stage-dropdown__item:hover {
+  background: #f9fafb;
+}
+
+.stage-dropdown__item.is-selected {
+  color: #005bc2;
+  background: #f0f6ff;
+}
+
+.stage-dropdown__check {
+  width: 18px;
+  height: 18px;
+  color: #005bc2;
+}
+
+.dropdown-fade-enter-active,
+.dropdown-fade-leave-active {
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.dropdown-fade-enter-from,
+.dropdown-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 </style>

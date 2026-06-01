@@ -25,7 +25,6 @@
             <span class="course-meta-badge">{{ chapters.length }}{{ $t('course.chapter') }}</span>
           </div>
           <p class="course-desc">{{ courseInfo.description || '暂无课程简介' }}</p>
-          <button class="evaluation-btn">{{ $t('course.courseEvaluation') }}</button>
         </div>
       </div>
 
