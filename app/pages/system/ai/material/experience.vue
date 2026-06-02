@@ -48,6 +48,7 @@
               type="button"
               class="object-workbench-thumb"
               :class="{ 'is-active': index === selectedIndex }"
+              :disabled="isDetecting"
               @click="selectImage(index)"
             >
               <img :src="item.url" :alt="item.name" />
@@ -609,6 +610,11 @@ onBeforeUnmount(() => {
   background: #eef2f7;
   padding: 0;
   cursor: pointer;
+}
+
+.object-workbench-thumb:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
 }
 
 .object-workbench-thumb.is-active {

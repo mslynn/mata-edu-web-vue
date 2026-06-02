@@ -1526,7 +1526,7 @@ const { t, locale } = useI18n();
 const router = useRouter();
 
 const goStudentHome = () => {
-  router.push("/student");
+  router.push(isStudentSelfView.value ? "/student" : "/teacher");
 };
 
 const getStoredStudyUserInfo = () => {

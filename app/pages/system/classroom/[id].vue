@@ -1095,7 +1095,7 @@ import pngIcon from "~/assets/images/png.png";
 import mcIcon from "~/assets/images/mc.png";
 import morenIcon from "~/assets/images/moren.png";
 import tool1Cover from "~/assets/images/tool1.png";
-import tool5Cover from "~/assets/images/tool5.svg";
+import tool2Cover from "~/assets/images/tool2.svg";
 
 definePageMeta({ layout: "blank" });
 
@@ -1645,7 +1645,7 @@ const showTaskIssueModal = ref(false);
 const showTaskWithdrawModal = ref(false);
 const editorsList = computed(() => [
   { id: "vincibot", name: "Matatacode\n(VinciBot)", cover: tool1Cover },
-  { id: "nous", name: "Matatacode\n(Nous)", cover: tool5Cover },
+  { id: "nous", name: "Matatacode\n(Nous)", cover: tool2Cover },
 ]);
 const resolveFreeCodingFileType = (): "vinci" | "nous" =>
   selectedEditor.value === "nous" ? "nous" : "vinci";

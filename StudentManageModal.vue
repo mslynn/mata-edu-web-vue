@@ -1735,4 +1735,14 @@ watch(activeTab, (val) => {
 .batch-btn:hover {
   color: #005bc2;
 }
+
+:deep(.m-table__select-box.is-checked),
+:deep(.m-table__select-box.is-indeterminate) {
+  background: #005bc2 !important;
+  border-color: #005bc2 !important;
+}
+
+:deep(.m-table__select-box:not(.is-disabled):hover) {
+  border-color: #005bc2 !important;
+}
 </style>

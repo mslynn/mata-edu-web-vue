@@ -580,7 +580,7 @@
 
 <script setup lang="ts">
 import tool1Icon from "~/assets/images/tool1.png";
-import tool2Icon from "~/assets/images/tool2.png";
+import tool2Icon from "~/assets/images/tool2.svg";
 import tool4Icon from "~/assets/images/too4.png";
 const aiCover1 = "/images/ai-practice/tuxiang.webp";
 const aiCover2 = "/images/ai-practice/shoushi.webp";

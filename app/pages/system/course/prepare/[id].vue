@@ -91,7 +91,7 @@
                       <div class="item-info">
                         <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                       </div>
-                      <button class="item-download" @click.stop="downloadResource(item)" :title="t('common.download')">
+                      <button class="item-download" :class="{ 'is-disabled': !item.ossId }" :disabled="!item.ossId" @click.stop="downloadResource(item)" :title="item.ossId ? t('common.download') : t('prepare.noDownloadResource')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                           <polyline points="7 10 12 15 17 10"></polyline>
@@ -142,7 +142,7 @@
                     <div class="item-info">
                       <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                     </div>
-                    <button class="item-download" @click.stop="downloadResource(item)" :title="t('common.download')">
+                    <button class="item-download" :class="{ 'is-disabled': !item.ossId }" :disabled="!item.ossId" @click.stop="downloadResource(item)" :title="item.ossId ? t('common.download') : t('prepare.noDownloadResource')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -192,7 +192,7 @@
                       <div class="item-info">
                         <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                       </div>
-                      <button class="item-download" @click.stop="downloadResource(item)" :title="t('common.download')">
+                      <button class="item-download" :class="{ 'is-disabled': !item.ossId }" :disabled="!item.ossId" @click.stop="downloadResource(item)" :title="item.ossId ? t('common.download') : t('prepare.noDownloadResource')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                           <polyline points="7 10 12 15 17 10"></polyline>
@@ -1130,6 +1130,12 @@ const openLinkPlatformModal = async () => {
   showLinkModal.value = true
 }
 
+watch(showLinkModal, (val) => {
+  if (!val && currentChapterId.value) {
+    loadChapterResources(currentChapterId.value, 3)
+  }
+})
+
 const linkedExerciseIds = computed(() => {
   return taskResources.value.flatMap((group) =>
     (group.resourceList || []).map((item: any) =>
@@ -2030,6 +2036,16 @@ const selectResource = async (item: ResourceItem) => {
 
 .prepare-page .item-download:hover {
   background: rgba(0, 91, 194, 0.08);
+}
+
+.prepare-page .item-download.is-disabled {
+  color: #c0c4cc;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.prepare-page .item-download.is-disabled:hover {
+  background: transparent;
 }
 
 .prepare-page .item-actions {

@@ -305,6 +305,7 @@
     "continueModifyFailed": "继续修改失败",
     "addCopyFailed": "新增副本失败",
     "downloadFailed": "下载失败",
+    "noDownloadResource": "无下载资源",
     "deleteResourceFailed": "删除资源失败",
     "loadFailed": "加载失败"
   },
@@ -976,7 +977,7 @@
     "poseClassModelDesc": "使用摄像头或上传图片进行人体姿态训练与模型应用；",
     "use": "使用",
     "faceRecognition": "人脸识别",
-    "imageRecognition": "图像识别",
+    "imageRecognition": "物品识别",
     "imageClassification": "图像分类训练",
     "handwrittenDigit": "手写数字识别",
     "handwrittenPage": {

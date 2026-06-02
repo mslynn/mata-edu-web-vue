@@ -207,7 +207,7 @@
               <!-- Cards Grid (Free Creation / Tools) - Only show when task not issued -->
               <div
                 v-else-if="isFreeCoding && !isTaskIssued"
-                class="h-full w-full bg-[#F3F3F3] flex flex-col items-center px-6 pt-6 text-center"
+                class="h-full w-full bg-[#F3F3F3] flex flex-col items-center justify-center px-6 text-center"
               >
                 <div class="text-[#444] leading-[1.35] mb-6">
                   <div class="text-[16px] font-medium">
@@ -1370,7 +1370,7 @@ import { taskmanagementcenterApi } from "~/composables/api/taskmanagement";
 import { useIframeFileBridge } from "~/composables/useIframeFileBridge";
 import { scoreToStars } from "~/utils/star-rating";
 import tool1Cover from "~/assets/images/tool1.png";
-import tool5Cover from "~/assets/images/tool5.svg";
+import tool2Cover from "~/assets/images/tool2.svg";
 const { t, locale } = useI18n();
 const router = useRouter();
 const runtimeConfig = useRuntimeConfig();
@@ -1838,7 +1838,7 @@ const issueTypeFromApi = computed(() => {
 
 const editorsList = computed(() => [
   { id: "vincibot", name: "Matatacode\n(VinciBot)", cover: tool1Cover },
-  { id: "nous", name: "Matatacode\n(Nous)", cover: tool5Cover },
+  { id: "nous", name: "Matatacode\n(Nous)", cover: tool2Cover },
 ]);
 
 const handleCustomTask = () => {
