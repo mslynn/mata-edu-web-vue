@@ -27,7 +27,7 @@
         
         <!-- 文章内容区 -->
         <div class="article-area">
-          <div class="article-content">{{ plainContent }}</div>
+          <div class="article-content" v-html="libraryDetail.content"></div>
           
           <!-- 附件资料 -->
           <div v-if="resourceList.length" class="resource-area">
@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { growthAdmin } from '~/composables/api/growth'
 import { cursorAdmin } from '~/composables/api/curosr'
 
@@ -97,39 +97,6 @@ const libraryDetail = ref<LibraryDetail>({
 
 const resourceList = ref<ResourceItem[]>([])
 const loading = ref(false)
-
-const plainContent = computed(() => formatRichTextToPlainText(libraryDetail.value.content))
-
-const decodeHtmlEntities = (content: string) => {
-  if (!content) return ''
-  if (import.meta.client) {
-    const textarea = document.createElement('textarea')
-    textarea.innerHTML = content
-    return textarea.value
-  }
-  return content
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-}
-
-const formatRichTextToPlainText = (content: string) => {
-  if (!content) return ''
-
-  const normalizedContent = content
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|h1|h2|h3|h4|h5|h6|li|blockquote)>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '• ')
-    .replace(/<[^>]+>/g, '')
-
-  return decodeHtmlEntities(normalizedContent)
-    .replace(/\r\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-}
 
 // 获取文件图标
 const getFileIcon = (fileType: string) => {
@@ -270,8 +237,20 @@ onMounted(() => {
   font-size: 14px;
   line-height: 2;
   color: #333;
-  white-space: pre-wrap;
   word-break: break-word;
+}
+
+.article-content :deep(p) {
+  margin-bottom: 1em;
+}
+
+.article-content :deep(h1),
+.article-content :deep(h2),
+.article-content :deep(h3),
+.article-content :deep(h4) {
+  font-weight: 500;
+  margin-bottom: 0.5em;
+  color: #333;
 }
 
 .resource-area {
