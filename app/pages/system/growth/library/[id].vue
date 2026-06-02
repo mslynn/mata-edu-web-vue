@@ -27,7 +27,7 @@
         
         <!-- 文章内容区 -->
         <div class="article-area">
-          <div class="article-content" v-html="libraryDetail.content"></div>
+          <div class="article-content">{{ plainContent }}</div>
           
           <!-- 附件资料 -->
           <div v-if="resourceList.length" class="resource-area">
@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { growthAdmin } from '~/composables/api/growth'
 import { cursorAdmin } from '~/composables/api/curosr'
 
@@ -97,6 +97,39 @@ const libraryDetail = ref<LibraryDetail>({
 
 const resourceList = ref<ResourceItem[]>([])
 const loading = ref(false)
+
+const plainContent = computed(() => formatRichTextToPlainText(libraryDetail.value.content))
+
+const decodeHtmlEntities = (content: string) => {
+  if (!content) return ''
+  if (import.meta.client) {
+    const textarea = document.createElement('textarea')
+    textarea.innerHTML = content
+    return textarea.value
+  }
+  return content
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+}
+
+const formatRichTextToPlainText = (content: string) => {
+  if (!content) return ''
+
+  const normalizedContent = content
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h1|h2|h3|h4|h5|h6|li|blockquote)>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '• ')
+    .replace(/<[^>]+>/g, '')
+
+  return decodeHtmlEntities(normalizedContent)
+    .replace(/\r\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
 
 // 获取文件图标
 const getFileIcon = (fileType: string) => {
@@ -199,8 +232,13 @@ onMounted(() => {
 .content-wrapper {
   width: 77.6%;
   max-width: 1490px;
+  height: 100%;
   margin: 0 auto;
   padding: 0 0 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .article-area {
@@ -209,26 +247,31 @@ onMounted(() => {
   padding: 30px 40px;
   margin-bottom: 30px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  min-height: 60vh;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.article-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.article-area::-webkit-scrollbar-thumb {
+  background: rgba(0, 91, 194, 0.24);
+  border-radius: 999px;
+}
+
+.article-area::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .article-content {
   font-size: 14px;
   line-height: 2;
   color: #333;
-}
-
-.article-content :deep(p) {
-  margin-bottom: 1em;
-}
-
-.article-content :deep(h1),
-.article-content :deep(h2),
-.article-content :deep(h3),
-.article-content :deep(h4) {
-  font-weight: 500;
-  margin-bottom: 0.5em;
-  color: #333;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .resource-area {

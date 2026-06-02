@@ -103,6 +103,37 @@ const chapterList = ref<{ id: string; name: string }[]>([])
 // 加载状态
 const loading = ref(false)
 
+const decodeHtmlEntities = (content: string) => {
+    if (!content) return ''
+    if (import.meta.client) {
+        const textarea = document.createElement('textarea')
+        textarea.innerHTML = content
+        return textarea.value
+    }
+    return content
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'")
+}
+
+const formatRichTextToPlainText = (content: string) => {
+    if (!content) return ''
+
+    const normalizedContent = content
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|h1|h2|h3|h4|h5|h6|li|blockquote)>/gi, '\n')
+        .replace(/<li[^>]*>/gi, '• ')
+        .replace(/<[^>]+>/g, '')
+
+    return decodeHtmlEntities(normalizedContent)
+        .replace(/\r\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+}
+
 // 返回上一页
 const goBack = () => {
     router.back()
@@ -129,7 +160,7 @@ const loadCourseDetail = async () => {
             courseInfo.value = {
                 id: data.courseId || courseId,
                 name: data.courseName || '',
-                description: data.courseDescription || data.description || '',
+                description: formatRichTextToPlainText(data.courseDesc || data.courseDescription || data.description || ''),
                 cover: data.courseCoverUrl || data.coverUrl || '',
                 tags: data.tags || []
             }
@@ -286,6 +317,7 @@ onMounted(() => {
     color: #6b7280;
     font-size: 15px;
     line-height: 1.9;
+    white-space: pre-wrap;
 }
 
 .course-tags {

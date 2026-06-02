@@ -3,7 +3,7 @@
 // 根据环境设置默认地址，并允许通过 .env 覆盖
 const apiBaseUrl = process.env.NUXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === 'production'
   ? 'https://test-gateway.matatastudio.com'
-  : 'http://192.168.0.145:8001')
+  : 'http://192.168.0.107:8001')
 
 // 预览服务地址
 
@@ -61,7 +61,7 @@ export default defineNuxtConfig({
       // WebRTC 信令服务器地址
       signalingUrl: signalingUrl || 'ws://192.168.0.60:8001/resource/websocket',
       // Cloudflare Turnstile 站点公钥
-      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
+      turnstileSiteKey: '0x4AAAAAACyXZBf6YEGyY1pA',
       // Azure 语音合成演示配置，仅用于前端 Demo
       azureSpeechKey: process.env.NUXT_PUBLIC_AZURE_SPEECH_KEY || '',
       azureSpeechRegion: process.env.NUXT_PUBLIC_AZURE_SPEECH_REGION || '',

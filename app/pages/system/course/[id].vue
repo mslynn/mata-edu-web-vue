@@ -264,13 +264,44 @@ const courseShellWidth = computed(() => {
   return `${Math.min(1920, Math.max(1280, Math.round(courseLayoutWidth.value * 0.9)))}px`
 })
 
+const decodeHtmlEntities = (content: string) => {
+  if (!content) return ''
+  if (import.meta.client) {
+    const textarea = document.createElement('textarea')
+    textarea.innerHTML = content
+    return textarea.value
+  }
+  return content
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+}
+
+const formatRichTextToPlainText = (content: string) => {
+  if (!content) return ''
+
+  const normalizedContent = content
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h1|h2|h3|h4|h5|h6|li|blockquote)>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '• ')
+    .replace(/<[^>]+>/g, '')
+
+  return decodeHtmlEntities(normalizedContent)
+    .replace(/\r\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
 // 加载课程详情函数
 const loadCourseDetail = async () => {
   try {
     const data = await getCursorDetail(String(route.params.id))
     if (data) {
       courseInfo.value.name = data.courseName || courseInfo.value.name
-      courseInfo.value.description = data.courseDesc || courseInfo.value.description
+      courseInfo.value.description = formatRichTextToPlainText(data.courseDesc || courseInfo.value.description)
       courseInfo.value.courseCoverUrl = data.courseCoverUrl || ''
       courseInfo.value.courseLabels = data.courseLabels || ''
 
@@ -893,15 +924,32 @@ onBeforeUnmount(() => {
 }
 
 .course-summary-desc {
-  min-height: 132px;
-  max-height: 180px;
+  height: 180px;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 16px 18px;
   border-radius: 12px;
   background: #f5f7fa;
   color: #596063;
   font-size: 14px;
   line-height: 1.85;
+  white-space: pre-wrap;
+  word-break: break-word;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 91, 194, 0.28) transparent;
+}
+
+.course-summary-desc::-webkit-scrollbar {
+  width: 8px;
+}
+
+.course-summary-desc::-webkit-scrollbar-thumb {
+  background: rgba(0, 91, 194, 0.28);
+  border-radius: 999px;
+}
+
+.course-summary-desc::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .course-summary-actions {
