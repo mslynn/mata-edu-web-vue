@@ -8,14 +8,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <h1 class="text-lg font-medium text-gray-800">{{ $t('growth.publishTopic') }}</h1>
+        <h1 class="text-lg font-medium text-gray-800">{{ isEditMode ? '编辑话题' : $t('growth.publishTopic') }}</h1>
       </div>
       <button
         class="publish-primary-btn px-6 py-2 text-white rounded-lg transition-colors disabled:cursor-not-allowed"
-        :disabled="!canPublish"
-        @click="handlePublish"
+        :disabled="!canSubmit"
+        @click="handleSubmit"
       >
-        {{ $t('growth.publish') }}
+        {{ isEditMode ? '保存修改' : $t('growth.publish') }}
       </button>
     </div>
 
@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, onBeforeUnmount, computed } from 'vue'
+import { ref, shallowRef, onBeforeUnmount, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { growthAdmin } from '~/composables/api/growth'
 
@@ -65,9 +65,10 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
-const { publishTeacherCourseTopic } = growthAdmin()
+const { publishTeacherCourseTopic, getTeacherTopicDetail, updateTeacherTopic } = growthAdmin()
 
 // 获取token
 const getToken = () => {
@@ -94,6 +95,7 @@ const editorRef = shallowRef()
 const topicTitle = ref('')
 const valueHtml = ref('')
 const publishing = ref(false)
+const isEditMode = computed(() => Boolean(route.query.topicId))
 
 // 工具栏配置
 const toolbarConfig = {
@@ -132,10 +134,15 @@ const editorConfig = {
 // 编辑器创建完成
 const handleCreated = (editor: any) => {
   editorRef.value = editor
+  if (isEditMode.value && valueHtml.value) {
+    queueMicrotask(() => {
+      editor.setHtml?.(valueHtml.value)
+    })
+  }
 }
 
 // 是否可以发布
-const canPublish = computed(() => {
+const canSubmit = computed(() => {
   return topicTitle.value.trim() && valueHtml.value.trim() && valueHtml.value !== '<p><br></p>' && !publishing.value
 })
 
@@ -144,20 +151,42 @@ const goBack = () => {
   router.back()
 }
 
-// 发布
-const handlePublish = async () => {
-  if (!canPublish.value) return
-  
+const loadEditData = async () => {
+  const topicId = route.query.topicId as string
+  if (!topicId) return
+  try {
+    const data = await getTeacherTopicDetail(topicId)
+    if (data) {
+      topicTitle.value = data.title || ''
+      valueHtml.value = data.content || ''
+      if (editorRef.value?.setHtml && valueHtml.value) {
+        editorRef.value.setHtml(valueHtml.value)
+      }
+    }
+  } catch (error) {
+    console.error('加载话题编辑数据失败:', error)
+  }
+}
+
+const handleSubmit = async () => {
+  if (!canSubmit.value) return
   publishing.value = true
   try {
-    await publishTeacherCourseTopic({
-      title: topicTitle.value.trim(),
-      content: valueHtml.value
-    })
-    // 发布成功后返回
+    if (isEditMode.value) {
+      await updateTeacherTopic({
+        topicId: String(route.query.topicId || ''),
+        title: topicTitle.value.trim(),
+        content: valueHtml.value
+      })
+    } else {
+      await publishTeacherCourseTopic({
+        title: topicTitle.value.trim(),
+        content: valueHtml.value
+      })
+    }
     router.back()
   } catch (error) {
-    console.error('发布话题失败:', error)
+    console.error(isEditMode.value ? '编辑话题失败:' : '发布话题失败:', error)
   } finally {
     publishing.value = false
   }
@@ -168,6 +197,12 @@ onBeforeUnmount(() => {
   const editor = editorRef.value
   if (editor) {
     editor.destroy()
+  }
+})
+
+onMounted(() => {
+  if (isEditMode.value) {
+    loadEditData()
   }
 })
 </script>

@@ -46,8 +46,8 @@
               </svg>
               <span>{{ topicDetail.date }}</span>
             </div>
-            <div class="flex items-center gap-4">
-              <button class="topic-action-btn flex items-center gap-1 text-gray-400" @click="handleLike">
+              <div class="flex items-center gap-4">
+                <button class="topic-action-btn flex items-center gap-1 text-gray-400" @click="handleLike">
                
                 <svg class="w-5 h-5" :class="{ 'text-[#005BC2]': topicDetail.isLiked }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -77,6 +77,23 @@
                 <img :src="pinlunIcon" class="w-5 h-5" alt="" />
                 <span>{{ topicDetail.commentCount }}</span>
               </div>
+            </div>
+          </div>
+
+          <div v-if="topicDetail.isMine" class="topic-owner-actions">
+            <div class="flex items-center gap-3">
+              <span class="topic-icon-action topic-icon-action--edit" title="编辑" @click="handleEditTopic">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16.862 5.487l1.65-1.65a2.121 2.121 0 113 3l-11.55 11.55-4.95 1.2 1.2-4.95 9.65-9.15z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 7l3 3" />
+                </svg>
+              </span>
+              <span class="topic-icon-action topic-icon-action--delete" title="删除" @click="handleDeleteTopic">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h18" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 6V4.5A1.5 1.5 0 019.5 3h5A1.5 1.5 0 0116 4.5V6m-7 0h6m-8 0l.7 12.2A2 2 0 0010.7 20h2.6a2 2 0 001.99-1.8L16 6" />
+                </svg>
+              </span>
             </div>
           </div>
           
@@ -449,6 +466,16 @@ const handleDeleteTopic = () => {
   showDeleteConfirm.value = true
 }
 
+const handleEditTopic = () => {
+  if (!topicDetail.value.isMine || submitting.value) return
+  router.push({
+    path: '/system/growth/topic/publish',
+    query: {
+      topicId: topicDetail.value.id
+    }
+  })
+}
+
 const confirmDeleteTopic = async () => {
   submitting.value = true
   try {
@@ -507,6 +534,45 @@ onMounted(() => {
 
 .topic-primary-btn:hover:not(:disabled) {
   background: var(--topic-primary-hover);
+}
+
+.topic-owner-actions {
+  display: flex;
+  justify-content: flex-start;
+  padding: 8px 0 4px;
+}
+
+.topic-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.topic-icon-action:hover {
+  transform: translateY(-1px);
+}
+
+.topic-icon-action--edit {
+  color: #005bc2;
+  background: #f4f8ff;
+}
+
+.topic-icon-action--edit:hover {
+  background: #eaf2ff;
+}
+
+.topic-icon-action--delete {
+  color: #d93025;
+  background: #fff5f5;
+}
+
+.topic-icon-action--delete:hover {
+  background: #ffecec;
 }
 
 .content-wrapper {

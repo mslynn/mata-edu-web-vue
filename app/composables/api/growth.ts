@@ -233,7 +233,22 @@ export const growthAdmin = () => {
       throw error;
     }
   };
-
+  //编辑话题
+  const updateTeacherTopic = async (data: {
+    topicId: string;
+    title: string;
+    content: string;
+  }) => {
+    try {
+    const response = await http.put("/system/teacher/community/topic", data);
+    if (response.code !== 200) {
+      throw new Error(response.msg || "编辑话题失败");
+    }
+    return response.data;
+  } catch (error: any) {
+    throw error;
+  }
+};
   // 删除话题
   const delTeacherTopic = async (topicIds: string) => {
     try {
@@ -322,6 +337,7 @@ export const growthAdmin = () => {
     delCommentList,
     getLike,
     delTeacherTopic,
+    updateTeacherTopic,
     getTeacherbookMenuTree,
     getTeacherbookList,
     getBookdetail,
