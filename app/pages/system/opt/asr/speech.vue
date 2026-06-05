@@ -1,7 +1,7 @@
 <template>
-  <div class="asr-speech-page">
+  <div class="asr-speech-page" :class="{ 'asr-speech-page--embedded': embedded }">
     <div class="asr-speech-shell">
-      <div v-if="isStudentView" class="asr-speech-student-topbar">
+      <div v-if="!embedded && isStudentView" class="asr-speech-student-topbar">
         <button type="button" class="asr-speech-student-back" @click="goBackToIntro">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
@@ -16,7 +16,7 @@
         </button>
       </div>
 
-      <nav v-else class="asr-speech-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
+      <nav v-else-if="!embedded" class="asr-speech-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
         <button
           type="button"
           class="asr-speech-breadcrumb__link"
@@ -246,7 +246,18 @@ import type { KaldiRecognizer, Model } from "vosk-browser";
 
 const { t } = useI18n();
 const route = useRoute();
-const isStudentView = computed(() => route.query.studentView === "1");
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    studentView?: boolean;
+  }>(),
+  {
+    embedded: false,
+    studentView: false,
+  },
+);
+const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
 usePracticePageLayout(() => isStudentView.value);
 
 definePageMeta({
@@ -1399,6 +1410,11 @@ onBeforeUnmount(() => {
   font-family: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
+.asr-speech-page--embedded {
+  height: 100%;
+  background: transparent;
+}
+
 .asr-speech-shell {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
@@ -1413,6 +1429,13 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: 14px 20px 18px;
   box-sizing: border-box;
+}
+
+.asr-speech-page--embedded .asr-speech-shell {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "library workspace";
+  max-width: none;
+  padding: 16px;
 }
 
 .asr-speech-student-topbar {
@@ -2093,6 +2116,11 @@ onBeforeUnmount(() => {
     overflow: visible;
   }
 
+  .asr-speech-page--embedded {
+    height: 100%;
+    overflow: hidden;
+  }
+
   .asr-speech-shell {
     grid-template-columns: 1fr;
     height: auto;
@@ -2102,9 +2130,20 @@ onBeforeUnmount(() => {
       "workspace";
   }
 
+  .asr-speech-page--embedded .asr-speech-shell {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: "library workspace";
+    height: 100%;
+  }
+
   .asr-speech-library {
     width: 100%;
     min-width: 0;
+  }
+
+  .asr-speech-page--embedded .asr-speech-library {
+    width: 280px;
+    min-width: 280px;
   }
 
   .asr-speech-library__list {

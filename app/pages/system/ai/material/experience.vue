@@ -1,10 +1,13 @@
 <template>
   <div
     class="object-workbench-page"
-    :class="{ 'object-workbench-page--student': isStudentView }"
+    :class="{
+      'object-workbench-page--student': isStudentView,
+      'object-workbench-page--embedded': embedded,
+    }"
   >
     <main class="object-workbench-shell">
-      <div v-if="isStudentView" class="object-workbench-student-topbar">
+      <div v-if="!embedded && isStudentView" class="object-workbench-student-topbar">
         <button type="button" class="object-workbench-student-back" @click="handleBackToIntro">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -20,7 +23,7 @@
       </div>
 
       <nav
-        v-else
+        v-else-if="!embedded"
         class="object-workbench-breadcrumb"
         :aria-label="t('objectRecognition.breadcrumbAria')"
       >
@@ -166,7 +169,18 @@ type DetectionResult = {
 
 const { t } = useI18n();
 const route = useRoute();
-const isStudentView = computed(() => route.query.studentView === "1");
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    studentView?: boolean;
+  }>(),
+  {
+    embedded: false,
+    studentView: false,
+  }
+);
+const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
 usePracticePageLayout(() => isStudentView.value);
 const materialRouteQuery = computed(() => {
   if (!isStudentView.value) {

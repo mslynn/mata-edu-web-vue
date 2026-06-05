@@ -304,12 +304,7 @@
                     }"
                   />
                   <div v-else class="card-image-placeholder">{{ item.name }}</div>
-                  <span
-                    v-if="item.linked"
-                    class="tag tag-linked"
-                  >
-                    已关联
-                  </span>
+                  <span v-if="item.linked" class="tag tag-linked"> 已关联 </span>
                   <span
                     v-else-if="activeResourceTab !== 'aiTraining' && item.isNew"
                     class="tag tag-new"
@@ -317,7 +312,10 @@
                     推荐
                   </span>
                   <span
-                    v-if="activeResourceTab !== 'aiTraining' && activeResourceTab === 'material'"
+                    v-if="
+                      activeResourceTab !== 'aiTraining' &&
+                      activeResourceTab === 'material'
+                    "
                     class="tag tag-exp"
                   >
                     体验
@@ -325,12 +323,16 @@
                 </div>
                 <div
                   class="card-info"
-                  :class="{ 'card-info--with-description': activeResourceTab === 'aiTraining' }"
+                  :class="{
+                    'card-info--with-description': activeResourceTab === 'aiTraining',
+                  }"
                 >
                   <div class="card-text-group">
                     <span
                       class="card-name"
-                      :class="{ 'card-name--ai-training': activeResourceTab === 'aiTraining' }"
+                      :class="{
+                        'card-name--ai-training': activeResourceTab === 'aiTraining',
+                      }"
                     >
                       {{ item.name }}
                     </span>
@@ -600,14 +602,22 @@ import { personalcenterApi } from "~/composables/api/personalcenter";
 import { aiAdmin } from "~/composables/api/ai";
 import { cursorAdmin } from "~/composables/api/curosr";
 import { useIframeFileBridge } from "~/composables/useIframeFileBridge";
-import myModelGraphicCover from "~/assets/images/my_model_graphic.svg";
-import myModelAudioCover from "~/assets/images/my_model_audio.svg";
-import myModelPoseCover from "~/assets/images/my_model_pose.svg";
-import myModelHandCover from "~/assets/images/my_model_hand.svg";
-import aiTrainingImageCover from "~/assets/images/1.svg";
-import aiTrainingGestureCover from "~/assets/images/2.svg";
-import aiTrainingVoiceCover from "~/assets/images/3.svg";
-import aiTrainingPoseCover from "~/assets/images/4.svg";
+
+const PRACTICE_CENTER_MODEL_COVER_MAP = {
+  imageClassModel: "/images/ai-practice/tuxiang.webp",
+  gestureClassModel: "/images/ai-practice/shoushi.webp",
+  voiceClassModel: "/images/ai-practice/yuyin.webp",
+  poseClassModel: "/images/ai-practice/zitai.webp",
+} as const;
+
+const myModelGraphicCover = PRACTICE_CENTER_MODEL_COVER_MAP.imageClassModel;
+const myModelAudioCover = PRACTICE_CENTER_MODEL_COVER_MAP.voiceClassModel;
+const myModelPoseCover = PRACTICE_CENTER_MODEL_COVER_MAP.poseClassModel;
+const myModelHandCover = PRACTICE_CENTER_MODEL_COVER_MAP.gestureClassModel;
+const aiTrainingImageCover = PRACTICE_CENTER_MODEL_COVER_MAP.imageClassModel;
+const aiTrainingGestureCover = PRACTICE_CENTER_MODEL_COVER_MAP.gestureClassModel;
+const aiTrainingVoiceCover = PRACTICE_CENTER_MODEL_COVER_MAP.voiceClassModel;
+const aiTrainingPoseCover = PRACTICE_CENTER_MODEL_COVER_MAP.poseClassModel;
 
 interface Resource {
   id: string | number;
@@ -753,25 +763,26 @@ const resourceTabs = [
 ];
 
 const AI_PRACTICE_COVER_MAP: Record<string, string> = {
-  aiPainting: "/images/ai-practice/practice-01-eb90e462.svg",
-  aiStory: "/images/ai-practice/practice-02-2aa5c253.svg",
-  aiSong: "/images/ai-practice/practice-03-10ed00a3.svg",
+  aiPainting: "/images/ai-practice/huatu.webp",
+  aiStory: "/images/ai-practice/gushi.webp",
+  aiSong: "/images/ai-practice/gequ.webp",
   aiVideo: "/images/ai-practice/practice-04-71172075.svg",
-  faceRecognition: "/images/ai-practice/practice-06-b311ccf2.svg",
-  imageRecognition: "/images/ai-practice/practice-07-0698f4e2.svg",
-  handwrittenDigit: "/images/ai-practice/practice-08-31ce93c4.svg",
-  doodleRecognition: "/images/ai-practice/practice-09-ed29662c.svg",
-  speechSynthesis: "/images/ai-practice/practice-11-1da4999c.svg",
+  atQA: "/images/ai-practice/screen.webp",
+  faceRecognition: "/images/ai-practice/renlian.webp",
+  imageRecognition: "/images/ai-practice/shibie.webp",
+  handwrittenDigit: "/images/ai-practice/shuzi.webp",
+  doodleRecognition: "/images/ai-practice/tuya.webp",
+  speechSynthesis: "/images/ai-practice/yuyinhecheng.webp",
   smartQA: "/images/ai-practice/wenda.svg",
-  speechTranscription: "/images/ai-practice/practice-13-8cc3f4df.svg",
-  voiceprintRecognition: "/images/ai-practice/practice-14-6d6e5f8d.svg",
-  poseRecognition: "/images/ai-practice/practice-17-a5b3aeef.svg",
-  gestureRecognition: "/images/ai-practice/practice-18-941e689d.svg",
-  emotionRecognition: "/images/ai-practice/practice-19-ad61f826.svg",
+  speechTranscription: "/images/ai-practice/zhuanxie.webp",
+  voiceprintRecognition: "/images/ai-practice/tulin.webp",
+  poseRecognition: "/images/ai-practice/zitaishibie.webp",
+  gestureRecognition: "/images/ai-practice/shoushishibie.webp",
+  emotionRecognition: "/images/ai-practice/qingxu.webp",
   mlProcess: "/images/ai-practice/practice-20-9b486d3f.svg",
   decisionTree: "/images/ai-practice/practice-21-de26116a.svg",
   bigData: "/images/ai-practice/practice-22-2fa0b7b3.svg",
-  turingTest: "/images/ai-practice/practice-22-2fa0b7b3.svg",
+  turingTest: "/images/ai-practice/tulin.png",
 };
 
 const aiTrainingCategoryConfigs: Array<{
@@ -782,28 +793,28 @@ const aiTrainingCategoryConfigs: Array<{
   cover: string;
 }> = [
   {
-    label: "图像识别",
+    label: "图像分类训练",
     value: "image",
     name: "图像分类训练",
     description: "使用摄像头或上传图片进行图像的分类训练与模型应用。",
     cover: aiTrainingImageCover,
   },
   {
-    label: "语音识别",
+    label: "语音分类训练",
     value: "voice",
     name: "语音分类模型",
     description: "使用麦克风进行声音的分类训练与模型应用。",
     cover: aiTrainingVoiceCover,
   },
   {
-    label: "姿态识别",
+    label: "姿态分类训练",
     value: "pose",
     name: "姿态分类模型",
     description: "使用摄像头或上传图片进行人体姿态训练与模型应用。",
     cover: aiTrainingPoseCover,
   },
   {
-    label: "手势识别",
+    label: "手势分类训练",
     value: "gesture",
     name: "手势分类模型",
     description: "使用摄像头或上传图片进行手势训练与模型应用。",
@@ -821,7 +832,7 @@ const aiTrainingCategoryConfigs: Array<{
     value: "ai_qa",
     name: "AI问答",
     description: "围绕问题内容进行智能理解、问答与知识交互。",
-    cover: AI_PRACTICE_COVER_MAP.smartQA,
+    cover: AI_PRACTICE_COVER_MAP.atQA,
   },
   {
     label: "AI讲故事",
@@ -845,6 +856,27 @@ const aiTrainingCategoryConfigs: Array<{
     cover: AI_PRACTICE_COVER_MAP.faceRecognition,
   },
   {
+    label: "物品识别",
+    value: "image_rec",
+    name: "物品识别",
+    description: "识别常见物品类别，体验目标识别与图像理解能力。",
+    cover: AI_PRACTICE_COVER_MAP.imageRecognition,
+  },
+  {
+    label: "姿态识别",
+    value: "pose_rec",
+    name: "姿态识别",
+    description: "识别人体彩关键点与姿态动作，体验姿态理解能力。",
+    cover: AI_PRACTICE_COVER_MAP.poseRecognition,
+  },
+  {
+    label: "手势识别",
+    value: "gesture_rec",
+    name: "手势识别",
+    description: "识别手部动作与手势类别，体验手势交互能力。",
+    cover: AI_PRACTICE_COVER_MAP.gestureRecognition,
+  },
+  {
     label: "手写数字识别",
     value: "handwritten_digit_rec",
     name: "手写数字识别",
@@ -866,11 +898,11 @@ const aiTrainingCategoryConfigs: Array<{
     cover: AI_PRACTICE_COVER_MAP.speechSynthesis,
   },
   {
-    label: "智能问答",
-    value: "intelligent_qa",
-    name: "智能问答",
-    description: "结合知识理解与对话生成，完成智能问答体验。",
-    cover: AI_PRACTICE_COVER_MAP.smartQA,
+    label: "语音转写体验",
+    value: "speech_transcription",
+    name: "语音转写体验",
+    description: "将语音自动识别并转换为文本，体验 AI 语音转写能力。",
+    cover: AI_PRACTICE_COVER_MAP.speechTranscription,
   },
   {
     label: "情绪识别与反馈",
@@ -888,10 +920,12 @@ const aiTrainingCategoryConfigs: Array<{
   },
 ];
 
-const aiTrainingCategories: CategoryOption[] = aiTrainingCategoryConfigs.map(({ label, value }) => ({
-  label,
-  value,
-}));
+const aiTrainingCategories: CategoryOption[] = aiTrainingCategoryConfigs.map(
+  ({ label, value }) => ({
+    label,
+    value,
+  })
+);
 
 const materialCategories: CategoryOption[] = [
   { label: "图像", value: "image" },
@@ -951,6 +985,7 @@ const CURSOR_OPT_TYPE_MAP: Record<string, string> = {
   voice: "audio_cls",
   pose: "pose_cls",
   gesture: "gesture_cls",
+
   ai_draw: "ai_draw",
   ai_qa: "ai_qa",
   ai_story: "ai_story",
@@ -961,7 +996,6 @@ const CURSOR_OPT_TYPE_MAP: Record<string, string> = {
   handwritten_digit_rec: "handwritten_digit_rec",
   doodle_rec: "doodle_rec",
   speech_synthesis: "speech_synthesis",
-  intelligent_qa: "intelligent_qa",
   speech_transcription: "speech_transcription",
   voiceprint_rec: "voiceprint_rec",
   pose_rec: "pose_rec",
@@ -987,7 +1021,7 @@ const LEGACY_AI_TRAINING_CATEGORY_BY_OPT_TYPE: Record<string, AiTrainingCategory
 
 const AI_TOOL_KEY_BY_OPT_TYPE: Record<string, string> = {
   ai_draw: "aiPainting",
-  ai_qa: "smartQA",
+  ai_qa: "atQA",
   ai_story: "aiStory",
   ai_song: "aiSong",
   ai_video: "aiVideo",
@@ -996,7 +1030,6 @@ const AI_TOOL_KEY_BY_OPT_TYPE: Record<string, string> = {
   handwritten_digit_rec: "handwrittenDigit",
   doodle_rec: "doodleRecognition",
   speech_synthesis: "speechSynthesis",
-  intelligent_qa: "smartQA",
   speech_transcription: "speechTranscription",
   voiceprint_rec: "voiceprintRecognition",
   pose_rec: "poseRecognition",

@@ -1,7 +1,7 @@
 <template>
-  <div class="hand-exp-page">
+  <div class="hand-exp-page" :class="{ 'hand-exp-page--embedded': embedded }">
     <div class="hand-exp-shell">
-      <div v-if="isStudentView" class="hand-exp-student-topbar">
+      <div v-if="!embedded && isStudentView" class="hand-exp-student-topbar">
         <button type="button" class="hand-exp-student-back" @click="goBackToIntro">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
@@ -16,7 +16,7 @@
         </button>
       </div>
 
-      <div v-else class="hand-exp-breadcrumb">
+      <div v-else-if="!embedded" class="hand-exp-breadcrumb">
         <button type="button" class="hand-exp-breadcrumb__link" @click="goBackToAiCenter">
           {{ t("gestureExperience.aiPracticeCenter") }}
         </button>
@@ -197,13 +197,25 @@
 import { useHandGesture, type HandLandmark } from "~/composables/useHandGesture";
 import { useI18n } from "vue-i18n";
 
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    studentView?: boolean;
+  }>(),
+  {
+    embedded: false,
+    studentView: false,
+  }
+);
+
 definePageMeta({ layout: false });
 const { t } = useI18n();
 useHead(() => ({ title: t("gestureExperience.pageTitle") }));
 
 const router = useRouter();
 const route = useRoute();
-const isStudentView = computed(() => route.query.studentView === "1");
+const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
 usePracticePageLayout(() => isStudentView.value);
 
 const handExperienceRouteQuery = computed(() => {

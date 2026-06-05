@@ -87,7 +87,6 @@
                   <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item-wrapper">
                     <div class="resource-item" :class="{ active: selectedResource?.resourceId === item.resourceId }"
                       @click="selectResource(item)">
-                      <img class="item-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                       <div class="item-info">
                         <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                       </div>
@@ -138,7 +137,6 @@
                 <div v-if="expandedSections[group.resourceName]" class="section-content">
                   <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item"
                     :class="{ active: selectedResource?.resourceId === item.resourceId }" @click="selectResource(item)">
-                    <img class="item-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                     <div class="item-info">
                       <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                     </div>
@@ -188,7 +186,6 @@
                     <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item"
                       :class="{ active: selectedResource?.resourceId === item.resourceId }"
                       @click="selectResource(item)">
-                      <img class="item-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                       <div class="item-info">
                         <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                       </div>
@@ -261,7 +258,7 @@
                 {{ embeddedMcEditorHasExistingFile ? '编辑个人程序' : '新建个人程序' }}
               </span>
             </div>
-            <button class="embedded-editor-close" @click="closePrepareMcEditor">退出编辑</button>
+            <button class="embedded-editor-close" @click="handleExitPrepareMcEditor">退出编辑</button>
           </div>
           <div class="embedded-editor-body">
             <div v-if="embeddedMcEditorLoading" class="embedded-editor-loading">
@@ -288,7 +285,7 @@
                 {{ embeddedAiEditorHasExistingFile ? '编辑训练模型' : '新建训练模型' }}
               </span>
             </div>
-            <button class="embedded-editor-close" @click="closePrepareAiEditor">退出编辑</button>
+            <button class="embedded-editor-close" @click="handleExitPrepareAiEditor">退出编辑</button>
           </div>
           <div class="embedded-editor-body">
             <div v-if="embeddedAiEditorLoading" class="embedded-editor-loading">
@@ -397,12 +394,78 @@
             </div>
           </div>
         </div>
+        <div v-else-if="isPrepareAiWorkbenchResource(selectedResource)" class="ai-workbench-preview">
+          <AiImageTaskWorkbench
+            v-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiPainting'"
+            :key="`aiPainting-${selectedResource?.resourceId}-${prepareAiImageSelectedSessionId}`"
+            embedded
+            :selected-session-id="prepareAiImageSelectedSessionId"
+            @generate-start="handlePrepareAiPaintingGenerateStart"
+            @open-history-gallery="openPrepareAiHistoryGallery"
+            @session-loaded="handlePrepareAiPaintingSessionLoaded"
+            @generated="handlePrepareAiPaintingGenerated"
+          />
+          <AiQaTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'smartQA'"
+            :key="`smartQA-${selectedResource?.resourceId}`"
+            embedded
+          />
+          <AiStoryTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiStory'"
+            :key="`aiStory-${selectedResource?.resourceId}`"
+          />
+          <AiSongTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiSong'"
+            :key="`aiSong-${selectedResource?.resourceId}`"
+          />
+          <AiFaceTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiFace'"
+            :key="`aiFace-${selectedResource?.resourceId}`"
+          />
+          <AiImageRecognitionTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiImageRecognition'"
+            :key="`aiImageRecognition-${selectedResource?.resourceId}`"
+          />
+          <AiHandwrittenTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiHandwritten'"
+            :key="`aiHandwritten-${selectedResource?.resourceId}`"
+          />
+          <AiGraffitiTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiGraffiti'"
+            :key="`aiGraffiti-${selectedResource?.resourceId}`"
+          />
+          <AiTtsTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiTts'"
+            :key="`aiTts-${selectedResource?.resourceId}`"
+          />
+          <AiSpeechTranscriptionTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiSpeechTranscription'"
+            :key="`aiSpeechTranscription-${selectedResource?.resourceId}`"
+          />
+          <AiMoodTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiMood'"
+            :key="`aiMood-${selectedResource?.resourceId}`"
+          />
+          <AiPoseTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiPoseRecognition'"
+            :key="`aiPoseRecognition-${selectedResource?.resourceId}`"
+          />
+          <AiGestureTaskWorkbench
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'aiGestureRecognition'"
+            :key="`aiGestureRecognition-${selectedResource?.resourceId}`"
+          />
+          <TuringQuizWorkbenchPage
+            v-else-if="resolvePrepareAiWorkbenchKey(selectedResource) === 'turingTest'"
+            :key="`turingTest-${selectedResource?.resourceId}`"
+            embedded
+          />
+        </div>
         <div v-else class="preview-content">
           <!-- Word/PPT/PDF/图片 使用 iframe 预览 -->
-          <div v-if="['word', 'ppt', 'pdf', 'image', 'excel'].includes(getFileType(selectedResource.fileName))" class="ppt-preview-wrapper">
+          <div v-if="['word', 'ppt', 'pdf', 'image', 'excel'].includes(getPreviewFileType(selectedResource))" class="ppt-preview-wrapper">
             <iframe :src="pptPreviewUrl" class="ppt-iframe" frameborder="0" allowfullscreen></iframe>
           </div>
-          <div v-else-if="getFileType(selectedResource.fileName) === 'ucd'" class="ucd-preview-wrapper">
+          <div v-else-if="getPreviewFileType(selectedResource) === 'ucd'" class="ucd-preview-wrapper">
             <div class="ucd-preview-card">
               <div class="ucd-icon">
                 <span>ucd</span>
@@ -414,7 +477,7 @@
               </div>
             </div>
           </div>
-          <div v-else-if="getFileType(selectedResource.fileName) === 'mc'" class="ucd-preview-wrapper">
+          <div v-else-if="getPreviewFileType(selectedResource) === 'mc'" class="ucd-preview-wrapper">
             <div class="ucd-preview-card">
               <div class="ucd-icon mc-icon">
                 <span>mc</span>
@@ -426,7 +489,7 @@
               </div>
             </div>
           </div>
-          <div v-else-if="getFileType(selectedResource.fileName) === 'video'" class="video-preview-wrapper">
+          <div v-else-if="getPreviewFileType(selectedResource) === 'video'" class="video-preview-wrapper">
             <video 
               :src="selectedResource.resourceUrl" 
               controls 
@@ -436,6 +499,7 @@
               {{ t('prepare.browserNotSupportVideo') }}
             </video>
           </div>
+          <div v-else-if="isPrepareAiResource(selectedResource)" class="preview-silent"></div>
           <div v-else class="preview-unsupported">
             <p>{{ t('prepare.previewNotSupported') }}</p>
           </div>
@@ -446,6 +510,21 @@
     <!-- 上传个人资源弹窗 -->
     <UploadPersonalResourceModal v-model:visible="showUploadModal" :chapter-id="String(currentChapterId)"
       @uploaded="handleResourceUploaded" />
+
+    <div
+      v-if="showPrepareAiHistoryGallery"
+      class="prepare-history-overlay"
+      @click.self="closePrepareAiHistoryGallery"
+    >
+      <div class="prepare-history-modal">
+        <AiImageHistoryPage
+          embedded
+          :selected-session-id="prepareAiImageSelectedSessionId"
+          @close="closePrepareAiHistoryGallery"
+          @select="handlePrepareAiHistorySelect"
+        />
+      </div>
+    </div>
 
     <!-- 关联平台资源弹窗 -->
     <LinkPlatformResourceModal
@@ -461,13 +540,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed, onUnmounted, watch } from 'vue'
+import { ref, reactive, onMounted, computed, onUnmounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { cursorAdmin } from '~/composables/api/curosr'
 import { aiAdmin } from '~/composables/api/ai'
 import { taskmanagementcenterApi } from '~/composables/api/taskmanagement'
 import { useIframeFileBridge } from '~/composables/useIframeFileBridge'
+import AiImageTaskWorkbench from '~/components/ai/AiImageTaskWorkbench.vue'
+import AiImageHistoryPage from '~/components/ai/AiImageHistoryPage.vue'
+import AiFaceTaskWorkbench from '~/components/ai/AiFaceTaskWorkbench.vue'
+import AiGraffitiTaskWorkbench from '~/components/ai/AiGraffitiTaskWorkbench.vue'
+import AiHandwrittenTaskWorkbench from '~/components/ai/AiHandwrittenTaskWorkbench.vue'
+import AiImageRecognitionTaskWorkbench from '~/components/ai/AiImageRecognitionTaskWorkbench.vue'
+import AiMoodTaskWorkbench from '~/components/ai/AiMoodTaskWorkbench.vue'
+import AiPoseTaskWorkbench from '~/components/ai/AiPoseTaskWorkbench.vue'
+import AiQaTaskWorkbench from '~/components/ai/AiQaTaskWorkbench.vue'
+import AiSongTaskWorkbench from '~/components/ai/AiSongTaskWorkbench.vue'
+import AiStoryTaskWorkbench from '~/components/ai/AiStoryTaskWorkbench.vue'
+import AiTtsTaskWorkbench from '~/components/ai/AiTtsTaskWorkbench.vue'
+import AiSpeechTranscriptionTaskWorkbench from '~/components/ai/AiSpeechTranscriptionTaskWorkbench.vue'
+import AiGestureTaskWorkbench from '~/components/ai/AiGestureTaskWorkbench.vue'
+import TuringQuizWorkbenchPage from '~/components/turing/TuringQuizWorkbenchPage.vue'
 import '~/assets/css/prepare.css'
 
 definePageMeta({ layout: 'blank' })
@@ -506,6 +600,8 @@ const {
 const showUploadModal = ref(false)
 const showLinkModal = ref(false)
 const showStudentVisibleModal = ref(false)
+const showPrepareAiHistoryGallery = ref(false)
+const prepareAiImageSelectedSessionId = ref('')
 
 // 点击外部关闭下拉框
 const closeDropdown = (e: MouseEvent) => {
@@ -513,6 +609,11 @@ const closeDropdown = (e: MouseEvent) => {
   if (!target.closest('.chapter-dropdown')) {
     dropdownOpen.value = false
   }
+}
+
+const ensurePrepareBlankLayout = async () => {
+  await nextTick()
+  setPageLayout('blank')
 }
 
 // 初始化加载
@@ -548,6 +649,7 @@ const prepareShellWidth = computed(() => {
 })
 
 onMounted(async () => {
+  await ensurePrepareBlankLayout()
   syncPrepareLayoutWidth()
   document.addEventListener('click', closeDropdown)
   window.addEventListener('message', handlePrepareMcIframeMessage)
@@ -621,6 +723,16 @@ onMounted(async () => {
             // 找到资源后自动选中预览
             if (targetResource) {
               await selectResource(targetResource)
+            } else {
+              const firstResource = getFirstResourceByActiveTab()
+              if (firstResource) {
+                await selectResource(firstResource)
+              }
+            }
+          } else {
+            const firstResource = getFirstResourceByActiveTab()
+            if (firstResource) {
+              await selectResource(firstResource)
             }
           }
         }
@@ -656,6 +768,9 @@ const currentChapterId = ref<string>('')
 const dropdownOpen = ref(false)
 const activeTab = ref('resource')
 const panelCollapsed = ref(false)
+const selectedResource = ref<ResourceItem | null>(null)
+const embeddedMcEditorVisible = ref(false)
+const embeddedAiEditorVisible = ref(false)
 // 标记是否是初始化加载（用于跳过 watch 中的自动选中逻辑）
 const isInitialLoad = ref(true)
 
@@ -671,6 +786,14 @@ watch(
   }
 )
 
+watch(
+  () => [activeTab.value, selectedResource.value?.resourceId, embeddedMcEditorVisible.value, embeddedAiEditorVisible.value],
+  () => {
+    void ensurePrepareBlankLayout()
+  },
+  { flush: 'post' }
+)
+
 // 监听 tab 切换
 watch(activeTab, async () => {
   // 初始化加载时跳过，由 onMounted 处理自动选中
@@ -682,14 +805,10 @@ watch(activeTab, async () => {
   
   if (currentChapterId.value) {
     await loadChapterResources(currentChapterId.value)
-    
-    // 切换到个人资源 tab 时自动选中第一个资源并预览
-    if (activeTab.value === 'personal') {
-      const firstGroup = personalResourceGroups.value[0]
-      const firstResource = firstGroup?.resourceList?.[0]
-      if (firstResource) {
-        selectResource(firstResource)
-      }
+
+    const firstResource = getFirstResourceByActiveTab()
+    if (firstResource) {
+      await selectResource(firstResource)
     }
   }
 })
@@ -728,14 +847,10 @@ const selectChapter = async (chapter: { id: string; name: string }) => {
   
   // 切换章节时加载对应章节的资源
   await loadChapterResources(chapter.id)
-  
-  // 如果是个人资源 tab，自动选中第一个资源并预览
-  if (activeTab.value === 'personal') {
-    const firstGroup = personalResourceGroups.value[0]
-    const firstResource = firstGroup?.resourceList?.[0]
-    if (firstResource) {
-      selectResource(firstResource)
-    }
+
+  const firstResource = getFirstResourceByActiveTab()
+  if (firstResource) {
+    await selectResource(firstResource)
   }
 }
 // tabs 使用 computed 以支持动态语言切换
@@ -805,6 +920,48 @@ const getFileType = (fileName: string) => {
   return typeMap[ext] || 'default'
 }
 
+const getPreviewFileType = (item?: ResourceItem | null) => {
+  if (!item) return 'default'
+
+  if (isPrepareAiResource(item)) {
+    return String(item.fileType || '').trim().toLowerCase()
+  }
+
+  const fileNameType = getFileType(item.fileName || '')
+  if (fileNameType !== 'default') {
+    return fileNameType
+  }
+
+  const rawType = String(item.fileTypeName || item.fileType || '').trim().toLowerCase()
+  if (!rawType) {
+    return 'default'
+  }
+
+  if (rawType.includes('pdf')) return 'pdf'
+  if (rawType.includes('ppt')) return 'ppt'
+  if (rawType.includes('doc') || rawType.includes('word')) return 'word'
+  if (rawType.includes('xls') || rawType.includes('excel')) return 'excel'
+  if (
+    rawType.includes('jpg') ||
+    rawType.includes('jpeg') ||
+    rawType.includes('png') ||
+    rawType.includes('gif') ||
+    rawType.includes('bmp') ||
+    rawType.includes('webp') ||
+    rawType.includes('svg') ||
+    rawType.includes('image')
+  ) {
+    return 'image'
+  }
+  if (rawType.includes('mp4') || rawType.includes('mov') || rawType.includes('webm') || rawType.includes('video')) {
+    return 'video'
+  }
+  if (rawType.includes('ucd')) return 'ucd'
+  if (rawType.includes('mc')) return 'mc'
+
+  return 'default'
+}
+
 // 获取当前 tab 对应的 resourceType
 const getCurrentResourceType = () => {
   const currentTab = tabs.value.find(tab => tab.value === activeTab.value)
@@ -850,9 +1007,7 @@ const toggleSection = (name: string) => {
   expandedSections[name] = !expandedSections[name]
 }
 
-const selectedResource = ref<ResourceItem | null>(null)
 const previewLoading = ref(false)
-const embeddedMcEditorVisible = ref(false)
 const embeddedMcEditorLoading = ref(false)
 const embeddedMcEditorUrl = ref('')
 const embeddedMcEditorFile = ref<File | null>(null)
@@ -860,7 +1015,6 @@ const prepareMcIframeRef = ref<HTMLIFrameElement | null>(null)
 const savingPrepareMcResource = ref(false)
 const currentPrepareMcResource = ref<ResourceItem | null>(null)
 const embeddedMcEditorHasExistingFile = computed(() => Boolean(currentPrepareMcResource.value?.resourceUrl))
-const embeddedAiEditorVisible = ref(false)
 const embeddedAiEditorLoading = ref(false)
 const embeddedAiEditorUrl = ref('')
 const embeddedAiEditorFile = ref<File | null>(null)
@@ -871,6 +1025,17 @@ const embeddedAiEditorHasExistingFile = computed(() => Boolean(currentPrepareAiR
 const exercisePreviewData = ref<any | null>(null)
 const expandedExerciseAnalysis = ref<number[]>([])
 
+const getFirstResourceByActiveTab = () => {
+  const resourceGroups =
+    activeTab.value === 'resource'
+      ? teachingResources.value
+      : activeTab.value === 'task'
+        ? taskResources.value
+        : personalResourceGroups.value
+
+  return resourceGroups.flatMap(group => group.resourceList || [])[0] || null
+}
+
 const PREPARE_AI_TYPE_MAP: Record<string, { toolKey: string; label: string; type: number }> = {
   image_cls: { toolKey: 'imageClassModel', label: '图像分类训练', type: 1 },
   audio_cls: { toolKey: 'voiceClassModel', label: '语音分类模型', type: 3 },
@@ -878,13 +1043,178 @@ const PREPARE_AI_TYPE_MAP: Record<string, { toolKey: string; label: string; type
   gesture_cls: { toolKey: 'gestureClassModel', label: '手势分类模型', type: 2 },
 }
 
+const normalizePrepareAiType = (value: unknown) => {
+  const normalizedValue = String(value || '').trim().toLowerCase()
+  const typeMap: Record<string, string> = {
+    image_cls: 'image_cls',
+    audio_cls: 'audio_cls',
+    pose_cls: 'pose_cls',
+    gesture_cls: 'gesture_cls',
+    image: 'image_cls',
+    audio: 'audio_cls',
+    voice: 'audio_cls',
+    pose: 'pose_cls',
+    hand: 'gesture_cls',
+    gesture: 'gesture_cls',
+  }
+
+  return typeMap[normalizedValue] || ''
+}
+
+const PREPARE_AI_WORKBENCH_KEY_MAP: Record<string, string> = {
+  ai_draw: 'aiPainting',
+  ai_qa: 'smartQA',
+  ai_story: 'aiStory',
+  ai_song: 'aiSong',
+  intelligent_qa: 'smartQA',
+  speech_synthesis: 'aiTts',
+  speech_transcription: 'aiSpeechTranscription',
+  emotion_rec_feedback: 'aiMood',
+  turing_test: 'turingTest',
+  face: 'aiFace',
+  image_rec: 'aiImageRecognition',
+  handwritten_digit_rec: 'aiHandwritten',
+  doodle_rec: 'aiGraffiti',
+  pose_rec: 'aiPoseRecognition',
+  gesture_rec: 'aiGestureRecognition',
+  aipainting: 'aiPainting',
+  smartqa: 'smartQA',
+  aistory: 'aiStory',
+  story: 'aiStory',
+  aisong: 'aiSong',
+  song: 'aiSong',
+  music: 'aiSong',
+  tts: 'aiTts',
+  text_to_speech: 'aiTts',
+  speechsynthesis: 'aiTts',
+  asr: 'aiSpeechTranscription',
+  speechtranscription: 'aiSpeechTranscription',
+  emotion: 'aiMood',
+  mood: 'aiMood',
+  emotionrecognition: 'aiMood',
+  turingtest: 'turingTest',
+  facerecognition: 'aiFace',
+  handwritten: 'aiHandwritten',
+  handwrittendigit: 'aiHandwritten',
+  mnist: 'aiHandwritten',
+  doodle: 'aiGraffiti',
+  graffiti: 'aiGraffiti',
+}
+
 const isPrepareAiResource = (item?: ResourceItem | null) => {
-  const fileType = String(item?.fileType || '').trim().toLowerCase()
-  return ['image_cls', 'audio_cls', 'pose_cls', 'gesture_cls'].includes(fileType)
+  return Boolean(resolvePrepareAiType(item))
+}
+
+const resolvePrepareAiType = (item?: ResourceItem | null) => {
+  if (!item) return ''
+
+  const candidates = [
+    item.fileType,
+    (item as any).optType,
+    (item as any).modelType,
+    item.fileTypeName,
+  ]
+
+  for (const candidate of candidates) {
+    const normalized = normalizePrepareAiType(candidate)
+    if (normalized) {
+      return normalized
+    }
+  }
+
+  const nameSource = [
+    item.resourceName,
+    item.fileName,
+    item.fileTypeName,
+  ].join(' ').toLowerCase()
+
+  if (
+    nameSource.includes('语音分类') ||
+    nameSource.includes('音频分类') ||
+    nameSource.includes('audio class') ||
+    nameSource.includes('audio classification') ||
+    nameSource.includes('voice class') ||
+    nameSource.includes('voice classification')
+  ) {
+    return 'audio_cls'
+  }
+  if (
+    nameSource.includes('图像分类') ||
+    nameSource.includes('image class') ||
+    nameSource.includes('image classification')
+  ) {
+    return 'image_cls'
+  }
+  if (
+    nameSource.includes('姿态分类') ||
+    nameSource.includes('pose class') ||
+    nameSource.includes('pose classification')
+  ) {
+    return 'pose_cls'
+  }
+  if (
+    nameSource.includes('手势分类') ||
+    nameSource.includes('gesture class') ||
+    nameSource.includes('gesture classification')
+  ) {
+    return 'gesture_cls'
+  }
+
+  return ''
+}
+
+const resolvePrepareAiWorkbenchKey = (item?: ResourceItem | null) => {
+  if (!item || isPrepareAiResource(item)) return ''
+
+  const candidates = [
+    item.fileType,
+    item.fileTypeName,
+    item.resourceName,
+    item.fileName,
+  ]
+
+  for (const candidate of candidates) {
+    const normalized = String(candidate || '').trim().toLowerCase()
+    if (normalized && PREPARE_AI_WORKBENCH_KEY_MAP[normalized]) {
+      return PREPARE_AI_WORKBENCH_KEY_MAP[normalized]
+    }
+  }
+
+  const nameSource = `${item.resourceName || ''} ${item.fileName || ''}`.toLowerCase()
+  if (nameSource.includes('ai画图') || nameSource.includes('画图')) return 'aiPainting'
+  if (nameSource.includes('ai问答') || nameSource.includes('智能问答') || nameSource.includes('问答')) return 'smartQA'
+  if (nameSource.includes('ai讲故事') || nameSource.includes('讲故事') || nameSource.includes('故事')) return 'aiStory'
+  if (nameSource.includes('ai歌曲创作') || nameSource.includes('歌曲创作') || nameSource.includes('音乐')) return 'aiSong'
+  if (nameSource.includes('语音合成') || nameSource.includes('文本转语音')) return 'aiTts'
+  if (nameSource.includes('语音转写') || nameSource.includes('语音识别') || nameSource.includes('asr')) return 'aiSpeechTranscription'
+  if (nameSource.includes('情绪识别') || nameSource.includes('情感识别')) return 'aiMood'
+  if (nameSource.includes('图灵测试') || nameSource.includes('图灵')) return 'turingTest'
+  if (nameSource.includes('人脸识别') || nameSource.includes('人脸')) return 'aiFace'
+  if (nameSource.includes('物品识别') || nameSource.includes('图像识别')) return 'aiImageRecognition'
+  if (nameSource.includes('姿态识别')) return 'aiPoseRecognition'
+  if (nameSource.includes('手势识别')) return 'aiGestureRecognition'
+  if (nameSource.includes('手写数字识别') || nameSource.includes('手写') || nameSource.includes('数字识别')) return 'aiHandwritten'
+  if (nameSource.includes('涂鸦识别') || nameSource.includes('涂鸦')) return 'aiGraffiti'
+
+  return ''
+}
+
+const isPrepareAiWorkbenchResource = (item?: ResourceItem | null) => {
+  return Boolean(resolvePrepareAiWorkbenchKey(item))
 }
 
 const isPrepareExerciseResource = (item?: ResourceItem | null) => {
-  return Number(item?.resourceCategory) === 11
+  if (!item) return false
+
+  const exerciseId = String((item as any)?.exerciseId || '').trim()
+  if (exerciseId) return true
+
+  if (Number(item.resourceCategory) === 11) return true
+
+  // 学习任务里的题目资源没有文件预览地址时，按习题详情预览
+  if (Number(item.resourceType) === 2 && !item.resourceUrl) return true
+
+  return false
 }
 
 const getPrepareExerciseId = (item?: ResourceItem | null) => {
@@ -1000,27 +1330,6 @@ const togglePrepareExerciseAnalysis = (index: number) => {
 
 const getIconClass = (type: string) => ({ word: 'icon-word', ppt: 'icon-ppt', pdf: 'icon-pdf', ucd: 'icon-ucd', excel: 'icon-excel', image: 'icon-image', video: 'icon-video' }[type] || 'icon-default')
 const getIconText = (type: string) => ({ word: 'W', ppt: 'P', pdf: 'PDF', ucd: 'ucd', excel: 'X', image: 'IMG', video: 'MP4' }[type] || '?')
-
-// 引入图标图片
-import pptIcon from '~/assets/images/ppt.png'
-import docIcon from '~/assets/images/doc.png'
-import xlsIcon from '~/assets/images/xls.png'
-import pdfIcon from '~/assets/images/pdf.png'
-import mp4Icon from '~/assets/images/mp4.png'
-import pngIcon from '~/assets/images/png.png'
-
-// 根据文件类型获取图标图片路径
-const getFileIconSrc = (type: string) => {
-  const iconMap: Record<string, string> = {
-    ppt: pptIcon, // 暂时用pdf图标代替ppt
-    word: docIcon,
-    excel: xlsIcon,
-    pdf: pdfIcon,
-    video: mp4Icon,
-    image: pngIcon
-  }
-  return iconMap[type] || docIcon
-}
 
 // 我要修改（modifyNum === 0 时）
 const startModify = async (item: ResourceItem) => {
@@ -1222,7 +1531,7 @@ const closePrepareMcEditor = () => {
 }
 
 const buildPrepareAiIframeUrl = async (fileType: string, projectName: string, optId = '') => {
-  const toolConfig = PREPARE_AI_TYPE_MAP[fileType]
+  const toolConfig = PREPARE_AI_TYPE_MAP[normalizePrepareAiType(fileType)]
   if (!toolConfig) {
     throw new Error('当前资源类型不支持训练模型编辑')
   }
@@ -1272,8 +1581,58 @@ const closePrepareAiEditor = () => {
   savingPrepareAiResource.value = false
 }
 
+const resetPreviewToFirstResource = async () => {
+  const firstResource = getFirstResourceByActiveTab()
+  if (firstResource) {
+    await selectResource(firstResource)
+  } else {
+    selectedResource.value = null
+    previewLoading.value = false
+    pptPreviewUrl.value = ''
+    exercisePreviewData.value = null
+  }
+}
+
+const handleExitPrepareMcEditor = async () => {
+  closePrepareMcEditor()
+  await resetPreviewToFirstResource()
+}
+
+const handleExitPrepareAiEditor = async () => {
+  closePrepareAiEditor()
+  await resetPreviewToFirstResource()
+}
+
+const openPrepareAiHistoryGallery = () => {
+  showPrepareAiHistoryGallery.value = true
+}
+
+const closePrepareAiHistoryGallery = () => {
+  showPrepareAiHistoryGallery.value = false
+}
+
+const handlePrepareAiPaintingGenerateStart = () => {
+  prepareAiImageSelectedSessionId.value = ''
+}
+
+const handlePrepareAiPaintingSessionLoaded = (payload: { sessionId: string }) => {
+  prepareAiImageSelectedSessionId.value = String(payload.sessionId || '').trim()
+}
+
+const handlePrepareAiPaintingGenerated = (payload: { sessionId: string }) => {
+  prepareAiImageSelectedSessionId.value = String(payload.sessionId || '').trim()
+}
+
+const handlePrepareAiHistorySelect = (item: { sessionId: string }) => {
+  const sessionId = String(item?.sessionId || '').trim()
+  if (sessionId) {
+    prepareAiImageSelectedSessionId.value = sessionId
+  }
+  closePrepareAiHistoryGallery()
+}
+
 const openPrepareAiEditor = async (item: ResourceItem) => {
-  const fileType = String(item.fileType || '').trim().toLowerCase()
+  const fileType = resolvePrepareAiType(item)
   if (!PREPARE_AI_TYPE_MAP[fileType]) {
     ElMessage.warning('当前资源类型不支持训练模型编辑')
     return
@@ -1453,7 +1812,7 @@ const handlePrepareMcIframeMessage = async (event: MessageEvent) => {
   }
 
   if (messageType === 'close-ai-embedded') {
-    closePrepareMcEditor()
+    await handleExitPrepareMcEditor()
     return
   }
 
@@ -1533,13 +1892,14 @@ const handlePrepareAiSaveSuccess = async (file: File, projectName?: string) => {
     }
   })()
   const optType = String(resource.fileType || '').trim().toLowerCase()
+  const normalizedOptType = normalizePrepareAiType(optType)
   const optName =
     (typeof projectName === 'string' && projectName.trim()) ||
     resource.fileName ||
-    PREPARE_AI_TYPE_MAP[optType]?.label ||
+    PREPARE_AI_TYPE_MAP[normalizedOptType]?.label ||
     '训练模型'
 
-  if (!ossId || !userId || !optType) {
+  if (!ossId || !userId || !normalizedOptType) {
     throw new Error('AI 模型保存参数不完整')
   }
 
@@ -1547,14 +1907,14 @@ const handlePrepareAiSaveSuccess = async (file: File, projectName?: string) => {
     await updateAi({
       optId: String(resource.resourceId),
       optName,
-      optType,
+      optType: normalizedOptType,
       userId,
       ossId,
     })
   } else {
     await createAi({
       optName,
-      optType,
+      optType: normalizedOptType,
       userId,
       ossId,
     })
@@ -1563,7 +1923,7 @@ const handlePrepareAiSaveSuccess = async (file: File, projectName?: string) => {
   await loadChapterResources(String(currentChapterId.value), 3)
   const nextResource =
     findPersonalResourceItem((item) => String(item.resourceId) === String(resource.resourceId)) ||
-    findPersonalResourceItem((item) => String(item.fileType || '').trim().toLowerCase() === optType)
+    findPersonalResourceItem((item) => resolvePrepareAiType(item) === normalizedOptType)
 
   closePrepareAiEditor()
   if (nextResource) {
@@ -1593,7 +1953,7 @@ const handlePrepareAiIframeMessage = async (event: MessageEvent) => {
   }
 
   if (messageType === 'close-ai-embedded') {
-    closePrepareAiEditor()
+    await handleExitPrepareAiEditor()
     return
   }
 
@@ -1634,7 +1994,6 @@ const handlePrepareAiIframeMessage = async (event: MessageEvent) => {
 }
 
 const selectResource = async (item: ResourceItem) => {
-  console.log(item)
   if (
     selectedResource.value?.resourceId === item.resourceId &&
     !isPrepareAiResource(item)
@@ -1654,24 +2013,23 @@ const selectResource = async (item: ResourceItem) => {
   if (embeddedAiEditorVisible.value) {
     closePrepareAiEditor()
   }
+  closePrepareAiHistoryGallery()
+  prepareAiImageSelectedSessionId.value = ''
   exercisePreviewData.value = null
   pptPreviewUrl.value = ''
   selectedResource.value = item
   previewLoading.value = true
-  const fileType = isPrepareAiResource(item)
-    ? String(item.fileType || '').trim().toLowerCase()
-    : getFileType(item.fileName)
-  console.log(fileType, '类型')
+  const fileType = getPreviewFileType(item)
   try {
     if (['word', 'ppt', 'pdf', 'image', 'excel'].includes(fileType) && item.resourceUrl) {
       // Word/PPT/PDF/图片/Excel 使用 iframe 预览
       pptPreviewUrl.value = getPptPreviewUrl(item.resourceUrl)
       previewLoading.value = false
-    } else if (isPrepareExerciseResource(item)) {
-      await loadPrepareExerciseDetail(item)
-      previewLoading.value = false
     } else if (isPrepareAiResource(item)) {
       await openPrepareAiEditor(item)
+      previewLoading.value = false
+    } else if (isPrepareExerciseResource(item)) {
+      await loadPrepareExerciseDetail(item)
       previewLoading.value = false
     } else if (fileType === 'ucd') {
       // UCD 文件显示预览卡片
@@ -2011,13 +2369,31 @@ const selectResource = async (item: ResourceItem) => {
 }
 
 .prepare-page .resource-item {
-  gap: 10px;
+  gap: 0;
   padding: 14px 14px 12px;
+}
+
+.prepare-page .section-content > .resource-item {
+  margin: 8px 0;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: #f9fbfd;
+}
+
+.prepare-page .section-content > .resource-item:hover {
+  background: #f4f8ff;
+  border-color: rgba(0, 91, 194, 0.12);
 }
 
 .prepare-page .resource-item:hover,
 .prepare-page .resource-item.active {
   background: transparent;
+}
+
+.prepare-page .section-content > .resource-item.active {
+  background: rgba(0, 91, 194, 0.08);
+  border-color: rgba(0, 91, 194, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(0, 91, 194, 0.06);
 }
 
 .prepare-page .item-info {
@@ -2106,6 +2482,25 @@ const selectResource = async (item: ResourceItem) => {
   color: #7b8794;
 }
 
+.prepare-page .preview-silent {
+  width: 100%;
+  height: 100%;
+}
+
+.prepare-page .ai-workbench-preview {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.prepare-page .ai-workbench-preview > * {
+  flex: 1;
+  min-height: 0;
+}
+
 .prepare-page .embedded-editor-header,
 .prepare-page .embedded-editor-body,
 .prepare-page .exercise-preview-body,
@@ -2129,6 +2524,25 @@ const selectResource = async (item: ResourceItem) => {
 .prepare-page .ucd-icon,
 .prepare-page .mc-icon {
   background: linear-gradient(135deg, #1d7be5 0%, #005bc2 100%) !important;
+}
+
+.prepare-history-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.prepare-history-modal {
+  width: min(92vw, 1280px);
+  height: min(88vh, 880px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
 }
 
 @media (max-width: 1500px) {

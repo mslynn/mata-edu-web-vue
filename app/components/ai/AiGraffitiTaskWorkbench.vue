@@ -1,5 +1,5 @@
 <template>
-  <GraffitiWorkbenchPage embedded />
+  <GraffitiWorkbenchPage embedded student-view />
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,5 @@
 <template>
-  <HandwrittenWorkbenchPage embedded />
+  <HandwrittenWorkbenchPage embedded student-view />
 </template>
 
 <script setup lang="ts">

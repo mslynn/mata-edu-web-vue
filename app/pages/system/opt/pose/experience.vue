@@ -1,7 +1,7 @@
 <template>
-  <div class="pose-exp-page">
+  <div class="pose-exp-page" :class="{ 'pose-exp-page--embedded': embedded }">
     <div class="pose-exp-shell">
-      <div v-if="isStudentView" class="pose-exp-student-topbar">
+      <div v-if="!embedded && isStudentView" class="pose-exp-student-topbar">
         <button type="button" class="pose-exp-student-back" @click="goBackToIntro">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
@@ -16,7 +16,7 @@
         </button>
       </div>
 
-      <div v-else class="pose-exp-breadcrumb">
+      <div v-else-if="!embedded" class="pose-exp-breadcrumb">
         <button type="button" class="pose-exp-breadcrumb__link" @click="goBackToAiCenter">
           {{ t("poseExperience.aiPracticeCenter") }}
         </button>
@@ -199,13 +199,25 @@
 import { usePoseDetection, type PoseLandmark } from "~/composables/usePoseDetection";
 import { useI18n } from "vue-i18n";
 
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    studentView?: boolean;
+  }>(),
+  {
+    embedded: false,
+    studentView: false,
+  }
+);
+
 definePageMeta({ layout: false });
 const { t } = useI18n();
 useHead(() => ({ title: t("poseExperience.pageTitle") }));
 
 const router = useRouter();
 const route = useRoute();
-const isStudentView = computed(() => route.query.studentView === "1");
+const embedded = computed(() => props.embedded);
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
 usePracticePageLayout(() => isStudentView.value);
 
 const poseExperienceRouteQuery = computed(() => {

@@ -35,7 +35,7 @@
         <!-- 文章内容区 -->
         <div class="article-area">
           <!-- 文章内容 -->
-          <div class="article-content" v-html="topicDetail.content"></div>
+          <div class="article-content" v-html="topicDetail.content" @click="handleArticleContentClick"></div>
           
           <!-- 日期和点赞评论 -->
           <div class="flex items-center justify-between pt-6 mt-6 border-t border-gray-100">
@@ -210,6 +210,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { growthAdmin } from '~/composables/api/growth'
+import { cursorAdmin } from '~/composables/api/curosr'
 
 import pinlunIcon from '~/assets/images/pinlun.png'
 
@@ -220,6 +221,7 @@ definePageMeta({
 const route = useRoute()
 const router = useRouter()
 const { getTeacherTopicDetail, getLeaveaComment, getLeaveaCommentList, delCommentList, getLike, delTeacherTopic } = growthAdmin()
+const { downloadOSS } = cursorAdmin()
 
 interface TopicDetail {
   id: string
@@ -296,6 +298,39 @@ const getCurrentUserId = () => {
 
 const goBack = () => {
   router.back()
+}
+
+const triggerDownload = (blobUrl: string, fileName: string) => {
+  const link = document.createElement('a')
+  link.href = blobUrl
+  link.download = fileName
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(blobUrl)
+}
+
+const handleArticleContentClick = async (event: MouseEvent) => {
+  const target = event.target
+  const targetElement = target instanceof Element
+    ? target
+    : target instanceof Node
+      ? target.parentElement
+      : null
+  const link = targetElement?.closest<HTMLAnchorElement>('a[data-oss-id]')
+  const ossId = link?.dataset.ossId?.trim()
+
+  if (!link || !ossId) return
+
+  event.preventDefault()
+  const fileName = link.dataset.fileName?.trim() || link.textContent?.trim() || '附件'
+
+  try {
+    const blobUrl = await downloadOSS(ossId)
+    triggerDownload(blobUrl, fileName)
+  } catch (error) {
+    console.error('下载富文本附件失败:', error)
+  }
 }
 
 const handleLike = async () => {

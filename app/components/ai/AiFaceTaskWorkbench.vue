@@ -20,7 +20,7 @@
       </svg>
     </button>
 
-    <FaceExperiencePage embedded @completed="handleCompleted" />
+    <FaceExperiencePage embedded student-view @completed="handleCompleted" />
   </div>
 </template>
 
