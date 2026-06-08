@@ -852,7 +852,7 @@
                   @mouseenter="handleQuotaMouseEnter"
                   @mouseleave="handleQuotaMouseLeave"
                 >
-                  <button type="button" class="ai-assistant-quota-entry">
+                  <button type="button" class="ai-assistant-quota-entry" @click.stop="handleQuotaEntryClick">
                     <span
                       class="material-symbols-outlined ai-assistant-quota-entry__icon"
                     >
@@ -892,18 +892,6 @@
                   </Transition>
                 </div>
 
-                <button
-                  type="button"
-                  class="ai-assistant-history-entry"
-                  @click="handleOpenHistory"
-                >
-                  <span
-                    class="material-symbols-outlined ai-assistant-history-entry__icon"
-                  >
-                    history
-                  </span>
-                  <span>{{ t("ai.homePage.history") }}</span>
-                </button>
               </div>
             </div>
 
@@ -1330,7 +1318,7 @@
                   @mouseenter="handleQuotaMouseEnter"
                   @mouseleave="handleQuotaMouseLeave"
                 >
-                  <button type="button" class="ai-assistant-quota-entry">
+                  <button type="button" class="ai-assistant-quota-entry" @click.stop="handleQuotaEntryClick">
                     <span
                       class="material-symbols-outlined ai-assistant-quota-entry__icon"
                     >
@@ -1370,18 +1358,6 @@
                   </Transition>
                 </div>
 
-                <button
-                  type="button"
-                  class="ai-assistant-history-entry"
-                  @click="handleOpenHistory"
-                >
-                  <span
-                    class="material-symbols-outlined ai-assistant-history-entry__icon"
-                  >
-                    history
-                  </span>
-                  <span>{{ t("ai.homePage.history") }}</span>
-                </button>
               </div>
             </div>
 
@@ -1551,7 +1527,7 @@
                   @mouseenter="handleQuotaMouseEnter"
                   @mouseleave="handleQuotaMouseLeave"
                 >
-                  <button type="button" class="ai-assistant-quota-entry">
+                  <button type="button" class="ai-assistant-quota-entry" @click.stop="handleQuotaEntryClick">
                     <span
                       class="material-symbols-outlined ai-assistant-quota-entry__icon"
                     >
@@ -1591,18 +1567,6 @@
                   </Transition>
                 </div>
 
-                <button
-                  type="button"
-                  class="ai-assistant-history-entry"
-                  @click="handleOpenHistory"
-                >
-                  <span
-                    class="material-symbols-outlined ai-assistant-history-entry__icon"
-                  >
-                    history
-                  </span>
-                  <span>{{ t("ai.homePage.history") }}</span>
-                </button>
               </div>
             </div>
 
@@ -1895,7 +1859,7 @@
                   @mouseenter="handleQuotaMouseEnter"
                   @mouseleave="handleQuotaMouseLeave"
                 >
-                  <button type="button" class="ai-assistant-quota-entry">
+                  <button type="button" class="ai-assistant-quota-entry" @click.stop="handleQuotaEntryClick">
                     <span
                       class="material-symbols-outlined ai-assistant-quota-entry__icon"
                     >
@@ -1935,19 +1899,6 @@
                   </Transition>
                 </div>
 
-                <button
-                  v-if="!shouldHideImageHistoryEntry"
-                  type="button"
-                  class="ai-assistant-history-entry"
-                  @click="handleOpenHistory"
-                >
-                  <span
-                    class="material-symbols-outlined ai-assistant-history-entry__icon"
-                  >
-                    history
-                  </span>
-                  <span>{{ t("ai.homePage.history") }}</span>
-                </button>
 
                 <button
                   v-if="isChatMode"
@@ -1986,7 +1937,7 @@
                     @mouseenter="handleQuotaMouseEnter"
                     @mouseleave="handleQuotaMouseLeave"
                   >
-                    <button type="button" class="ai-assistant-quota-entry">
+                    <button type="button" class="ai-assistant-quota-entry" @click.stop="handleQuotaEntryClick">
                       <span
                         class="material-symbols-outlined ai-assistant-quota-entry__icon"
                       >
@@ -2026,19 +1977,6 @@
                     </Transition>
                   </div>
 
-                  <button
-                    v-if="!shouldHideImageHistoryEntry"
-                    type="button"
-                    class="ai-assistant-history-entry"
-                    @click="handleOpenHistory"
-                  >
-                    <span
-                      class="material-symbols-outlined ai-assistant-history-entry__icon"
-                    >
-                      history
-                    </span>
-                    <span>{{ t("ai.homePage.history") }}</span>
-                  </button>
 
                   <button
                     v-if="isChatMode"
@@ -9023,6 +8961,15 @@ const handleQuotaMouseEnter = () => {
 
 const handleQuotaMouseLeave = () => {
   showQuotaDetail.value = false;
+};
+
+const handleQuotaEntryClick = async () => {
+  if (showQuotaDetail.value) {
+    showQuotaDetail.value = false;
+    return;
+  }
+  showQuotaDetail.value = true;
+  await fetchQuotaDetail();
 };
 
 const handleOpenHistory = async () => {

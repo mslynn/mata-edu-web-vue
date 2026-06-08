@@ -1,7 +1,7 @@
 {
   "auth": {
     "agreementPrefix": "I have read and agree,",
-    "agreementTip": "I have read and agree to the User Agreement and Privacy Policy.",
+    "agreementTip": "I have read and agree to the User Agreement, Privacy Policy, and Children's Privacy Policy.",
     "and": "and",
     "applyTrialAccount": "Apply for a trial account",
     "campusLogin": "Account login",

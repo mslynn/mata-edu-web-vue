@@ -1300,7 +1300,17 @@
       :row-data="currentScoreRow"
       :detail-data="currentProgrammingTaskDetail"
       :loading="viewScoreLoading"
-      :can-open-editor="!!currentProgrammingTaskDetail?.taskUrl"
+      :can-open-editor="
+        !!(
+          currentProgrammingTaskDetail?.taskUrl ||
+          currentProgrammingTaskDetail?.opus?.opusUrl ||
+          currentProgrammingTaskDetail?.opus?.opusOssId ||
+          currentProgrammingTaskDetail?.opusOssId ||
+          currentProgrammingTaskDetail?.taskOssId ||
+          currentProgrammingTaskDetail?.resourceOssId ||
+          currentProgrammingTaskDetail?.ossId
+        )
+      "
       :has-next-submission="hasNextSubmission"
       @close="handleViewScoreClose"
       @open-editor="handleOpenProgrammingEditor"
@@ -1366,6 +1376,8 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { aiAdmin } from "~/composables/api/ai";
 import { cursorAdmin } from "~/composables/api/curosr";
+import { personalcenterApi } from "~/composables/api/personalcenter";
+import { student } from "~/composables/api/student";
 import { taskmanagementcenterApi } from "~/composables/api/taskmanagement";
 import { useIframeFileBridge } from "~/composables/useIframeFileBridge";
 import { scoreToStars } from "~/utils/star-rating";
@@ -1375,19 +1387,21 @@ const { t, locale } = useI18n();
 const router = useRouter();
 const runtimeConfig = useRuntimeConfig();
 const taskApi = taskmanagementcenterApi();
+const { editOpus, uploadOSS, downloadOSS, getOpusDetail } = personalcenterApi();
+const { studentSubmitTask } = student();
 const { startDistribute, withdrawExam } = cursorAdmin();
-const { ssoLogin, createAi, updateAi } = aiAdmin();
+const { ssoLogin, createAi, updateAi, deleteOss } = aiAdmin();
 definePageMeta({ layout: "blank" });
 const {
   parseMessageData,
   getMessageType,
   pickMessagePayload,
   pickMessageFileName,
+  toWorkFile,
   toUploadFile,
   uploadFileToOSS,
   downloadFileFromOSS,
   isMessageFromIframe,
-  postFileBufferToIframe,
 } = useIframeFileBridge();
 
 const taskManagementPageRef = ref<HTMLElement | null>(null);
@@ -1794,8 +1808,11 @@ const showTaskToolIframeModal = ref(false);
 const taskToolIframeLoading = ref(true);
 const currentTaskToolUrl = ref("");
 const currentTaskToolName = ref("");
+const currentTaskToolProjectName = ref("");
 const currentTaskToolFile = ref<File | null>(null);
 const taskToolIframeRef = ref<HTMLIFrameElement | null>(null);
+const currentTaskToolDetail = ref<any>(null);
+const savingTaskToolWork = ref(false);
 
 const pushTaskToolDebugLog = (message: string) => {
   const timestamp = new Date().toLocaleTimeString("zh-CN", { hour12: false });
@@ -1954,6 +1971,15 @@ const resolveSelectedTaskName = () => {
   );
 };
 
+const firstNonEmptyString = (...values: any[]) => {
+  for (const value of values) {
+    if (value === null || value === undefined) continue;
+    const text = String(value).trim();
+    if (text) return text;
+  }
+  return "";
+};
+
 const resolveIssuedTaskName = () => {
   const task = selectedTask.value as any;
   return String(task?.fileName || "").trim();
@@ -2029,24 +2055,65 @@ const resolveProgrammingDetailToolId = (detail: any): "vincibot" | "nous" => {
   return "vincibot";
 };
 
+const resolveProgrammingDetailResourceUrl = (detail: any) =>
+  firstNonEmptyString(
+    detail?.opus?.opusUrl,
+    detail?.opusUrl,
+    detail?.taskOssUrl,
+    detail?.resourceUrl,
+    detail?.taskUrl
+  );
+
+const resolveProgrammingDetailOssId = (detail: any) =>
+  firstNonEmptyString(
+    detail?.opus?.opusOssId,
+    detail?.opusOssId,
+    detail?.taskOssId,
+    detail?.resourceOssId,
+    detail?.ossId
+  );
+
+const resolveProgrammingDetailCoverUrl = (detail: any) =>
+  firstNonEmptyString(
+    detail?.opus?.coverUrl,
+    detail?.coverUrl,
+    detail?.cover,
+    detail?.opusCoverUrl,
+    detail?.imgUrl,
+    detail?.imageUrl
+  );
+
+const resolveProgrammingDetailCoverOssId = (detail: any) =>
+  firstNonEmptyString(detail?.opus?.coverOssId, detail?.coverOssId);
+
 const resolveProgrammingDetailFileName = (detail: any) => {
-  const taskUrl = String(detail?.taskUrl || detail?.opus?.opusUrl || "").trim();
+  const taskUrl = resolveProgrammingDetailResourceUrl(detail);
   const urlFileName = taskUrl.split("/").pop() || "";
   if (/\.[^.]+$/i.test(urlFileName)) {
     return urlFileName;
   }
 
   const baseName =
-    String(
-      detail?.taskName || detail?.opus?.opusName || detail?.resourceName || "project"
-    ).trim() || "project";
+    firstNonEmptyString(
+      detail?.opus?.opusName,
+      detail?.opusName,
+      detail?.taskName,
+      detail?.resourceName,
+      detail?.fileName,
+      "project"
+    ) || "project";
   const ext = resolveProgrammingDetailToolId(detail) === "nous" ? ".sb3" : ".mc";
   return /\.[^.]+$/i.test(baseName) ? baseName : `${baseName}${ext}`;
 };
 
 const downloadProgrammingDetailTaskFile = async (detail: any) => {
-  const taskUrl = String(detail?.taskUrl || detail?.opus?.opusUrl || "").trim();
+  const taskUrl = resolveProgrammingDetailResourceUrl(detail);
+  const opusOssId = resolveProgrammingDetailOssId(detail);
   const fileName = resolveProgrammingDetailFileName(detail);
+
+  if (opusOssId) {
+    return downloadFileFromOSS(opusOssId, fileName, "application/octet-stream");
+  }
 
   if (!taskUrl || !/^https?:\/\//i.test(taskUrl)) {
     return null;
@@ -2309,6 +2376,16 @@ const downloadFreeCodingTaskFile = async () => {
   });
 };
 
+const getTaskToolReceiveMessageType = (fileName: string) => {
+  if (/\.mc$/i.test(fileName)) {
+    return "receive-works-mc";
+  }
+  if (/\.sb3$/i.test(fileName)) {
+    return "receive-works-sb3";
+  }
+  return "ZIP_DATA";
+};
+
 const postCurrentAiFileToIframe = async () => {
   const iframeWindow = taskAiIframeRef.value?.contentWindow;
   if (!currentTaskAiFile.value || !iframeWindow || !currentTaskAiUrl.value) {
@@ -2334,28 +2411,34 @@ const postCurrentToolFileToIframe = async () => {
     return;
   }
 
-  const messageType = /\.mc$/i.test(currentTaskToolFile.value.name)
-    ? "receive-works-sb3"
-    : "ZIP_DATA";
+  const messageType = getTaskToolReceiveMessageType(currentTaskToolFile.value.name);
+  const iframeOrigin = new URL(currentTaskToolUrl.value).origin;
+  const payloadBuffer = await currentTaskToolFile.value.arrayBuffer();
+  const projectName = currentTaskToolProjectName.value || undefined;
 
   pushTaskToolDebugLog(
-    `准备发送到 iframe，type=${messageType}，file=${currentTaskToolFile.value.name}`
+    `准备发送到 iframe，type=${messageType}，file=${currentTaskToolFile.value.name}，projectName=${projectName || "-"}`
   );
 
-  const postResult = await postFileBufferToIframe({
-    file: currentTaskToolFile.value,
-    iframeUrl: currentTaskToolUrl.value,
-    iframeWindow: taskToolIframeRef.value?.contentWindow,
-    type: messageType,
-  });
+  taskToolIframeRef.value?.contentWindow?.postMessage(
+    {
+      type: messageType,
+      payload: {
+        arrayBuffer: payloadBuffer,
+        projectName,
+      },
+      fileName: currentTaskToolFile.value.name,
+      mimeType: currentTaskToolFile.value.type,
+      size: currentTaskToolFile.value.size,
+      projectName,
+    },
+    iframeOrigin,
+    [payloadBuffer]
+  );
 
-  if (postResult) {
-    pushTaskToolDebugLog(
-      `已发送到 iframe，type=${messageType}，file=${postResult.fileName}，size=${postResult.size}`
-    );
-  } else {
-    pushTaskToolDebugLog(`发送失败，type=${messageType}`);
-  }
+  pushTaskToolDebugLog(
+    `已发送到 iframe，type=${messageType}，file=${currentTaskToolFile.value.name}，size=${currentTaskToolFile.value.size}`
+  );
 };
 
 const closeTaskAiIframeModal = () => {
@@ -2374,7 +2457,10 @@ const closeTaskToolIframeModal = () => {
   taskToolIframeLoading.value = true;
   currentTaskToolUrl.value = "";
   currentTaskToolName.value = "";
+  currentTaskToolProjectName.value = "";
   currentTaskToolFile.value = null;
+  currentTaskToolDetail.value = null;
+  savingTaskToolWork.value = false;
   pushTaskToolDebugLog("工具 iframe 已关闭");
 };
 
@@ -2430,6 +2516,7 @@ const openSelectedFreeCodingTaskDetail = async () => {
   const toolId = resolveSelectedFreeCodingToolId();
   currentTaskToolName.value =
     toolId === "nous" ? "MatataCode (Nous)" : "MatataCode (VinciBot)";
+  currentTaskToolProjectName.value = resolveSelectedTaskName() || "";
   currentTaskToolFile.value = await downloadFreeCodingTaskFile();
   currentTaskToolUrl.value = await buildFreeCodingIframeUrl(toolId);
   taskToolIframeLoading.value = true;
@@ -2509,6 +2596,165 @@ const handleTaskAiIframeMessage = async (event: MessageEvent) => {
   } catch (error) {
     console.error("保存 AI 实践任务失败:", error);
     ElMessage.error(error instanceof Error ? error.message : "保存 AI 实践任务失败");
+  }
+};
+
+const handleTaskToolIframeMessage = async (event: MessageEvent) => {
+  if (
+    !isMessageFromIframe({
+      event,
+      iframeWindow: taskToolIframeRef.value?.contentWindow,
+      iframeUrl: currentTaskToolUrl.value,
+    })
+  ) {
+    return;
+  }
+
+  const messageData = parseMessageData(event.data) as any;
+  const messageType = getMessageType(messageData);
+  if (
+    !messageData ||
+    (typeof messageData !== "object" && typeof messageData !== "string")
+  ) {
+    return;
+  }
+
+  if (messageType === "saveProject") {
+    pushTaskToolDebugLog("收到 saveProject 消息，老师端仅保留工具内原保存逻辑");
+    return;
+  }
+
+  if (messageType !== "send-works-sb3" && messageType !== "send-works-mc") {
+    return;
+  }
+
+  if (!currentTaskToolDetail.value || savingTaskToolWork.value) {
+    pushTaskToolDebugLog("收到作品回传，但缺少当前作品上下文或正在保存");
+    return;
+  }
+
+  const worksPayload = pickMessagePayload(messageData, [
+    "payload",
+    "data",
+    "file",
+    "blob",
+    "arrayBuffer",
+  ]) as any;
+
+  const nestedPayload =
+    worksPayload &&
+    typeof worksPayload === "object" &&
+    !(worksPayload instanceof File) &&
+    !(worksPayload instanceof Blob) &&
+    !(worksPayload instanceof ArrayBuffer) &&
+    !ArrayBuffer.isView(worksPayload)
+      ? worksPayload
+      : null;
+
+  const workFilePayload = nestedPayload
+    ? messageType === "send-works-mc"
+      ? nestedPayload.mc ||
+        nestedPayload.arrayBuffer ||
+        nestedPayload.file ||
+        nestedPayload.payload
+      : nestedPayload.sb3 ||
+        nestedPayload.arrayBuffer ||
+        nestedPayload.file ||
+        nestedPayload.payload
+    : worksPayload;
+
+  const coverFile = nestedPayload?.cover instanceof File ? nestedPayload.cover : null;
+  const workFile = toWorkFile(
+    workFilePayload,
+    pickMessageFileName(messageData),
+    messageType === "send-works-mc" ? ".mc" : ".sb3"
+  );
+
+  if (!workFile || !coverFile) {
+    if (!coverFile) {
+      ElMessage.warning("当前作品缺少封面文件，无法保存");
+    }
+    pushTaskToolDebugLog("收到作品回传，但缺少有效作品文件或封面文件");
+    return;
+  }
+
+  savingTaskToolWork.value = true;
+  try {
+    const detail = currentTaskToolDetail.value;
+    const opusDetail = detail?.opus || {};
+    const opusId = String(opusDetail?.opusId || "").trim();
+    const opusOssId = String(opusDetail?.opusOssId || "").trim();
+    const coverOssId = String(opusDetail?.coverOssId || "").trim();
+    const taskId = String(
+      detail?.taskId || currentScoreRow.value?._raw?.taskId || currentScoreRow.value?.id || ""
+    ).trim();
+    const opusType =
+      resolveProgrammingDetailToolId(detail) === "nous" ? "nous" : "vinci";
+    const nextOpusName =
+      (typeof messageData?.projectName === "string" && messageData.projectName.trim()) ||
+      currentTaskToolProjectName.value ||
+      String(opusDetail?.opusName || "").trim() ||
+      workFile.name.replace(/\.[^.]+$/, "");
+
+    if (!taskId) {
+      throw new Error("当前任务缺少 taskId");
+    }
+
+    if (opusOssId) {
+      try {
+        await deleteOss(opusOssId);
+      } catch (error) {
+        console.warn("删除旧作品 OSS 失败，继续上传新文件:", error);
+      }
+    }
+
+    if (coverOssId && coverOssId !== opusOssId) {
+      try {
+        await deleteOss(coverOssId);
+      } catch (error) {
+        console.warn("删除旧封面 OSS 失败，继续上传新文件:", error);
+      }
+    }
+
+    const uploadResult = await uploadOSS(workFile);
+    const coverUploadResult = await uploadOSS(coverFile);
+
+    if (!uploadResult?.ossId || !coverUploadResult?.ossId) {
+      throw new Error("作品保存参数不完整");
+    }
+
+    if (opusId) {
+      await editOpus({
+        opusId,
+        opusName: nextOpusName,
+        opusOssId: String(uploadResult.ossId),
+        coverOssId: String(coverUploadResult.ossId),
+        opusType,
+        opusGuide: String(opusDetail?.opusGuide || "").trim(),
+      });
+    }
+
+    await studentSubmitTask({
+      taskId,
+      opusName: nextOpusName,
+      coverOssId: String(coverUploadResult.ossId),
+      opusOssId: String(uploadResult.ossId),
+    });
+
+    currentTaskToolProjectName.value = nextOpusName;
+    currentTaskToolFile.value = workFile;
+    ElMessage.success("作品保存成功");
+
+    if (taskId) {
+      currentProgrammingTaskDetail.value = await taskApi.getProgrammingTaskDetail(taskId);
+    }
+    await fetchStudentTaskList();
+    closeTaskToolIframeModal();
+  } catch (error: any) {
+    console.error("老师端保存学生编程作品失败:", error);
+    ElMessage.error(error instanceof Error ? error.message : "保存作品失败");
+  } finally {
+    savingTaskToolWork.value = false;
   }
 };
 
@@ -3541,7 +3787,49 @@ const loadProgrammingTaskDetail = async (row: any) => {
 
   viewScoreLoading.value = true;
   try {
-    currentProgrammingTaskDetail.value = await taskApi.getProgrammingTaskDetail(taskId);
+    const detail = await taskApi.getProgrammingTaskDetail(taskId);
+    const opusId = firstNonEmptyString(
+      detail?.opus?.opusId,
+      detail?.opusId,
+      row?._raw?.opus?.opusId,
+      row?._raw?.opusId
+    );
+    let opusDetail = detail?.opus || row?._raw?.opus || {};
+
+    if (opusId) {
+      try {
+        opusDetail = {
+          ...opusDetail,
+          ...(await getOpusDetail(opusId)),
+        };
+      } catch (error) {
+        console.warn("获取编程作品详情失败，继续使用任务详情数据:", error);
+      }
+    }
+
+    const mergedDetail = {
+      ...(row?._raw || {}),
+      ...(detail || {}),
+      opusId: opusId || detail?.opusId || row?._raw?.opusId || "",
+      opus: opusDetail,
+    } as any;
+
+    const coverUrl = resolveProgrammingDetailCoverUrl(mergedDetail);
+    const coverOssId = resolveProgrammingDetailCoverOssId(mergedDetail);
+    if (!coverUrl && coverOssId) {
+      try {
+        const downloadedCoverUrl = await downloadOSS(coverOssId);
+        mergedDetail.coverUrl = downloadedCoverUrl;
+        mergedDetail.opus = {
+          ...(mergedDetail.opus || {}),
+          coverUrl: downloadedCoverUrl,
+        };
+      } catch (error) {
+        console.warn("下载编程任务封面失败，继续使用已有数据:", error);
+      }
+    }
+
+    currentProgrammingTaskDetail.value = mergedDetail;
   } catch (error: any) {
     console.error("获取编程任务详情失败:", error);
     ElMessage.error(error instanceof Error ? error.message : "获取编程任务详情失败");
@@ -3552,9 +3840,23 @@ const loadProgrammingTaskDetail = async (row: any) => {
 
 const handleOpenProgrammingEditor = async () => {
   const detail = currentProgrammingTaskDetail.value;
-  if (!detail?.taskUrl) {
-    ElMessage.warning("当前作品缺少 taskUrl");
-    pushTaskToolDebugLog("打开编程平台失败：缺少 taskUrl");
+  const hasProgramFile = Boolean(
+    firstNonEmptyString(
+      detail?.taskUrl,
+      detail?.opus?.opusUrl,
+      detail?.opusUrl,
+      detail?.resourceUrl,
+      detail?.opus?.opusOssId,
+      detail?.opusOssId,
+      detail?.taskOssId,
+      detail?.resourceOssId,
+      detail?.ossId
+    )
+  );
+
+  if (!hasProgramFile) {
+    ElMessage.warning("当前作品缺少可编辑文件");
+    pushTaskToolDebugLog("打开编程平台失败：缺少可编辑文件地址");
     return;
   }
 
@@ -3565,6 +3867,10 @@ const handleOpenProgrammingEditor = async () => {
     );
     currentTaskToolName.value =
       toolId === "nous" ? "MatataCode (Nous)" : "MatataCode (VinciBot)";
+    currentTaskToolProjectName.value = String(
+      detail?.opus?.opusName || detail?.taskName || detail?.resourceName || ""
+    ).trim();
+    currentTaskToolDetail.value = detail;
     currentTaskToolFile.value = await downloadProgrammingDetailTaskFile(detail);
     pushTaskToolDebugLog(
       currentTaskToolFile.value
@@ -3835,6 +4141,7 @@ onMounted(async () => {
   await fetchChapterData();
   await fetchCorrectTaskList();
   window.addEventListener("message", handleTaskAiIframeMessage);
+  window.addEventListener("message", handleTaskToolIframeMessage);
 });
 
 onBeforeUnmount(() => {
@@ -3843,6 +4150,7 @@ onBeforeUnmount(() => {
   taskManagementResizeObserver?.disconnect();
   taskManagementResizeObserver = null;
   window.removeEventListener("message", handleTaskAiIframeMessage);
+  window.removeEventListener("message", handleTaskToolIframeMessage);
 });
 </script>
 

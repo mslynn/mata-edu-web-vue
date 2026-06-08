@@ -30,3 +30,4 @@ yarn.lock
 .ace-tool/
 env.sh
 docs/resume/
+app/pages/system/opt/coze-demo.vue

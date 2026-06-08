@@ -1,5 +1,8 @@
 <template>
-  <div class="turing-quiz-workbench">
+  <div
+    class="turing-quiz-workbench"
+    :class="{ 'turing-quiz-workbench--embedded': embedded }"
+  >
     <div v-if="loading" class="turing-quiz-workbench__placeholder">
       <span class="material-symbols-outlined">progress_activity</span>
       <p>{{ t("turingWorkbench.loading") }}</p>
@@ -203,6 +206,7 @@
         </button>
       </div>
       <AiServiceAgreementEntry
+        v-if="!embedded"
         variant="inline"
         class="turing-quiz-workbench__agreement-inline"
       />
@@ -302,6 +306,15 @@ type TuringSubmitResult = {
 };
 
 const QUESTION_DURATION = 60;
+
+withDefaults(
+  defineProps<{
+    embedded?: boolean;
+  }>(),
+  {
+    embedded: false,
+  }
+);
 
 const { t } = useI18n();
 const { getTuringQuestions, submitTuringAnswers } = aiAdmin();
@@ -611,6 +624,13 @@ onBeforeUnmount(() => {
 
 .turing-quiz-workbench {
   width: 100%;
+}
+
+.turing-quiz-workbench--embedded {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
 }
 
 .turing-quiz-workbench__header {
@@ -1189,6 +1209,50 @@ onBeforeUnmount(() => {
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 10px 22px rgba(0, 91, 196, 0.18);
+}
+
+.turing-quiz-workbench--embedded .turing-quiz-workbench__header {
+  margin-bottom: 20px;
+}
+
+.turing-quiz-workbench--embedded .turing-quiz-workbench__header h1 {
+  font-size: 30px;
+}
+
+.turing-quiz-workbench--embedded .turing-question-card {
+  margin-bottom: 20px;
+  padding: 26px 28px;
+}
+
+.turing-quiz-workbench--embedded .turing-question-card h2 {
+  font-size: 24px;
+}
+
+.turing-quiz-workbench--embedded .turing-answer-grid {
+  gap: 18px;
+}
+
+.turing-quiz-workbench--embedded .turing-answer-card {
+  min-height: 340px;
+  padding: 26px;
+}
+
+.turing-quiz-workbench--embedded .turing-answer-card p {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.turing-quiz-workbench--embedded .turing-answer-card__footer {
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+.turing-quiz-workbench--embedded .turing-quiz-workbench__actions {
+  padding: 16px 0 0;
+}
+
+.turing-quiz-workbench--embedded .turing-review {
+  padding: 24px 40px 28px;
 }
 
 .turing-review {

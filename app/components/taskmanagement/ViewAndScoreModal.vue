@@ -48,13 +48,56 @@
 
                 <!-- Preview Content -->
                 <div class="flex-1 bg-gradient-to-br from-[#fff8ed] via-[#fffdf7] to-[#fff3df] rounded-xl overflow-hidden relative border border-[#ffd7a3]">
-                  <!-- Project Name Tag -->
-                  <div class="absolute top-4 left-4 z-10 bg-[#FF9900] text-white text-xs px-3 py-1.5 rounded-lg font-medium shadow-sm">
-                    {{ projectName }}
+                  <div
+                    v-if="activePreviewTab === 'code'"
+                    class="submitted-task-view flex h-full items-start justify-center px-6 pt-14"
+                  >
+                    <div class="submitted-task-preview-wrap">
+                      <button
+                        class="submitted-task-relate-btn"
+                        @click.stop="handleOpenEditor"
+                      >
+                        重新关联作品文件
+                      </button>
+
+                      <div
+                        class="submitted-task-preview-card"
+                        :class="{
+                          'submitted-task-preview-card--clickable': canOpenEditor,
+                        }"
+                        @click="canOpenEditor && handleOpenEditor()"
+                      >
+                        <div class="submitted-task-badge">
+                          {{ submittedTaskToolLabel }}
+                        </div>
+
+                        <img
+                          v-if="submittedProjectCoverUrl"
+                          :src="submittedProjectCoverUrl"
+                          :alt="submittedTaskDisplayName"
+                          class="submitted-task-preview-image"
+                        />
+                        <div v-else class="submitted-task-preview-placeholder">
+                          <div class="submitted-task-placeholder-icon">MC</div>
+                          <div class="submitted-task-placeholder-name">
+                            {{ submittedTaskDisplayName }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="submitted-task-preview-actions">
+                        <button
+                          v-if="canOpenEditor"
+                          class="submitted-task-edit-btn"
+                          @click="handleOpenEditor"
+                        >
+                          编辑任务
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  
-                  <!-- Preview Image/Video -->
-                  <div v-if="activePreviewTab === 'video' && previewVideo" class="w-full h-full p-4 pt-16">
+
+                  <div v-else-if="activePreviewTab === 'video' && previewVideo" class="w-full h-full p-4 pt-16">
                     <video 
                       :src="previewVideo"
                       controls
@@ -112,13 +155,6 @@
                         alt="Preview" 
                         class="h-full w-full rounded-[20px] object-contain bg-white shadow-[0_18px_36px_rgba(255,153,0,0.12)]"
                       />
-                      <button
-                        v-if="activePreviewTab === 'code' && canOpenEditor"
-                        class="absolute bottom-6 left-1/2 flex h-12 -translate-x-1/2 items-center justify-center rounded-full bg-[#FF9900] px-6 text-sm font-medium text-white shadow-[0_14px_28px_rgba(255,153,0,0.28)] transition-all hover:bg-[#f39000] active:scale-95"
-                        @click="handleOpenEditor"
-                      >
-                        进入编程平台
-                      </button>
                     </div>
                   </div>
 
@@ -249,14 +285,51 @@ const activePreviewTab = ref('code')
 const modalLoading = computed(() => Boolean(props.loading))
 const currentImageIndex = ref(0)
 
-const detailOpus = computed(() => props.detailData?.opus || {})
-const imageUrlList = computed(() => {
-  const rawValue = String(detailOpus.value?.picUrl || '').trim()
-  if (!rawValue) return []
-  return rawValue
+const firstNonEmptyString = (...values: any[]) => {
+  for (const value of values) {
+    if (value === null || value === undefined) continue
+    const text = String(value).trim()
+    if (text) return text
+  }
+  return ''
+}
+
+const splitUrlList = (value: unknown) => {
+  const text = String(value ?? '').trim()
+  if (!text) return []
+  return text
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean)
+}
+
+const detailOpus = computed(() => props.detailData?.opus || {})
+const imageUrlList = computed(() => {
+  const opusPicUrlList = splitUrlList(detailOpus.value?.picUrl)
+  if (opusPicUrlList.length > 0) {
+    return opusPicUrlList
+  }
+
+  const rawPicUrlList = splitUrlList(props.detailData?.picUrl)
+  if (rawPicUrlList.length > 0) {
+    return rawPicUrlList
+  }
+
+  const rawImages = [
+    props.detailData?.picUrls,
+    props.detailData?.imageUrls,
+    props.detailData?.images,
+  ].find((item) => Array.isArray(item))
+
+  if (Array.isArray(rawImages)) {
+    return rawImages.map((item: any) => String(item?.url || item || '')).filter(Boolean)
+  }
+
+  const singleImage = firstNonEmptyString(
+    props.detailData?.imageUrl,
+    props.detailData?.coverUrl
+  )
+  return singleImage ? [singleImage] : []
 })
 
 const projectName = computed(
@@ -276,9 +349,53 @@ const submitTime = computed(
   () => props.detailData?.taskEndTime || props.rowData?.submissionTime || '-'
 )
 const taskDuration = computed(() => props.detailData?.taskDuration || '-')
+const submittedTaskToolLabel = computed(() => {
+  const category = Number(
+    props.detailData?.resourceCategory ?? props.rowData?._raw?.resourceCategory ?? -1
+  )
+  if (category === 7) {
+    return 'mc'
+  }
+
+  const toolType = String(
+    props.detailData?.opus?.opusType ||
+      props.detailData?.fileTypeName ||
+      props.detailData?.fileType ||
+      props.detailData?.toolType ||
+      props.rowData?._raw?.fileTypeName ||
+      props.rowData?._raw?.fileType ||
+      ''
+  )
+    .trim()
+    .toLowerCase()
+
+  if (toolType.includes('nous')) {
+    return 'Nous'
+  }
+  if (toolType.includes('vinci')) {
+    return 'uCode4'
+  }
+
+  return 'uCode4'
+})
+const submittedTaskDisplayName = computed(() => projectName.value || '未命名作品')
+const submittedProjectCoverUrl = computed(() =>
+  firstNonEmptyString(
+    detailOpus.value?.coverUrl,
+    props.detailData?.coverUrl,
+    detailOpus.value?.cover,
+    props.detailData?.cover,
+    detailOpus.value?.opusCoverUrl,
+    props.detailData?.opusCoverUrl,
+    detailOpus.value?.imgUrl,
+    props.detailData?.imgUrl,
+    detailOpus.value?.imageUrl,
+    props.detailData?.imageUrl
+  )
+)
 const previewImage = computed(
   () =>
-    detailOpus.value?.coverUrl ||
+    submittedProjectCoverUrl.value ||
     imageUrlList.value[0] ||
     ''
 )
@@ -461,5 +578,143 @@ watch(
 
 .score-input[type="number"] {
   -moz-appearance: textfield;
+}
+
+.submitted-task-preview-wrap {
+  width: min(100%, 620px);
+  position: relative;
+  margin-bottom: 0;
+}
+
+.submitted-task-relate-btn {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  z-index: 4;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #ffd19a;
+  background: #ffffff;
+  color: #ff9900;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(255, 153, 0, 0.14);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.submitted-task-relate-btn:hover {
+  background: #fff7e8;
+  border-color: #ff9900;
+}
+
+.submitted-task-preview-card {
+  width: 100%;
+  min-height: 380px;
+  padding-top: 36px;
+  position: relative;
+}
+
+.submitted-task-preview-card--clickable {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.submitted-task-preview-card--clickable:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 40px rgba(255, 153, 0, 0.12);
+}
+
+.submitted-task-preview-actions {
+  margin-top: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.submitted-task-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  min-width: 84px;
+  height: 38px;
+  padding: 0 18px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  background: linear-gradient(135deg, #ff9f0a 0%, #ffbe55 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 22px rgba(255, 153, 0, 0.22);
+}
+
+.submitted-task-preview-image,
+.submitted-task-preview-placeholder {
+  width: 100%;
+  height: 310px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.submitted-task-preview-image {
+  display: block;
+  object-fit: cover;
+  background: #eef3f8;
+}
+
+.submitted-task-preview-placeholder {
+  background: linear-gradient(180deg, #cc5878 0%, #e1b375 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #ffffff;
+}
+
+.submitted-task-placeholder-icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.submitted-task-placeholder-name {
+  max-width: 72%;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+  text-align: center;
+}
+
+.submitted-task-edit-btn {
+  min-width: 128px;
+  height: 38px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff9f0a 0%, #ffbe55 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 14px 28px rgba(255, 153, 0, 0.22);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.submitted-task-edit-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 36px rgba(255, 153, 0, 0.26);
 }
 </style>

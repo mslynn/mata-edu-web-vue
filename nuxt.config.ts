@@ -11,7 +11,7 @@ const previewBaseUrl = process.env.NUXT_PUBLIC_PREVIEW_BASE_URL || (process.env.
   ? 'https://edu-view.matatastudio.com'
   : 'https://edu-view.matatastudio.com')
 
-// VinciBot / Nous 编程平台入口
+// VinciBot / Nous 编程平台入口 https://vinci.matatastudio.com/   https://nous.matatastudio.com/' http://192.168.0.253:8601/
 const vincibotCreateUrl = 'https://vinci.matatastudio.com/'
 const nousCreateUrl = 'https://nous.matatastudio.com/'
 
@@ -22,7 +22,7 @@ const signalingUrl = process.env.NUXT_PUBLIC_SIGNALING_URL || (process.env.NODE_
 
 
 
-// const signalingUrl = process.env.NUXT_PUBLIC_SIGNALING_URL || 'ws://192.168.0.59:8001/resource/websocket'
+// const signalingUrl = process.env.NUXT_PUBLIC_SIGNALING_URL || 'ws://192.168.0.59:8001/resource/websocket' https://pre.matatalab.com/
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',

@@ -269,8 +269,8 @@
                       doingTask || submittingTaskAi
                         ? "处理中..."
                         : isSelectedTaskSubmitted
-                          ? "重新提交"
-                          : "做任务"
+                        ? "重新提交"
+                        : "做任务"
                     }}
                   </button>
                 </template>
@@ -444,8 +444,8 @@
                                     cameraActionPending
                                       ? "处理中..."
                                       : cameraRecording
-                                        ? "停止录制"
-                                        : "开始录制"
+                                      ? "停止录制"
+                                      : "开始录制"
                                   }}
                                 </button>
                               </div>
@@ -820,7 +820,9 @@
       <div class="iframe-modal-container iframe-modal-container--gallery">
         <AiImageHistoryPage
           embedded
-          :selected-session-id="currentTaskAiGeneratedPayload?.sessionId || currentTaskAiOptId"
+          :selected-session-id="
+            currentTaskAiGeneratedPayload?.sessionId || currentTaskAiOptId
+          "
           @close="closeTaskAiHistoryGallery"
           @select="handleTaskAiHistorySelect"
         />
@@ -832,40 +834,58 @@
       class="iframe-modal-overlay"
       @click.self="closeToolIframeModal"
     >
-      <div class="iframe-modal-container">
-        <div class="iframe-modal-header">
-          <span class="iframe-modal-title">{{
-            currentToolName || selectedTask?.taskName || "MatataCode"
-          }}</span>
-          <button class="iframe-close-btn" @click="closeToolIframeModal">
+      <div class="tool-modal-shell">
+        <div class="tool-floating-actions">
+          <button
+            class="tool-floating-action tool-floating-action--close"
+            @click="closeToolIframeModal"
+          >
             <svg
-              width="20"
-              height="20"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="2.2"
             >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
+          <div class="tool-floating-spacer" aria-hidden="true"></div>
+          <button
+            v-if="currentToolTaskId"
+            class="tool-floating-action tool-floating-action--submit"
+            :disabled="
+              toolIframeLoading || submittingToolTask || pendingToolSubmitRequest
+            "
+            @click="handleSubmitSavedToolTask"
+          >
+            {{ submittingToolTask || pendingToolSubmitRequest ? "提交中" : "提交" }}
+          </button>
         </div>
-        <div class="iframe-modal-body">
-          <div v-if="toolIframeLoading" class="iframe-loading">
-            <div class="loading-spinner"></div>
-            <span class="loading-text">加载中...</span>
+        <div class="iframe-modal-container">
+          <div class="iframe-modal-header">
+            <span class="iframe-modal-title">{{
+              currentToolName || selectedTask?.taskName || "MatataCode"
+            }}</span>
           </div>
-          <iframe
-            ref="toolIframeRef"
-            :src="currentToolUrl"
-            class="tool-iframe"
-            :class="{ hidden: toolIframeLoading }"
-            frameborder="0"
-            allowfullscreen
-            allow="camera; microphone; bluetooth; serial"
-            @load="onToolIframeLoad"
-          />
+          <div class="iframe-modal-body">
+            <div v-if="toolIframeLoading" class="iframe-loading">
+              <div class="loading-spinner"></div>
+              <span class="loading-text">加载中...</span>
+            </div>
+            <iframe
+              ref="toolIframeRef"
+              :src="currentToolUrl"
+              class="tool-iframe"
+              :class="{ hidden: toolIframeLoading }"
+              frameborder="0"
+              allowfullscreen
+              allow="camera; microphone; bluetooth; serial"
+              @load="onToolIframeLoad"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -1155,11 +1175,15 @@ const showTaskAiHistoryGallery = ref(false);
 const showToolIframeModal = ref(false);
 const currentToolUrl = ref("");
 const currentToolName = ref("");
+const currentToolProjectName = ref("");
 const currentToolFile = ref<File | null>(null);
+const currentToolSavedZipFile = ref<File | null>(null);
+const currentToolSavedProjectName = ref("");
 const toolIframeLoading = ref(true);
 const toolIframeRef = ref<HTMLIFrameElement | null>(null);
 const currentToolTaskId = ref("");
 const submittingToolTask = ref(false);
+const pendingToolSubmitRequest = ref(false);
 const currentToolEditMode = ref(false);
 const activeSubmissionAssetTab = ref<SubmissionAssetTab>("project");
 const localVideoUrl = ref("");
@@ -1565,10 +1589,7 @@ const inferStudentAiTaskOptType = (task: any, startData?: any) => {
   ) {
     return "ai_song";
   }
-  if (
-    nameSource.includes("人脸") ||
-    nameSource.includes("face")
-  ) {
+  if (nameSource.includes("人脸") || nameSource.includes("face")) {
     return "face";
   }
   if (
@@ -1759,6 +1780,11 @@ const openHistoryOpusEditor = async (work: any) => {
     currentToolEditMode.value = true;
     currentToolName.value =
       toolId === "nous" ? "MatataCode (Nous)" : "MatataCode (VinciBot)";
+    currentToolProjectName.value = firstNonEmptyString(
+      work?.opusName,
+      work?.fileName,
+      fileName
+    );
     currentToolFile.value = await downloadFileFromOSS(
       opusOssId,
       fileName,
@@ -1873,8 +1899,14 @@ const resolveStudentTaskFileName = (task: any, startData?: any) => {
 
 const resolveStudentTaskResourceUrl = (task: any, startData?: any) => {
   return firstNonEmptyString(
+    startData?.opus?.opusUrl,
+    startData?.opusUrl,
+    startData?.taskOssUrl,
     startData?.resourceUrl,
     startData?.taskUrl,
+    task?.raw?.opus?.opusUrl,
+    task?.raw?.opusUrl,
+    task?.raw?.taskOssUrl,
     task?.raw?.resourceUrl,
     task?.raw?.taskUrl
   );
@@ -1882,8 +1914,14 @@ const resolveStudentTaskResourceUrl = (task: any, startData?: any) => {
 
 const resolveStudentTaskOssId = (task: any, startData?: any) => {
   return firstNonEmptyString(
+    startData?.opus?.opusOssId,
+    startData?.opusOssId,
+    startData?.taskOssId,
     startData?.resourceOssId,
     startData?.ossId,
+    task?.raw?.opus?.opusOssId,
+    task?.raw?.opusOssId,
+    task?.raw?.taskOssId,
     task?.raw?.resourceOssId,
     task?.raw?.ossId
   );
@@ -2106,7 +2144,11 @@ const closeCameraCapturePanel = () => {
 
 const waitForCameraVideoReady = (video: HTMLVideoElement) => {
   return new Promise<void>((resolve, reject) => {
-    if ((video.videoWidth || 0) > 0 && (video.videoHeight || 0) > 0 && video.readyState >= 2) {
+    if (
+      (video.videoWidth || 0) > 0 &&
+      (video.videoHeight || 0) > 0 &&
+      video.readyState >= 2
+    ) {
       resolve();
       return;
     }
@@ -2656,17 +2698,51 @@ const downloadStudentToolFile = async (task: any, startData?: any) => {
   });
 };
 
+const getStudentToolReceiveMessageType = (fileName: string) => {
+  if (/\.mc$/i.test(fileName)) {
+    return "receive-works-mc";
+  }
+  if (/\.sb3$/i.test(fileName)) {
+    return "receive-works-sb3";
+  }
+  return "ZIP_DATA";
+};
+
 const postCurrentToolFileToIframe = async () => {
   if (!currentToolFile.value || !currentToolUrl.value) {
     return;
   }
 
-  await postFileBufferToIframe({
-    file: currentToolFile.value,
+  const messageType = getStudentToolReceiveMessageType(currentToolFile.value.name);
+  const iframeOrigin = new URL(currentToolUrl.value).origin;
+  const payloadBuffer = await currentToolFile.value.arrayBuffer();
+  const projectName =
+    messageType === "receive-works-mc"
+      ? currentToolProjectName.value || undefined
+      : currentToolProjectName.value || undefined;
+  console.log("学生任务准备发送作品到工具 iframe:", {
+    type: messageType,
+    fileName: currentToolFile.value.name,
+    fileSize: currentToolFile.value.size,
     iframeUrl: currentToolUrl.value,
-    iframeWindow: toolIframeRef.value?.contentWindow,
-    type: "ZIP_DATA",
+    projectName,
   });
+
+  toolIframeRef.value?.contentWindow?.postMessage(
+    {
+      type: messageType,
+      payload: {
+        arrayBuffer: payloadBuffer,
+        projectName,
+      },
+      fileName: currentToolFile.value.name,
+      mimeType: currentToolFile.value.type,
+      size: currentToolFile.value.size,
+      projectName,
+    },
+    iframeOrigin,
+    [payloadBuffer]
+  );
 };
 
 const downloadStudentToolZipFile = (zipFile: File) => {
@@ -2787,7 +2863,9 @@ const buildAiPaintingImageProxyUrl = (url: string) => {
 };
 
 const resolveAiPaintingImageExtension = (url: string, mimeType = "") => {
-  const normalizedMimeType = String(mimeType || "").trim().toLowerCase();
+  const normalizedMimeType = String(mimeType || "")
+    .trim()
+    .toLowerCase();
   if (normalizedMimeType === "image/jpeg") return "jpg";
   if (normalizedMimeType === "image/webp") return "webp";
   if (normalizedMimeType === "image/gif") return "gif";
@@ -3014,7 +3092,10 @@ const closeToolIframeModal = () => {
   currentToolUrl.value = "";
   currentToolName.value = "";
   currentToolFile.value = null;
+  currentToolSavedZipFile.value = null;
+  currentToolSavedProjectName.value = "";
   currentToolTaskId.value = "";
+  pendingToolSubmitRequest.value = false;
   currentToolEditMode.value = false;
   currentHistoryOpus.value = null;
   reopenHistoryOpusAfterToolClose.value = false;
@@ -3031,6 +3112,104 @@ const onToolIframeLoad = () => {
   window.setTimeout(() => {
     void postCurrentToolFileToIframe();
   }, 300);
+};
+
+const handleSubmitSavedToolTask = async () => {
+  console.log("学生任务外侧提交按钮点击:", {
+    taskId: currentToolTaskId.value,
+    toolIframeLoading: toolIframeLoading.value,
+    submittingToolTask: submittingToolTask.value,
+    pendingToolSubmitRequest: pendingToolSubmitRequest.value,
+    hasSavedZip: Boolean(currentToolSavedZipFile.value),
+  });
+
+  if (!currentToolTaskId.value) {
+    showWarningMessage("当前任务缺少提交标识");
+    return;
+  }
+
+  if (toolIframeLoading.value) {
+    showWarningMessage("工具加载中，请稍后再试");
+    return;
+  }
+
+  if (submittingToolTask.value || pendingToolSubmitRequest.value) {
+    return;
+  }
+
+  const shouldRequestIframeSave =
+    !!currentToolTaskId.value &&
+    !!toolIframeRef.value?.contentWindow &&
+    !!currentToolUrl.value;
+
+  if (shouldRequestIframeSave) {
+    try {
+      const iframeOrigin = new URL(currentToolUrl.value).origin;
+      pendingToolSubmitRequest.value = true;
+      console.log("学生任务外侧提交准备通知 iframe 保存:", {
+        type: "receive-save-works-mc",
+        taskId: currentToolTaskId.value,
+        iframeOrigin,
+      });
+      toolIframeRef.value?.contentWindow?.postMessage(
+        {
+          type: "receive-save-works-mc",
+          taskId: currentToolTaskId.value,
+        },
+        iframeOrigin
+      );
+      console.log("学生任务外侧提交已发送 iframe 保存消息");
+      return;
+    } catch (error) {
+      pendingToolSubmitRequest.value = false;
+      console.warn("触发 iframe 保存失败，回退为直接提交:", error);
+    }
+  }
+
+  submittingToolTask.value = true;
+  try {
+    let submitPayload:
+      | {
+          taskId: string;
+          opusName?: string;
+          opusOssId?: string;
+          coverOssId?: string;
+        }
+      | string = currentToolTaskId.value;
+
+    if (currentToolSavedZipFile.value) {
+      const uploadResult = await uploadToolWorkFileToOSS(currentToolSavedZipFile.value);
+      const opusName =
+        currentToolSavedProjectName.value ||
+        currentToolSavedZipFile.value.name.replace(/\.[^.]+$/, "") ||
+        selectedTask.value?.taskName ||
+        "未命名作品";
+
+      if (!uploadResult?.ossId) {
+        throw new Error("作品上传失败");
+      }
+
+      submitPayload = {
+        taskId: currentToolTaskId.value,
+        opusName,
+        opusOssId: String(uploadResult.ossId),
+        coverOssId: resolveExistingProgramOssIds().coverOssId || undefined,
+      };
+    }
+
+    console.log("学生任务外侧提交开始直接调用提交接口:", submitPayload);
+    await studentSubmitTask(submitPayload);
+
+    await refreshSelectedTaskDetail(currentToolTaskId.value);
+    showSuccessMessage("任务提交成功");
+    closeToolIframeModal();
+    emit("updated");
+  } catch (error) {
+    console.error("提交已保存编程任务失败", error);
+    showErrorMessage(error instanceof Error ? error.message : "提交编程任务失败");
+  } finally {
+    submittingToolTask.value = false;
+  }
 };
 
 const openStudentAiTask = async (task: any, startData?: any) => {
@@ -3143,7 +3322,17 @@ const openStudentToolTask = async (task: any, startData?: any) => {
   const toolId = resolveStudentToolId(task, startData) || "vincibot";
   currentToolName.value =
     toolId === "nous" ? "MatataCode (Nous)" : "MatataCode (VinciBot)";
+  currentToolProjectName.value = firstNonEmptyString(
+    startData?.opus?.opusName,
+    startData?.opusName,
+    task?.raw?.opus?.opusName,
+    task?.raw?.opusName,
+    task?.raw?.taskName,
+    task?.taskName
+  );
   currentToolFile.value = await downloadStudentToolFile(task, startData);
+  currentToolSavedZipFile.value = null;
+  currentToolSavedProjectName.value = "";
   currentToolTaskId.value = firstNonEmptyString(
     task?.raw?.taskId,
     task?.raw?.taskid,
@@ -3330,6 +3519,11 @@ const handleToolIframeMessage = async (event: MessageEvent) => {
     console.log("收到学生任务工具 iframe saveProject 消息:", normalizedMessageData);
 
     try {
+      currentToolSavedZipFile.value = zipFile;
+      currentToolSavedProjectName.value =
+        (typeof messageData?.projectName === "string" &&
+          messageData.projectName.trim()) ||
+        zipFile.name.replace(/\.[^.]+$/, "");
       downloadStudentToolZipFile(zipFile);
       showSuccessMessage(`项目已保存：${zipFile.name}`);
     } catch (error) {
@@ -3408,11 +3602,19 @@ const handleToolIframeMessage = async (event: MessageEvent) => {
   };
 
   console.log(`收到学生任务工具 iframe ${messageType} 消息:`, normalizedMessageData);
+  console.log("学生任务工具 iframe 保存回传后，准备继续提交流程:", {
+    messageType,
+    taskId: currentToolTaskId.value,
+    pendingToolSubmitRequest: pendingToolSubmitRequest.value,
+    hasCoverFile: Boolean(coverFile),
+    workFileName: workFile.name,
+  });
 
   if (submittingToolTask.value) {
     return;
   }
 
+  pendingToolSubmitRequest.value = false;
   submittingToolTask.value = true;
   try {
     let programSubmitPayload:
@@ -3507,6 +3709,7 @@ const handleToolIframeMessage = async (event: MessageEvent) => {
       };
     }
 
+    console.log("学生任务工具 iframe 回传后开始调用提交接口:", programSubmitPayload);
     await studentSubmitTask(programSubmitPayload);
     console.log("学生编程任务提交成功:", {
       taskId: currentToolTaskId.value,
@@ -3520,6 +3723,7 @@ const handleToolIframeMessage = async (event: MessageEvent) => {
     console.error("提交编程任务失败", error);
     showErrorMessage(error instanceof Error ? error.message : "提交编程任务失败");
   } finally {
+    pendingToolSubmitRequest.value = false;
     submittingToolTask.value = false;
   }
 };
@@ -3823,9 +4027,7 @@ const handleEditAiTask = async () => {
     await openStudentAiTask(selectedTask.value, selectedTask.value.raw);
   } catch (error) {
     console.error("重新提交 AI 实践任务失败", error);
-    showErrorMessage(
-      error instanceof Error ? error.message : "重新提交 AI 实践任务失败"
-    );
+    showErrorMessage(error instanceof Error ? error.message : "重新提交 AI 实践任务失败");
   } finally {
     doingTask.value = false;
   }
@@ -3851,8 +4053,10 @@ const handleEditProgramTask = async () => {
   doingTask.value = true;
   try {
     if (isCodingTask) {
+      const detail = await getStudentTaskChapterDetail(String(taskId));
+      console.log("学生任务编辑获取任务详情:", detail);
       currentToolEditMode.value = true;
-      await openStudentToolTask(selectedTask.value, selectedTask.value.raw);
+      await openStudentToolTask(selectedTask.value, detail || selectedTask.value.raw);
       return;
     }
 
@@ -4054,7 +4258,11 @@ watch(
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  background: linear-gradient(135deg, var(--student-task-primary) 0%, var(--student-task-primary-hover) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--student-task-primary) 0%,
+    var(--student-task-primary-hover) 100%
+  );
   color: #ffffff;
   flex-shrink: 0;
 }
@@ -4125,6 +4333,12 @@ watch(
   z-index: 2100;
 }
 
+.tool-modal-shell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
 .iframe-modal-container {
   width: 95vw;
   height: 94vh;
@@ -4140,7 +4354,7 @@ watch(
 .iframe-modal-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   padding: 16px 20px;
   border-bottom: 1px solid #f0f0f0;
   background: #ffffff;
@@ -4150,6 +4364,67 @@ watch(
   font-size: 18px;
   font-weight: 600;
   color: #333333;
+}
+
+.tool-floating-actions {
+  display: flex;
+  flex-direction: column;
+  width: 44px;
+  height: 100px;
+  margin-top: 10px;
+  background: #545d68;
+  flex: none;
+}
+
+.tool-floating-action {
+  width: 100%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.tool-floating-action:hover {
+  transform: none;
+}
+
+.tool-floating-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+  box-shadow: none;
+}
+
+.tool-floating-action--close {
+  height: 40px;
+  flex: none;
+  background: #ff5a82;
+  border-radius: 5px;
+  padding: 0px !important;
+}
+
+.tool-floating-action--submit {
+  height: 40px;
+  border-radius: 5px;
+  flex: none;
+  background: #6f89ff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+
+.tool-floating-spacer {
+  flex: 1;
+  width: 100%;
+  background: transparent;
 }
 
 .iframe-close-btn {
@@ -4209,10 +4484,7 @@ watch(
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    opacity 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   box-shadow: 0 10px 24px rgba(0, 91, 194, 0.22);
 }
 
@@ -4222,10 +4494,17 @@ watch(
 }
 
 .iframe-submit-btn:disabled {
-  cursor: pointer;
-  opacity: 1;
+  cursor: not-allowed;
+  opacity: 0.6;
   transform: none;
-  box-shadow: 0 10px 24px rgba(0, 91, 194, 0.22);
+  box-shadow: none;
+}
+
+.iframe-submit-btn--tool {
+  min-width: 120px;
+  height: 38px;
+  padding: 0 18px;
+  font-size: 13px;
 }
 
 .tool-iframe {

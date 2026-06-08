@@ -170,11 +170,40 @@
       <Modal
         v-model="showAgreementRequiredModal"
         :title="t('auth.tips')"
+        custom-width="420px"
+        content-class="login-page__agreement-modal-content"
         @confirm="handleAgreementConfirm"
         @cancel="showAgreementRequiredModal = false"
       >
-        <div class="text-center">
-          <p>{{ t("auth.agreementTip") }}</p>
+        <div class="login-page__agreement-modal">
+          <p class="login-page__agreement-modal-text">
+            登录前请先阅读并同意以下协议
+          </p>
+          <div class="login-page__agreement-modal-links">
+            <a
+              href="https://matatalab.com/app/user_agreement.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="login-page__agreement-link"
+            >
+              {{ t("auth.userAgreement") }}
+            </a>
+            <a
+              href="https://nous.matatastudio.com/static/privacy_policy_matatalab_zh.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="login-page__agreement-link"
+            >
+              {{ t("auth.privacyPolicy") }}
+            </a>
+            <NuxtLink
+              to="/agreement/children-privacy"
+              target="_blank"
+              class="login-page__agreement-link"
+            >
+              {{ t("auth.childrenPrivacyPolicy") }}
+            </NuxtLink>
+          </div>
         </div>
       </Modal>
     </div>
@@ -1112,6 +1141,51 @@ onBeforeUnmount(() => {
   width: 204px;
   height: auto;
   object-fit: contain;
+}
+
+.login-page__agreement-modal-content {
+  padding-top: 10px;
+  padding-bottom: 2px;
+}
+
+.login-page__agreement-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.login-page__agreement-modal-text {
+  margin: 0;
+  color: #4f5d75;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.login-page__agreement-modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  max-width: 300px;
+}
+
+.login-page__agreement-link {
+  display: inline;
+  color: #0f67ff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(15, 103, 255, 0.22);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.login-page__agreement-link:hover {
+  color: #0056d6;
+  border-color: rgba(0, 86, 214, 0.4);
 }
 
 .login-page__title-block {

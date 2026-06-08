@@ -303,7 +303,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { creatBook, getBookList, createAiChatChapters } = aiAdmin();
+const { creatBook, getBookList } = aiAdmin();
 const route = useRoute();
 const embedded = computed(() => props.embedded);
 const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
@@ -507,6 +507,11 @@ const resolveCreatedBookId = (payload: unknown) => {
   if (!payload || typeof payload !== "object") return "";
 
   const record = payload as Record<string, unknown>;
+  const nestedCandidates = [
+    record.data,
+    record.book,
+    record.result,
+  ].filter((item): item is Record<string, unknown> => !!item && typeof item === "object");
   const candidateKeys = [
     "bookId",
     "book_id",
@@ -514,57 +519,16 @@ const resolveCreatedBookId = (payload: unknown) => {
     "dataId",
   ];
 
-  for (const key of candidateKeys) {
-    const value = String(record[key] ?? "").trim();
-    if (value) {
-      return value;
+  for (const source of [record, ...nestedCandidates]) {
+    for (const key of candidateKeys) {
+      const value = String(source[key] ?? "").trim();
+      if (value) {
+        return value;
+      }
     }
   }
 
   return "";
-};
-
-const resolveGeneratedChapterId = (payload: unknown) => {
-  if (!payload || typeof payload !== "object") return "";
-
-  const record = payload as Record<string, unknown>;
-  const candidateKeys = ["chapterId", "chapter_id", "id"];
-
-  for (const key of candidateKeys) {
-    const value = String(record[key] ?? "").trim();
-    if (value) {
-      return value;
-    }
-  }
-
-  return "";
-};
-
-const extractGeneratedStoryResult = (payload: unknown) => {
-  if (!payload || typeof payload !== "object") {
-    return {
-      content: String(payload || "").trim(),
-      chapterId: "",
-    };
-  }
-
-  const record = payload as Record<string, unknown>;
-  const nestedPayload =
-    (record.data && typeof record.data === "object"
-      ? record.data
-      : record) as Record<string, unknown>;
-  const content = String(
-    record.text ||
-      nestedPayload.content ||
-      nestedPayload.storyContent ||
-      nestedPayload.chapterContent ||
-      "",
-  ).trim();
-
-  return {
-    content,
-    chapterId: resolveGeneratedChapterId(nestedPayload) || resolveGeneratedChapterId(record),
-  };
 };
 
 const handleOpenBookshelf = () => {
@@ -736,30 +700,15 @@ const handleGenerate = async () => {
       throw new Error("创建故事书成功，但未返回 bookId");
     }
 
-    let generatedContent = "";
-    const generateResponse = await createAiChatChapters(
-      {
-        bookId,
-        enableThinking: false,
-      },
-      {
-        onChunk: (_payload, fullText) => {
-          generatedContent = fullText;
-        },
-      },
-    );
-    const generatedResult = extractGeneratedStoryResult(generateResponse);
-    generatedContent = generatedResult.content || generatedContent;
-
     if (typeof window !== "undefined") {
       window.sessionStorage.setItem(
         STORY_DRAFT_STORAGE_KEY,
         JSON.stringify({
           ...payload,
           bookId,
-          chapterId: generatedResult.chapterId,
-          generatedContent,
-          pendingGenerate: false,
+          chapterId: "",
+          generatedContent: "",
+          pendingGenerate: true,
         } satisfies StoryDraftPayload),
       );
     }
