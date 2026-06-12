@@ -65,6 +65,15 @@
                   {{ chatModeSubtitle }}
                 </p>
               </div>
+              <button
+                v-if="canReturnLessonOutline"
+                type="button"
+                class="ai-assistant-chat__return-outline"
+                @click="returnLessonOutlineFromPpt"
+              >
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span>返回教案大纲</span>
+              </button>
               <!-- <button type="button" class="ai-assistant-chat__new" @click="startNewChat">
                 <span class="material-symbols-outlined">add</span>
                 <span>{{ t("ai.homePage.modePages.chat.newSession") }}</span>
@@ -91,7 +100,10 @@
               </button>
 
               <div v-if="lessonChatEditorExpanded" class="ai-chat-lesson-editor__body">
-                <div class="ai-chat-lesson-editor__scroll">
+                <div
+                  class="ai-chat-lesson-editor__scroll"
+                  :class="{ 'is-disabled': lessonPlanFormReadonly }"
+                >
                 <label v-if="shouldShowLessonGrade" class="ai-assistant-lesson__label">
                   <span>
                     <span class="ai-assistant-lesson__required">*</span>
@@ -493,7 +505,7 @@
                   <button
                     type="button"
                     class="ai-assistant-lesson__submit ai-chat-lesson-editor__submit"
-                    :disabled="!canRegenerateLessonPlan"
+                    :disabled="!canRegenerateLessonPlan || lessonPlanFormReadonly"
                     @click="handleLessonPlanSubmit"
                   >
                     重新生成
@@ -662,7 +674,7 @@
                       </button>
                     </div>
                     <div
-                      v-else-if="chatSessionType !== 5"
+                      v-else-if="canShowGenerateFileAction"
                       class="ai-chat-message__generate"
                       @mouseenter="openGenerateFileMenu(item.id)"
                       @mouseleave="closeGenerateFileMenu(item.id)"
@@ -733,19 +745,16 @@
                             <strong>{{ t("ai.homePage.generateMenu.ppt") }}</strong>
                             <button
                               type="button"
-                              @click="handleGenerateFileAction('ppt-existing')"
+                              @click="openPptGenerationViewWithCurrentPrompt"
                             >
-                              {{ t("ai.homePage.generateMenu.openPptInExistingCourse") }}
-                            </button>
-                            <button type="button" @click="handleGenerateFileAction('ppt-new')">
-                              {{ t("ai.homePage.generateMenu.createNewCourseAndOpen") }}
+                              {{ t("ai.homePage.messageActions.generatePpt") }}
                             </button>
                           </div>
                           <div class="ai-chat-message__generate-group">
                             <strong>{{ t("ai.homePage.generateMenu.quiz") }}</strong>
                             <button
                               type="button"
-                              @click="handleGenerateFileAction('exercise-new')"
+                              @click="openExerciseGenerationDialogWithCurrentPrompt"
                             >
                               {{ t("ai.homePage.generateMenu.generateQuiz") }}
                             </button>
@@ -895,7 +904,10 @@
               </div>
             </div>
 
-            <div class="ai-assistant-lesson__form">
+            <div
+              class="ai-assistant-lesson__form"
+              :class="{ 'is-disabled': lessonPlanFormReadonly }"
+            >
               <label v-if="shouldShowLessonGrade" class="ai-assistant-lesson__label">
                 <span>
                   <span class="ai-assistant-lesson__required">*</span>
@@ -1289,7 +1301,7 @@
               <button
                 type="button"
                 class="ai-assistant-lesson__submit"
-                :disabled="!canSubmitLessonPlan || chatRequesting"
+                :disabled="!canSubmitLessonPlan || chatRequesting || lessonPlanFormReadonly"
                 @click="handleLessonPlanSubmit"
               >
                 {{ t("ai.homePage.modePages.lesson.submit") }}
@@ -2489,6 +2501,142 @@
       </div>
     </Teleport>
 
+    <Teleport to="body">
+      <div
+        v-if="showExerciseGenerationDialog"
+        class="ai-exercise-generation-overlay"
+        @click="closeExerciseGenerationDialog"
+      >
+        <div class="ai-exercise-generation-modal" @click.stop>
+          <button
+            type="button"
+            class="ai-exercise-generation-modal__close"
+            @click="closeExerciseGenerationDialog"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+          <h3 class="ai-exercise-generation-modal__title">请选择内容</h3>
+
+          <div class="ai-exercise-generation-modal__body">
+            <div class="ai-exercise-generation-field">
+              <span class="ai-exercise-generation-field__label">
+                <span class="ai-exercise-generation-field__required">*</span>
+                题目种类：
+              </span>
+              <div class="ai-exercise-generation-field__content ai-exercise-generation-field__content--radios">
+                <label class="ai-exercise-generation-radio">
+                  <input
+                    v-model="exerciseGenerationDraft.questionKind"
+                    type="radio"
+                    value="scene"
+                    disabled
+                  />
+                  <span>情境类</span>
+                </label>
+                <label class="ai-exercise-generation-radio">
+                  <input
+                    v-model="exerciseGenerationDraft.questionKind"
+                    type="radio"
+                    value="knowledge"
+                    disabled
+                  />
+                  <span>知识类</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="ai-exercise-generation-field">
+              <span class="ai-exercise-generation-field__label">
+                <span class="ai-exercise-generation-field__required">*</span>
+                情境选择：
+              </span>
+              <div class="ai-exercise-generation-field__content">
+                <MSelect
+                  v-model="exerciseGenerationDraft.scenario"
+                  :options="lessonPlanScenarioOptions"
+                  class="ai-exercise-generation-modal__select"
+                  dropdown-class="ai-lesson-select-dropdown"
+                  disabled
+                />
+              </div>
+            </label>
+
+            <div class="ai-exercise-generation-field ai-exercise-generation-field--counts">
+              <span class="ai-exercise-generation-field__label">
+                <span class="ai-exercise-generation-field__required">*</span>
+                题目类型及数量：
+              </span>
+              <div class="ai-exercise-generation-counts">
+                <div class="ai-exercise-generation-count">
+                  <span class="is-single">单选题</span>
+                  <MSelect
+                    v-model="exerciseGenerationDraft.singleCount"
+                    :options="lessonPlanQuestionCountOptions"
+                    class="ai-exercise-generation-modal__select"
+                    dropdown-class="ai-lesson-select-dropdown"
+                  />
+                </div>
+                <div class="ai-exercise-generation-count">
+                  <span class="is-multiple">多选题</span>
+                  <MSelect
+                    v-model="exerciseGenerationDraft.multipleCount"
+                    :options="lessonPlanQuestionCountOptions"
+                    class="ai-exercise-generation-modal__select"
+                    dropdown-class="ai-lesson-select-dropdown"
+                  />
+                </div>
+                <div class="ai-exercise-generation-count">
+                  <span class="is-judge">判断题</span>
+                  <MSelect
+                    v-model="exerciseGenerationDraft.judgeCount"
+                    :options="lessonPlanQuestionCountOptions"
+                    class="ai-exercise-generation-modal__select"
+                    dropdown-class="ai-lesson-select-dropdown"
+                  />
+                </div>
+                <div class="ai-exercise-generation-count">
+                  <span class="is-blank">填空题</span>
+                  <MSelect
+                    v-model="exerciseGenerationDraft.blankCount"
+                    :options="lessonPlanQuestionCountOptions"
+                    class="ai-exercise-generation-modal__select"
+                    dropdown-class="ai-lesson-select-dropdown"
+                  />
+                </div>
+                <div class="ai-exercise-generation-count">
+                  <span class="is-connect">连线题</span>
+                  <MSelect
+                    v-model="exerciseGenerationDraft.connectCount"
+                    :options="lessonPlanQuestionCountOptions"
+                    class="ai-exercise-generation-modal__select"
+                    dropdown-class="ai-lesson-select-dropdown"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-exercise-generation-modal__footer">
+            <button
+              type="button"
+              class="ai-exercise-generation-modal__cancel"
+              @click="closeExerciseGenerationDialog"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              class="ai-exercise-generation-modal__confirm"
+              :disabled="!canConfirmExerciseGenerationDialog"
+              @click="confirmExerciseGenerationDialog"
+            >
+              确定
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
     <LinkCourseModal
       :visible="showExerciseLinkCourseDialog"
       :exercise-id="exerciseLinkExerciseId || undefined"
@@ -2616,6 +2764,32 @@ type AiChatMessage = {
   stopped?: boolean;
   thinkingMode?: boolean;
   thinkingCollapsed?: boolean;
+};
+
+type LessonPlanFormSnapshot = {
+  grade: string;
+  unitType: "single" | "unit";
+  questionKind: "scene" | "knowledge";
+  singleCount: string;
+  multipleCount: string;
+  judgeCount: string;
+  blankCount: string;
+  connectCount: string;
+  periodCount: string;
+  subject: string;
+  scenario: string;
+  teachTool: string;
+  hardware: string;
+  specialRequirement: string;
+  standard: string[];
+};
+
+type LessonOutlineReturnState = {
+  chatSessionId: string;
+  activeHistoryId: string;
+  lessonPlanSessionType: 2 | 3 | 4;
+  lessonPlanForm: LessonPlanFormSnapshot;
+  chatMessages: AiChatMessage[];
 };
 
 type ExistingCourseOption = {
@@ -2751,6 +2925,18 @@ const selectedExistingCourseId = ref("");
 const selectedExistingChapterId = ref("");
 const pendingExistingLessonSessionId = ref("");
 const pendingExistingOpenType = ref<"lesson" | "ppt">("lesson");
+const lessonPlanAutoSubmitting = ref(false);
+const lessonOutlineReturnState = ref<LessonOutlineReturnState | null>(null);
+const showExerciseGenerationDialog = ref(false);
+const exerciseGenerationDraft = reactive({
+  questionKind: "scene" as "scene" | "knowledge",
+  scenario: "",
+  singleCount: "5",
+  multipleCount: "0",
+  judgeCount: "0",
+  blankCount: "0",
+  connectCount: "0",
+});
 const lessonPlanGradeOptions = [
   { value: "一年级", label: "一年级" },
   { value: "二年级", label: "二年级" },
@@ -3307,6 +3493,30 @@ const canRegenerateLessonPlan = computed(
     !isStreamingReply.value &&
     canSubmitLessonPlan.value
 );
+const lessonPlanFormReadonly = computed(
+  () => lessonPlanAutoSubmitting.value || chatRequesting.value || isStreamingReply.value
+);
+const canReturnLessonOutline = computed(
+  () =>
+    lessonPlanChatActive.value &&
+    (lessonPlanSessionType.value === 3 || lessonPlanSessionType.value === 4) &&
+    !!lessonOutlineReturnState.value
+);
+const exerciseGenerationDraftCountTotal = computed(
+  () =>
+    Number(exerciseGenerationDraft.singleCount || 0) +
+    Number(exerciseGenerationDraft.multipleCount || 0) +
+    Number(exerciseGenerationDraft.judgeCount || 0) +
+    Number(exerciseGenerationDraft.blankCount || 0) +
+    Number(exerciseGenerationDraft.connectCount || 0)
+);
+const canConfirmExerciseGenerationDialog = computed(() => {
+  if (!exerciseGenerationDraft.questionKind) return false;
+  if (exerciseGenerationDraft.questionKind === "scene" && !exerciseGenerationDraft.scenario) {
+    return false;
+  }
+  return exerciseGenerationDraftCountTotal.value > 0;
+});
 
 const filteredExistingCourseOptions = computed(() => {
   const keyword = existingCourseSearchKeyword.value.trim().toLowerCase();
@@ -3341,6 +3551,9 @@ const isPptGenerateMode = computed(
 );
 const isExerciseGenerateMode = computed(
   () => lessonPlanChatActive.value && lessonPlanSessionType.value === 4
+);
+const canShowGenerateFileAction = computed(
+  () => lessonPlanChatActive.value || chatSessionType.value === 6
 );
 
 const lessonPlanModeTitle = computed(() => {
@@ -4062,6 +4275,12 @@ const formatInlineCodeBlocks = (value: string) => {
 const normalizeMarkdownHeadingMarks = (value: string) =>
   String(value || "").replace(/＃/g, "#");
 
+const normalizeMarkdownHeadingContent = (value: string) =>
+  String(value || "")
+    .trim()
+    .replace(/^(?:[#＃]\s*)+/, "")
+    .trim();
+
 const normalizeMarkdownInvisibleChars = (value: string) =>
   String(value || "")
     .replace(/\u00a0/g, " ")
@@ -4085,21 +4304,25 @@ const normalizeMarkdownControlLines = (value: string) => {
       }
 
       const codeWrappedHeadingMatch = sanitizedLine.match(
-        /^(\s*)`([#＃]{1,6})`\s*(.+?)\s*$/u
+        /^(\s*)\\?`([#＃]{1,6})`\s*(.+?)\s*$/u
       );
-      if (codeWrappedHeadingMatch?.[2] && codeWrappedHeadingMatch[3]?.trim()) {
+      const codeWrappedHeadingContent = normalizeMarkdownHeadingContent(
+        codeWrappedHeadingMatch?.[3] || ""
+      );
+      if (codeWrappedHeadingMatch?.[2] && codeWrappedHeadingContent) {
         return `${codeWrappedHeadingMatch[1]}${normalizeMarkdownHeadingMarks(
           codeWrappedHeadingMatch[2]
-        )} ${codeWrappedHeadingMatch[3].trim()}`;
+        )} ${codeWrappedHeadingContent}`;
       }
 
       const headingMatch = sanitizedLine.match(
-        /^(\s*)[`"'“”‘’]*\s*([#＃]{1,6})\s*(.+?)\s*[`"'“”‘’]*\s*$/u
+        /^(\s*)[`"'“”‘’]*\s*\\?([#＃]{1,6})\s*(.+?)\s*[`"'“”‘’]*\s*$/u
       );
-      if (headingMatch?.[2] && headingMatch[3]?.trim()) {
+      const headingContent = normalizeMarkdownHeadingContent(headingMatch?.[3] || "");
+      if (headingMatch?.[2] && headingContent) {
         return `${headingMatch[1]}${normalizeMarkdownHeadingMarks(
           headingMatch[2]
-        )} ${headingMatch[3].trim()}`;
+        )} ${headingContent}`;
       }
 
       const dividerMatch = sanitizedLine.match(
@@ -4114,6 +4337,48 @@ const normalizeMarkdownControlLines = (value: string) => {
     .join("\n");
 };
 
+const normalizeSplitMarkdownHeadingLines = (value: string) => {
+  const lines = value.split("\n");
+  const result: string[] = [];
+  let inCodeFence = false;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const trimmedLine = line.trim();
+    if (trimmedLine.startsWith("```")) {
+      inCodeFence = !inCodeFence;
+      result.push(line);
+      continue;
+    }
+
+    if (inCodeFence) {
+      result.push(line);
+      continue;
+    }
+
+    const headingMarkOnlyMatch = line.match(/^(\s*)\\?([#＃]{1,6})\s*$/u);
+    const nextLine = lines[index + 1] || "";
+    const nextHeadingContent = normalizeMarkdownHeadingContent(nextLine);
+    if (
+      headingMarkOnlyMatch?.[2] &&
+      nextHeadingContent &&
+      !nextLine.trim().startsWith("```")
+    ) {
+      result.push(
+        `${headingMarkOnlyMatch[1]}${normalizeMarkdownHeadingMarks(
+          headingMarkOnlyMatch[2]
+        )} ${nextHeadingContent}`
+      );
+      index += 1;
+      continue;
+    }
+
+    result.push(line);
+  }
+
+  return result.join("\n");
+};
+
 const formatMarkdownSource = (value: string) => {
   const codeBlocks: string[] = [];
   const protectedValue = value.replace(/```[\s\S]*?```/g, (block) => {
@@ -4122,7 +4387,9 @@ const formatMarkdownSource = (value: string) => {
     return marker;
   });
   const normalizedValue = formatDensePipeRows(
-    normalizeMarkdownControlLines(protectedValue.replace(/\r\n/g, "\n"))
+    normalizeSplitMarkdownHeadingLines(
+      normalizeMarkdownControlLines(protectedValue.replace(/\r\n/g, "\n"))
+    )
   );
 
   const formattedValue = formatInlineCodeBlocks(
@@ -4148,11 +4415,11 @@ const formatMarkdownSource = (value: string) => {
 const normalizeRenderedMarkdownHtml = (value: string) => {
   return value
     .replace(
-      /<(p|div)>(?:\s|&nbsp;)*(?:<code>)?([#＃]{1,6})(?:<\/code>)?(?:\s|&nbsp;)*([\s\S]*?)<\/\1>/g,
+      /<(p|div)>(?:\s|&nbsp;)*\\?(?:<code>)?([#＃]{1,6})(?:<\/code>)?(?:\s|&nbsp;)*([\s\S]*?)<\/\1>/g,
       (_match, tagName: string, headingMarks: string, headingContent: string) => {
         const normalizedMarks = normalizeMarkdownHeadingMarks(headingMarks);
         const level = Math.min(String(normalizedMarks || "").length || 1, 6);
-        const content = String(headingContent || "").trim();
+        const content = normalizeMarkdownHeadingContent(headingContent);
         if (!content) {
           return _match;
         }
@@ -4160,11 +4427,11 @@ const normalizeRenderedMarkdownHtml = (value: string) => {
       }
     )
     .replace(
-      /<p>(?:<code>)?([#＃]{1,6})(?:<\/code>)?\s*([\s\S]*?)<\/p>/g,
+      /<p>\\?(?:<code>)?([#＃]{1,6})(?:<\/code>)?\s*([\s\S]*?)<\/p>/g,
       (_match, headingMarks: string, headingContent: string) => {
         const normalizedMarks = normalizeMarkdownHeadingMarks(headingMarks);
         const level = Math.min(String(normalizedMarks || "").length || 1, 6);
-        const content = String(headingContent || "").trim();
+        const content = normalizeMarkdownHeadingContent(headingContent);
         if (!content) {
           return _match;
         }
@@ -4279,10 +4546,10 @@ const renderMarkdown = (value: string) => {
       return;
     }
 
-    const headingMatch = trimmed.match(/^([#＃]{1,6})\s*(.+)$/);
+    const headingMatch = trimmed.match(/^\\?([#＃]{1,6})\s*(.+)$/);
     if (headingMatch) {
       const headingLevel = normalizeMarkdownHeadingMarks(headingMatch[1]);
-      const headingContent = headingMatch[2];
+      const headingContent = normalizeMarkdownHeadingContent(headingMatch[2]);
       if (!headingLevel || !headingContent) {
         return;
       }
@@ -6688,6 +6955,223 @@ const openLessonPlanView = (sessionType: 2 | 3 | 4 = 2) => {
   isImageMode.value = false;
   searchKeyword.value = "";
   ensureHotAiQuestionList();
+};
+
+const parseLessonPromptLineValue = (content: string, labels: string[]) => {
+  const lines = String(content || "").split(/\r?\n/);
+  for (const line of lines) {
+    const normalizedLine = line.trim();
+    for (const label of labels) {
+      const match = normalizedLine.match(new RegExp(`^${label}[：:]\\s*(.+)$`));
+      const value = match?.[1]?.trim();
+      if (value && value !== "无" && value !== "未填写") {
+        return value;
+      }
+    }
+  }
+  return "";
+};
+
+const resolveCurrentLessonPromptSnapshot = () => {
+  const latestUserMessage = [...chatMessages.value]
+    .reverse()
+    .find((item) => item.role === "user");
+  const latestContent = String(latestUserMessage?.content || "");
+  const questionCountTotal =
+    Number(lessonPlanForm.singleCount || 0) +
+    Number(lessonPlanForm.multipleCount || 0) +
+    Number(lessonPlanForm.judgeCount || 0) +
+    Number(lessonPlanForm.blankCount || 0) +
+    Number(lessonPlanForm.connectCount || 0);
+  return {
+    grade:
+      lessonPlanForm.grade ||
+      parseLessonPromptLineValue(latestContent, ["年级", "选择年级"]),
+    questionKind: lessonPlanForm.questionKind || "scene",
+    singleCount: questionCountTotal > 0 ? lessonPlanForm.singleCount : "5",
+    multipleCount: questionCountTotal > 0 ? lessonPlanForm.multipleCount : "0",
+    judgeCount: questionCountTotal > 0 ? lessonPlanForm.judgeCount : "0",
+    blankCount: questionCountTotal > 0 ? lessonPlanForm.blankCount : "0",
+    connectCount: questionCountTotal > 0 ? lessonPlanForm.connectCount : "0",
+    subject:
+      lessonPlanForm.subject.trim() ||
+      parseLessonPromptLineValue(latestContent, ["课件主题", "课程主题"]),
+    scenario: lessonPlanForm.scenario || lessonPlanScenarioOptions[0]?.value || "",
+    teachTool: lessonPlanForm.teachTool,
+    hardware: lessonPlanForm.hardware,
+    specialRequirement:
+      lessonPlanForm.specialRequirement.trim() ||
+      parseLessonPromptLineValue(latestContent, ["特殊需求"]),
+    standard:
+      lessonPlanForm.standard.length > 0
+        ? [...lessonPlanForm.standard]
+        : parseLessonPromptLineValue(latestContent, ["依据的标准"])
+            .split(/[、,，]/)
+            .map((item) => item.trim())
+            .filter(Boolean),
+  };
+};
+
+const cloneAiChatMessage = (message: AiChatMessage): AiChatMessage => ({
+  ...message,
+  file: message.file ? { ...message.file } : null,
+  suggestions: message.suggestions ? [...message.suggestions] : undefined,
+});
+
+const createLessonPlanFormSnapshot = (): LessonPlanFormSnapshot => ({
+  grade: lessonPlanForm.grade,
+  unitType: lessonPlanForm.unitType as "single" | "unit",
+  questionKind: lessonPlanForm.questionKind,
+  singleCount: lessonPlanForm.singleCount,
+  multipleCount: lessonPlanForm.multipleCount,
+  judgeCount: lessonPlanForm.judgeCount,
+  blankCount: lessonPlanForm.blankCount,
+  connectCount: lessonPlanForm.connectCount,
+  periodCount: lessonPlanForm.periodCount,
+  subject: lessonPlanForm.subject,
+  scenario: lessonPlanForm.scenario,
+  teachTool: lessonPlanForm.teachTool,
+  hardware: lessonPlanForm.hardware,
+  specialRequirement: lessonPlanForm.specialRequirement,
+  standard: [...lessonPlanForm.standard],
+});
+
+const applyLessonPlanFormSnapshot = (snapshot: LessonPlanFormSnapshot) => {
+  lessonPlanForm.grade = snapshot.grade;
+  lessonPlanForm.unitType = snapshot.unitType;
+  lessonPlanForm.questionKind = snapshot.questionKind;
+  lessonPlanForm.singleCount = snapshot.singleCount;
+  lessonPlanForm.multipleCount = snapshot.multipleCount;
+  lessonPlanForm.judgeCount = snapshot.judgeCount;
+  lessonPlanForm.blankCount = snapshot.blankCount;
+  lessonPlanForm.connectCount = snapshot.connectCount;
+  lessonPlanForm.periodCount = snapshot.periodCount;
+  lessonPlanForm.subject = snapshot.subject;
+  lessonPlanForm.scenario = snapshot.scenario;
+  lessonPlanForm.teachTool = snapshot.teachTool;
+  lessonPlanForm.hardware = snapshot.hardware;
+  lessonPlanForm.specialRequirement = snapshot.specialRequirement;
+  lessonPlanForm.standard.splice(0, lessonPlanForm.standard.length, ...snapshot.standard);
+};
+
+const saveLessonOutlineReturnState = () => {
+  lessonOutlineReturnState.value = {
+    chatSessionId: String(chatSessionId.value || ""),
+    activeHistoryId: String(activeHistoryId.value || ""),
+    lessonPlanSessionType: lessonPlanSessionType.value,
+    lessonPlanForm: createLessonPlanFormSnapshot(),
+    chatMessages: chatMessages.value.map(cloneAiChatMessage),
+  };
+};
+
+const openPptGenerationViewWithCurrentPrompt = async () => {
+  activeGenerateFileMenuMessageId.value = "";
+  const promptSnapshot = resolveCurrentLessonPromptSnapshot();
+  saveLessonOutlineReturnState();
+  lessonPlanAutoSubmitting.value = true;
+  openLessonPlanView(3);
+  lessonPlanForm.grade = promptSnapshot.grade;
+  lessonPlanForm.subject = promptSnapshot.subject;
+  lessonPlanForm.scenario = promptSnapshot.scenario;
+  lessonPlanForm.teachTool = promptSnapshot.teachTool;
+  lessonPlanForm.hardware = promptSnapshot.hardware;
+  lessonPlanForm.specialRequirement = promptSnapshot.specialRequirement;
+  lessonPlanForm.standard.splice(
+    0,
+    lessonPlanForm.standard.length,
+    ...promptSnapshot.standard,
+  );
+  await nextTick();
+  try {
+    await handleLessonPlanSubmit();
+  } finally {
+    lessonPlanAutoSubmitting.value = false;
+  }
+};
+
+const openExerciseGenerationDialogWithCurrentPrompt = () => {
+  activeGenerateFileMenuMessageId.value = "";
+  const promptSnapshot = resolveCurrentLessonPromptSnapshot();
+  exerciseGenerationDraft.questionKind = promptSnapshot.questionKind;
+  exerciseGenerationDraft.scenario = promptSnapshot.scenario;
+  exerciseGenerationDraft.singleCount = promptSnapshot.singleCount;
+  exerciseGenerationDraft.multipleCount = promptSnapshot.multipleCount;
+  exerciseGenerationDraft.judgeCount = promptSnapshot.judgeCount;
+  exerciseGenerationDraft.blankCount = promptSnapshot.blankCount;
+  exerciseGenerationDraft.connectCount = promptSnapshot.connectCount;
+  showExerciseGenerationDialog.value = true;
+};
+
+const closeExerciseGenerationDialog = () => {
+  showExerciseGenerationDialog.value = false;
+};
+
+const openExerciseGenerationViewWithCurrentPrompt = async () => {
+  activeGenerateFileMenuMessageId.value = "";
+  const promptSnapshot = resolveCurrentLessonPromptSnapshot();
+  saveLessonOutlineReturnState();
+  lessonPlanAutoSubmitting.value = true;
+  openLessonPlanView(4);
+  lessonPlanForm.grade = promptSnapshot.grade;
+  lessonPlanForm.questionKind = exerciseGenerationDraft.questionKind;
+  lessonPlanForm.singleCount = exerciseGenerationDraft.singleCount;
+  lessonPlanForm.multipleCount = exerciseGenerationDraft.multipleCount;
+  lessonPlanForm.judgeCount = exerciseGenerationDraft.judgeCount;
+  lessonPlanForm.blankCount = exerciseGenerationDraft.blankCount;
+  lessonPlanForm.connectCount = exerciseGenerationDraft.connectCount;
+  lessonPlanForm.subject = promptSnapshot.subject;
+  lessonPlanForm.scenario =
+    exerciseGenerationDraft.questionKind === "scene"
+      ? exerciseGenerationDraft.scenario
+      : "";
+  lessonPlanForm.teachTool = promptSnapshot.teachTool;
+  lessonPlanForm.hardware = promptSnapshot.hardware;
+  lessonPlanForm.specialRequirement = promptSnapshot.specialRequirement;
+  lessonPlanForm.standard.splice(
+    0,
+    lessonPlanForm.standard.length,
+    ...promptSnapshot.standard,
+  );
+  await nextTick();
+  try {
+    await handleLessonPlanSubmit();
+  } finally {
+    lessonPlanAutoSubmitting.value = false;
+  }
+};
+
+const confirmExerciseGenerationDialog = async () => {
+  if (!canConfirmExerciseGenerationDialog.value) return;
+  showExerciseGenerationDialog.value = false;
+  await openExerciseGenerationViewWithCurrentPrompt();
+};
+
+const returnLessonOutlineFromPpt = async () => {
+  const returnState = lessonOutlineReturnState.value;
+  if (!returnState) return;
+  if (isStreamingReply.value) {
+    stopAiReply();
+  }
+  lessonPlanAutoSubmitting.value = false;
+  isLessonPlanMode.value = false;
+  isAnalysisMode.value = false;
+  isImageMode.value = false;
+  isChatMode.value = true;
+  lessonPlanChatActive.value = true;
+  lessonPlanSessionType.value = returnState.lessonPlanSessionType;
+  lessonChatEditorExpanded.value = false;
+  lessonRequirementTipsVisible.value = false;
+  lessonStandardDropdownVisible.value = false;
+  chatRequesting.value = false;
+  isStreamingReply.value = false;
+  activeChatAbortController.value = null;
+  chatSessionId.value = returnState.chatSessionId;
+  activeHistoryId.value = returnState.activeHistoryId;
+  applyLessonPlanFormSnapshot(returnState.lessonPlanForm);
+  chatMessages.value = returnState.chatMessages.map(cloneAiChatMessage);
+  lessonOutlineReturnState.value = null;
+  await nextTick();
+  scrollChatToBottom();
 };
 
 const exitLessonPlanView = () => {
@@ -9746,6 +10230,32 @@ onBeforeUnmount(() => {
   font-weight: 500;
 }
 
+.ai-assistant-chat__return-outline {
+  flex-shrink: 0;
+  height: 34px;
+  border: 1px solid #cbdcf7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #3159e3;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(49, 89, 227, 0.08);
+}
+
+.ai-assistant-chat__return-outline:hover {
+  border-color: #4f75ff;
+  background: #f4f8ff;
+}
+
+.ai-assistant-chat__return-outline .material-symbols-outlined {
+  font-size: 17px;
+}
+
 .ai-assistant-chat__new {
   flex-shrink: 0;
   height: 40px;
@@ -9925,6 +10435,13 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.ai-assistant-lesson__form.is-disabled,
+.ai-chat-lesson-editor__scroll.is-disabled {
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.72;
 }
 
 .ai-assistant-lesson__label {
@@ -13420,6 +13937,235 @@ onBeforeUnmount(() => {
 :global(.ai-lesson-select-dropdown > div.py-1 > div.text-gray-700:hover) {
   background-color: rgba(79, 117, 255, 0.1) !important;
   color: #3159e3 !important;
+}
+
+.ai-exercise-generation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1950;
+  background: rgba(15, 23, 42, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+.ai-exercise-generation-modal {
+  position: relative;
+  width: min(740px, calc(100vw - 56px));
+  max-height: min(720px, calc(100vh - 56px));
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+  padding: 36px 56px 34px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-exercise-generation-modal__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #6b7280;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ai-exercise-generation-modal__close:hover {
+  background: #f3f7ff;
+  color: #3159e3;
+}
+
+.ai-exercise-generation-modal__close .material-symbols-outlined {
+  font-size: 28px;
+}
+
+.ai-exercise-generation-modal__title {
+  margin: 0 0 32px;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.ai-exercise-generation-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.ai-exercise-generation-field {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ai-exercise-generation-field--counts {
+  align-items: flex-start;
+}
+
+.ai-exercise-generation-field__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+  min-height: 44px;
+  padding-top: 10px;
+}
+
+.ai-exercise-generation-field__required {
+  color: #ff3b30;
+}
+
+.ai-exercise-generation-field__content {
+  min-width: 0;
+  width: 100%;
+}
+
+.ai-exercise-generation-field__content--radios {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.ai-exercise-generation-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.ai-exercise-generation-radio input {
+  width: 16px;
+  height: 16px;
+  accent-color: #4f75ff;
+  cursor: pointer;
+}
+
+.ai-exercise-generation-radio input:disabled {
+  cursor: not-allowed;
+}
+
+.ai-exercise-generation-radio:has(input:disabled) {
+  color: #98a3b3;
+  cursor: not-allowed;
+}
+
+.ai-exercise-generation-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ai-exercise-generation-count {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  min-height: 44px;
+  border: 1px solid #d6e2f4;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.ai-exercise-generation-count > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ai-exercise-generation-count > span.is-single {
+  background: #dff3ff;
+}
+
+.ai-exercise-generation-count > span.is-multiple {
+  background: #e5e9ff;
+}
+
+.ai-exercise-generation-count > span.is-judge {
+  background: #f1dfff;
+}
+
+.ai-exercise-generation-count > span.is-blank {
+  background: #dff6ff;
+}
+
+.ai-exercise-generation-count > span.is-connect {
+  background: #fff0df;
+}
+
+.ai-exercise-generation-modal__select {
+  width: 100%;
+}
+
+:deep(.ai-exercise-generation-modal__select > div) {
+  height: 44px !important;
+  min-height: 44px !important;
+  border: 1px solid #d6e2f4 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  padding: 0 12px !important;
+}
+
+.ai-exercise-generation-count :deep(.ai-exercise-generation-modal__select > div) {
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+.ai-exercise-generation-modal__footer {
+  margin-top: 34px;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+
+.ai-exercise-generation-modal__cancel,
+.ai-exercise-generation-modal__confirm {
+  width: 142px;
+  height: 44px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-exercise-generation-modal__cancel {
+  border: 1px solid #bfe1ff;
+  background: #ffffff;
+  color: #35a8ff;
+}
+
+.ai-exercise-generation-modal__confirm {
+  border: none;
+  background: linear-gradient(135deg, #58c7ee 0%, #6f7df6 100%);
+  color: #ffffff;
+}
+
+.ai-exercise-generation-modal__confirm:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .ai-existing-course-overlay {

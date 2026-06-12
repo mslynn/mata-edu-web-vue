@@ -11,7 +11,7 @@
       <!-- 固定的左侧导航 -->
       <TeacherSidebar
         v-if="!pageOwnsSidebar"
-        class="hidden lg:flex flex-shrink-0"
+        class="sidebar-shell-nav"
       />
 
       <div class="sidebar-shell-main">
@@ -161,6 +161,12 @@ onBeforeUnmount(() => {
 
 .sidebar-shell-body--page-owned-sidebar {
   display: block;
+}
+
+.sidebar-shell-nav {
+  display: flex;
+  flex-shrink: 0;
+  min-height: 100%;
 }
 
 .sidebar-shell-main {

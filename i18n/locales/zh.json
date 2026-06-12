@@ -1309,7 +1309,7 @@
       "messageActions": {
         "copy": "复制",
         "retryOnce": "再试一次",
-        "generatePpt": "生成PPT",
+        "generatePpt": "生成课件",
         "generateQuiz": "生成习题",
         "generateFile": "生成文件",
         "stopped": "(已停止)",

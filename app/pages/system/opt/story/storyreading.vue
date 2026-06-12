@@ -6,7 +6,7 @@
 import StoryReadingPage from "~/components/story/StoryReadingPage.vue";
 
 definePageMeta({
-  layout: false,
+  layout: "sidebar",
 });
 
 const route = useRoute();

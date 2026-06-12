@@ -77,7 +77,12 @@
 
               <div class="aiwenda-message__body">
                 <div class="aiwenda-message__bubble">
-                  <p>{{ message.content }}</p>
+                  <div
+                    v-if="message.role === 'assistant'"
+                    class="aiwenda-message__markdown"
+                    v-html="renderAiwendaMarkdown(message.content)"
+                  ></div>
+                  <p v-else>{{ message.content }}</p>
                   <div v-if="message.fileName" class="aiwenda-message__file">
                     <span class="material-symbols-outlined">description</span>
                     <span>{{ message.fileName }}</span>
@@ -465,6 +470,174 @@ const showPromptDialog = (
   options: Record<string, unknown> = {},
 ) => ElMessageBox.prompt(message, title, { ...options, zIndex: AIWENDA_MESSAGE_Z_INDEX });
 
+const escapeAiwendaMarkdownHtml = (value: string) =>
+  String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const renderAiwendaInlineMarkdown = (value: string) =>
+  escapeAiwendaMarkdownHtml(value)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+const normalizeAiwendaHeadingContent = (value: string) =>
+  String(value || "")
+    .trim()
+    .replace(/^(?:[#＃]\s*)+/, "")
+    .trim();
+
+const normalizeAiwendaMarkdownSource = (value: string) => {
+  const lines = String(value || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/[\u200b-\u200d\u2060\ufeff]/g, "")
+    .split("\n");
+  const result: string[] = [];
+  let inCodeFence = false;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const trimmedLine = line.trim();
+    if (trimmedLine.startsWith("```")) {
+      inCodeFence = !inCodeFence;
+      result.push(line);
+      continue;
+    }
+
+    if (inCodeFence) {
+      result.push(line);
+      continue;
+    }
+
+    const headingOnlyMatch = line.match(/^(\s*)\\?([#＃]{1,6})\s*$/u);
+    const nextLine = lines[index + 1] || "";
+    const nextHeadingContent = normalizeAiwendaHeadingContent(nextLine);
+    if (headingOnlyMatch?.[2] && nextHeadingContent && !nextLine.trim().startsWith("```")) {
+      result.push(`${headingOnlyMatch[1]}${headingOnlyMatch[2].replace(/＃/g, "#")} ${nextHeadingContent}`);
+      index += 1;
+      continue;
+    }
+
+    const headingMatch = line.match(/^(\s*)\\?([#＃]{1,6})\s*(.+?)\s*$/u);
+    const headingContent = normalizeAiwendaHeadingContent(headingMatch?.[3] || "");
+    if (headingMatch?.[2] && headingContent) {
+      result.push(`${headingMatch[1]}${headingMatch[2].replace(/＃/g, "#")} ${headingContent}`);
+      continue;
+    }
+
+    result.push(line);
+  }
+
+  return result.join("\n");
+};
+
+const renderAiwendaTable = (rows: string[][]) => {
+  if (!rows.length) return "";
+  const [head, ...body] = rows;
+  const headHtml = head
+    .map((cell) => `<th>${renderAiwendaInlineMarkdown(cell.trim())}</th>`)
+    .join("");
+  const bodyHtml = body
+    .map(
+      (row) =>
+        `<tr>${row
+          .map((cell) => `<td>${renderAiwendaInlineMarkdown(cell.trim())}</td>`)
+          .join("")}</tr>`,
+    )
+    .join("");
+  return `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+};
+
+const parseAiwendaTableRow = (line: string) => {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) return null;
+  return trimmed
+    .slice(1, -1)
+    .split("|")
+    .map((cell) => cell.trim());
+};
+
+const isAiwendaTableDivider = (line: string) =>
+  /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
+
+const renderAiwendaMarkdown = (value: string) => {
+  const source = normalizeAiwendaMarkdownSource(value);
+  if (!source.trim()) return "";
+
+  const htmlParts: string[] = [];
+  const lines = source.split("\n");
+  let listItems: string[] = [];
+  let tableRows: string[][] = [];
+
+  const flushList = () => {
+    if (!listItems.length) return;
+    htmlParts.push(`<ul>${listItems.map((item) => `<li>${renderAiwendaInlineMarkdown(item)}</li>`).join("")}</ul>`);
+    listItems = [];
+  };
+
+  const flushTable = () => {
+    if (!tableRows.length) return;
+    htmlParts.push(renderAiwendaTable(tableRows));
+    tableRows = [];
+  };
+
+  lines.forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      flushList();
+      flushTable();
+      return;
+    }
+
+    if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      flushList();
+      flushTable();
+      htmlParts.push('<hr class="aiwenda-message__divider" />');
+      return;
+    }
+
+    if (isAiwendaTableDivider(trimmed)) {
+      return;
+    }
+
+    const tableRow = parseAiwendaTableRow(trimmed);
+    if (tableRow) {
+      flushList();
+      tableRows.push(tableRow);
+      return;
+    }
+
+    flushTable();
+
+    const headingMatch = trimmed.match(/^\\?([#＃]{1,6})\s*(.+)$/u);
+    if (headingMatch) {
+      flushList();
+      const level = Math.min(headingMatch[1].replace(/＃/g, "#").length, 6);
+      const content = normalizeAiwendaHeadingContent(headingMatch[2]);
+      if (content) {
+        htmlParts.push(`<h${level}>${renderAiwendaInlineMarkdown(content)}</h${level}>`);
+      }
+      return;
+    }
+
+    const listMatch = trimmed.match(/^[-*]\s+(.+)$/);
+    if (listMatch?.[1]) {
+      listItems.push(listMatch[1]);
+      return;
+    }
+
+    flushList();
+    htmlParts.push(`<p>${renderAiwendaInlineMarkdown(trimmed)}</p>`);
+  });
+
+  flushList();
+  flushTable();
+  return htmlParts.join("");
+};
+
 const props = withDefaults(
   defineProps<{
     embedded?: boolean;
@@ -538,6 +711,7 @@ type AiwendaChatMessage = {
   pending?: boolean;
   stopped?: boolean;
   fileName?: string;
+  suggestions?: string[];
 };
 
 const roleIconList = ["chat", "school", "person_raised_hand", "groups"];
@@ -894,11 +1068,69 @@ const resolveOptQaSessionId = (payload: unknown): string => {
 const enableThinking = ref(false);
 const suggestedQuestions = ref<string[]>([]);
 
-const defaultSuggestions = [
-  t("aiwenda.defaultSuggestion1"),
-  t("aiwenda.defaultSuggestion2"),
-  t("aiwenda.defaultSuggestion3"),
-];
+const normalizeSuggestedQuestionList = (value: unknown): string[] => {
+  const list = Array.isArray(value) ? value : value ? [value] : [];
+  return list
+    .map((item) => {
+      if (typeof item === "string") {
+        return item.trim();
+      }
+      if (!item || typeof item !== "object") {
+        return "";
+      }
+      const row = item as Record<string, unknown>;
+      return String(
+        row.question ||
+          row.title ||
+          row.content ||
+          row.text ||
+          row.name ||
+          "",
+      ).trim();
+    })
+    .filter(Boolean);
+};
+
+const extractOptQaSuggestions = (payload: unknown, depth = 0): string[] => {
+  if (!payload || depth > 6) return [];
+  if (Array.isArray(payload)) {
+    for (let index = payload.length - 1; index >= 0; index -= 1) {
+      const resolved = extractOptQaSuggestions(payload[index], depth + 1);
+      if (resolved.length) {
+        return resolved;
+      }
+    }
+    return normalizeSuggestedQuestionList(payload);
+  }
+  if (typeof payload !== "object") return [];
+
+  const row = payload as Record<string, unknown>;
+  const directKeys = [
+    "suggestions",
+    "suggestedQuestions",
+    "followUps",
+    "followUpQuestions",
+    "recommendQuestions",
+    "questions",
+  ];
+
+  for (const key of directKeys) {
+    const resolved = normalizeSuggestedQuestionList(row[key]);
+    if (resolved.length) {
+      return resolved;
+    }
+  }
+
+  const nestedKeys = ["data", "result", "payload", "output", "message", "chunks"];
+  for (const key of nestedKeys) {
+    const resolved = extractOptQaSuggestions(row[key], depth + 1);
+    if (resolved.length) {
+      return resolved;
+    }
+  }
+
+  return [];
+};
 
 const chatMessages = ref<AiwendaChatMessage[]>([]);
 
@@ -983,8 +1215,10 @@ const handleSendMessage = async () => {
     if (resolvedText) {
       assistantMessage.content = resolvedText;
     }
+    const resolvedSuggestions = extractOptQaSuggestions(response);
+    assistantMessage.suggestions = resolvedSuggestions;
     assistantMessage.pending = false;
-    suggestedQuestions.value = defaultSuggestions;
+    suggestedQuestions.value = resolvedSuggestions;
   } catch (error: unknown) {
     assistantMessage.pending = false;
     const isAbort = error instanceof DOMException && error.name === "AbortError";
@@ -1182,8 +1416,16 @@ const handleHistoryClick = async (card: HistoryCard) => {
         role: String(m.role || "user") as "assistant" | "user",
         content: String(m.content || m.message || ""),
         time: String(m.time || m.createTime || ""),
+        suggestions: extractOptQaSuggestions(m),
       }));
-    suggestedQuestions.value = chatMessages.value.length ? defaultSuggestions : [];
+    const detailSuggestions = extractOptQaSuggestions(detail);
+    const latestAssistantSuggestions = [...chatMessages.value]
+      .reverse()
+      .find((message) => message.role === "assistant" && message.suggestions?.length)
+      ?.suggestions;
+    suggestedQuestions.value = detailSuggestions.length
+      ? detailSuggestions
+      : latestAssistantSuggestions || [];
     historyCards.value.forEach((c) => { c.active = c.id === card.id; });
     await scrollChatToBottom();
   } catch (error: any) {

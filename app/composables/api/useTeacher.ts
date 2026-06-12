@@ -265,21 +265,29 @@ export const useTeacher = () => {
   };
 
   //导出学生信息（文件流下载）
-  const exportStudentInfo = async (filename: string = "学生账号信息.xlsx") => {
+  const exportStudentInfo = async (
+    filename: string = "学生账号信息.xlsx",
+    params: { classId?: string } = {},
+  ) => {
     try {
       const config = useRuntimeConfig();
       const token = http.getToken();
+      const requestOptions: RequestInit = {
+        method: "POST",
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+          "Content-Type": "application/json",
+          "Content-Language": getCurrentContentLanguage(),
+        },
+      };
+
+      if (params.classId) {
+        requestOptions.body = JSON.stringify(params);
+      }
 
       const response = await fetch(
         `${config.public.apiBaseUrl}/system/student/export`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: token ? `Bearer ${token}` : "",
-            "Content-Type": "application/json",
-            "Content-Language": getCurrentContentLanguage(),
-          },
-        },
+        requestOptions,
       );
 
       if (!response.ok) {

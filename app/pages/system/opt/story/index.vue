@@ -6,7 +6,7 @@
 import StoryCreatorPage from "~/components/story/StoryCreatorPage.vue";
 
 definePageMeta({
-  layout: false,
+  layout: "sidebar",
 });
 
 const route = useRoute();

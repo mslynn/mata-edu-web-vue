@@ -360,7 +360,7 @@
       "messageActions": {
         "copy": "Copy",
         "retryOnce": "Try Again",
-        "generatePpt": "Generate PPT",
+        "generatePpt": "Generate Courseware",
         "generateQuiz": "Generate Quiz",
         "generateFile": "Generate File",
         "stopped": "(Stopped)",

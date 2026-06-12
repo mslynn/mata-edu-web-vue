@@ -3135,7 +3135,7 @@ const handleExport = async () => {
     const gradeName = selectedClass.value?.gradeName || "";
     const className = selectedClass.value?.name || "";
     const filename = `${gradeName}${className}学生账号信息.xlsx`;
-    await exportStudentInfo(filename);
+    await exportStudentInfo(filename, { classId: selectedClass.value.id });
     ElMessage.success(t("common.exportSuccess"));
   } catch (error) {
     console.error("导出失败:", error);

@@ -593,12 +593,7 @@ onBeforeUnmount(() => {
 .district-card__art-mask {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0) 35%,
-    rgba(255, 255, 255, 0.8) 78%,
-    #ffffff 100%
-  );
+  background: transparent;
   pointer-events: none;
 }
 

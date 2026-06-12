@@ -262,11 +262,19 @@ const sidebarGlyphWhitelist = new Set([
 ]);
 
 const normalizeSidebarPath = (label: string, path: string) => {
-  if (label.includes("AI实践中心")) {
+  if (
+    path.startsWith("/system/opt") ||
+    label.includes("AI实践中心") ||
+    label.includes("AI Practice")
+  ) {
     return "/system/opt";
   }
 
-  if (label.includes("AI助手") || label.includes("AI 助手")) {
+  if (
+    label.includes("AI助手") ||
+    label.includes("AI 助手") ||
+    label.includes("AI Assistant")
+  ) {
     return "/system/ai";
   }
 
@@ -274,6 +282,9 @@ const normalizeSidebarPath = (label: string, path: string) => {
 };
 
 const resolveSidebarIcon = (label: string, path: string) => {
+  if (path.startsWith("/system/opt")) {
+    return "psychology";
+  }
   if (label.includes("AI助手") || label.includes("AI 助手")) {
     return "smart_toy";
   }
