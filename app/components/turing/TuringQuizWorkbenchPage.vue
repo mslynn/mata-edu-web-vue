@@ -627,8 +627,8 @@ onBeforeUnmount(() => {
 }
 
 .turing-quiz-workbench--embedded {
-  height: 100%;
-  min-height: 0;
+  height: auto;
+  min-height: 100%;
   overflow-y: auto;
   padding-right: 6px;
 }

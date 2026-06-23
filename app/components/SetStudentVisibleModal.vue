@@ -46,12 +46,12 @@
                 <svg class="expand-icon" :class="{ expanded: expandedGroups[group.resourceName] }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
-                <span>{{ group.resourceName }} ({{ group.resourceList?.length || 0 }})</span>
+                <span>{{ group.resourceName }} ({{ getAvailableItems(group).length }})</span>
               </div>
               
               <div v-if="expandedGroups[group.resourceName]" class="tree-items">
                 <div 
-                  v-for="item in getFilteredItems(group)" 
+                  v-for="item in getAvailableItems(group)" 
                   :key="item.resourceId" 
                   class="tree-item"
                   :class="{ selected: isSelected(item.resourceId) }"
@@ -150,7 +150,7 @@ const emit = defineEmits<{
   (e: 'confirm', resourceIds: string[]): void
 }>()
 
-const { getVisibleResourceList, setChapterResourceVisibleStudent } = cursorAdmin()
+const { getVisibleResourceList, getVisibleResourceIds, setChapterResourceVisibleStudent } = cursorAdmin()
 
 const searchKeyword = ref('')
 const loading = ref(false)
@@ -198,6 +198,7 @@ const allItems = computed(() => {
     group.resourceList?.forEach(item => {
       items.push({
         ...item,
+        resourceId: String(item.resourceId),
         groupName: group.resourceName
       })
     })
@@ -207,30 +208,27 @@ const allItems = computed(() => {
 
 // 当前选中的资源列表
 const selectedItems = computed(() => {
-  return allItems.value.filter(i => selectedResourceIds.value.includes(i.resourceId))
+  return allItems.value.filter(i => selectedResourceIds.value.includes(String(i.resourceId)))
 })
+
+const getAvailableItems = (group: ResourceGroup) => {
+  const keyword = searchKeyword.value.trim().toLowerCase()
+  return (group.resourceList || []).filter(item => {
+    const resourceId = String(item.resourceId || '')
+    if (!resourceId || selectedResourceIds.value.includes(resourceId)) {
+      return false
+    }
+    if (!keyword) {
+      return true
+    }
+    return item.fileName.toLowerCase().includes(keyword)
+  })
+}
 
 // 根据搜索关键词过滤资源组
 const filteredResourceGroups = computed(() => {
-  const keyword = searchKeyword.value.trim().toLowerCase()
-  if (!keyword) return resourceGroups.value
-  
-  return resourceGroups.value.filter(group => {
-    return group.resourceList?.some(item => 
-      item.fileName.toLowerCase().includes(keyword)
-    )
-  })
+  return resourceGroups.value.filter(group => getAvailableItems(group).length > 0)
 })
-
-// 获取过滤后的资源项
-const getFilteredItems = (group: ResourceGroup) => {
-  const keyword = searchKeyword.value.trim().toLowerCase()
-  if (!keyword) return group.resourceList || []
-  
-  return (group.resourceList || []).filter(item => 
-    item.fileName.toLowerCase().includes(keyword)
-  )
-}
 
 const getIconClass = (type: string) => {
   return {
@@ -264,18 +262,20 @@ const toggleGroup = (groupName: string) => {
 
 // 切换选中状态（点击可勾选/取消勾选）
 const toggleItem = (item: ResourceItem) => {
-  const index = selectedResourceIds.value.indexOf(item.resourceId)
+  const resourceId = String(item.resourceId)
+  const index = selectedResourceIds.value.indexOf(resourceId)
   if (index > -1) {
     // 已选中，取消勾选
     selectedResourceIds.value.splice(index, 1)
   } else {
     // 未选中，添加勾选
-    selectedResourceIds.value.push(item.resourceId)
+    selectedResourceIds.value.push(resourceId)
   }
 }
 
 const removeItem = (item: ResourceItem & { groupName: string }) => {
-  const index = selectedResourceIds.value.indexOf(item.resourceId)
+  const resourceId = String(item.resourceId)
+  const index = selectedResourceIds.value.indexOf(resourceId)
   if (index > -1) {
     selectedResourceIds.value.splice(index, 1)
   }
@@ -283,7 +283,7 @@ const removeItem = (item: ResourceItem & { groupName: string }) => {
 
 // 判断资源是否已选中
 const isSelected = (resourceId: string) => {
-  return selectedResourceIds.value.includes(resourceId)
+  return selectedResourceIds.value.includes(String(resourceId))
 }
 
 const getDefaultVisibleIds = (groups: ResourceGroup[]) => {
@@ -291,11 +291,35 @@ const getDefaultVisibleIds = (groups: ResourceGroup[]) => {
   groups.forEach(group => {
     group.resourceList?.forEach(item => {
       if (Number(item.isVisible) === 1 && item.resourceId) {
-        ids.push(item.resourceId)
+        ids.push(String(item.resourceId))
       }
     })
   })
   return ids
+}
+
+const normalizeVisibleResourceIds = (data: any): string[] => {
+  if (Array.isArray(data)) {
+    return data
+      .map((item) => {
+        if (typeof item === 'string' || typeof item === 'number') {
+          return String(item)
+        }
+        if (item && typeof item === 'object') {
+          return String(item.resourceId || item.id || '')
+        }
+        return ''
+      })
+      .filter(Boolean)
+  }
+
+  if (data && typeof data === 'object') {
+    const candidates =
+      data.visibleResourceIds || data.resourceIds || data.ids || data.list || data.rows || []
+    return normalizeVisibleResourceIds(candidates)
+  }
+
+  return []
 }
 
 // 加载资源数据
@@ -304,18 +328,28 @@ const loadResources = async () => {
   
   loading.value = true
   try {
-    // 不传 resourceType，获取所有类型的资源，并直接使用返回项里的 isVisible 初始化默认勾选
-    const data = await getVisibleResourceList(props.chapterId)
-    resourceGroups.value = data || []
-    const visibleIds = getDefaultVisibleIds(resourceGroups.value)
-    
+    const [listData, visibleIdsData] = await Promise.all([
+      getVisibleResourceList(props.chapterId),
+      getVisibleResourceIds({ chapterId: props.chapterId })
+    ])
+
+    resourceGroups.value = listData || []
+    const fallbackVisibleIds = getDefaultVisibleIds(resourceGroups.value)
+    const visibleIds = normalizeVisibleResourceIds(visibleIdsData)
+    const availableIdSet = new Set(
+      resourceGroups.value.flatMap(group =>
+        (group.resourceList || []).map(item => String(item.resourceId || ''))
+      ).filter(Boolean)
+    )
+     
     // 默认展开所有分组
     resourceGroups.value.forEach(group => {
       expandedGroups[group.resourceName] = true
     })
-    
-    // 根据 visibleResourceIds 初始化已选状态（默认勾选）
-    selectedResourceIds.value = [...visibleIds]
+     
+    // 优先使用 visible ids 接口回填，接口缺失时回退到列表里的 isVisible
+    selectedResourceIds.value = [...new Set((visibleIds.length > 0 ? visibleIds : fallbackVisibleIds))]
+      .filter(id => availableIdSet.has(id))
   } catch (error) {
     console.error('加载资源失败:', error)
     ElMessage.error('加载资源失败')

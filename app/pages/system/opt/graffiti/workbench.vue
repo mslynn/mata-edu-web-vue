@@ -168,7 +168,9 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const embedded = computed(() => props.embedded);
 const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
-usePracticePageLayout(() => isStudentView.value);
+if (!embedded.value) {
+  usePracticePageLayout(() => isStudentView.value);
+}
 const workbenchPageRef = ref<HTMLElement | null>(null);
 const canvasBoardRef = ref<HTMLDivElement | null>(null);
 const workbenchLayoutWidth = ref(1360);

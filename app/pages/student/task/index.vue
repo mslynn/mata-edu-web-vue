@@ -277,10 +277,28 @@
 
                 <template v-else-if="isSelectedTaskSubmitted">
                   <div class="submitted-task-view">
-                    <h2 class="submitted-task-title">查看任务</h2>
-                    <p class="submitted-task-desc">
-                      请提交已完成的任务，支持提交工程文件、视频、图片
-                    </p>
+                    <div class="submitted-task-topbar">
+                      <div class="submitted-task-topbar__main">
+                        <h2 class="submitted-task-title">查看任务</h2>
+                        <p class="submitted-task-desc">
+                          请提交已完成的任务，支持提交工程文件、视频、图片
+                        </p>
+                      </div>
+                      <div
+                        v-if="showFreeCodingTeacherFeedback"
+                        class="submitted-task-feedback"
+                      >
+                        <div class="submitted-task-feedback__header">
+                          <span class="submitted-task-feedback__label">老师点评</span>
+                          <span class="submitted-task-feedback__score">{{
+                            freeCodingTeacherScoreText
+                          }}</span>
+                        </div>
+                        <div class="submitted-task-feedback__comment">
+                          {{ freeCodingTeacherCommentText }}
+                        </div>
+                      </div>
+                    </div>
 
                     <div class="submitted-task-tabs">
                       <button
@@ -1359,6 +1377,10 @@ const isAiPracticeTask = computed(() => {
   return Number(selectedTask.value?.resourceCategory ?? -1) === 10;
 });
 
+const isFreeCodingTask = computed(() => {
+  return Number(selectedTask.value?.resourceCategory ?? -1) === 12;
+});
+
 const isSelectedTaskSubmitted = computed(() => {
   return Number(selectedTask.value?.status ?? 0) === 1;
 });
@@ -1419,6 +1441,54 @@ const selectedTaskScoreStar = computed(() => {
   }
 
   return scoreToStars(raw?.score, raw?.totalScore);
+});
+
+const normalizeTeacherScore = (value: unknown) => {
+  const score = Number(value);
+  if (!Number.isFinite(score) || score < 0) {
+    return null;
+  }
+  return score;
+};
+
+const freeCodingTeacherScore = computed(() => {
+  if (!isFreeCodingTask.value || !isSelectedTaskSubmitted.value) {
+    return null;
+  }
+  const raw = selectedTask.value?.raw || {};
+  return normalizeTeacherScore(raw?.score ?? raw?.teacherScore ?? raw?.taskScore);
+});
+
+const freeCodingTeacherScoreText = computed(() => {
+  const score = freeCodingTeacherScore.value;
+  if (score === null) {
+    return "待评分";
+  }
+  const totalScore = normalizeTeacherScore(
+    selectedTask.value?.raw?.totalScore ?? selectedTask.value?.raw?.scoreTotal
+  );
+  if (totalScore !== null && totalScore > 0) {
+    return `${Number(score.toFixed(1))}/${Number(totalScore.toFixed(1))}`;
+  }
+  return `${Number(score.toFixed(1))}分`;
+});
+
+const freeCodingTeacherCommentText = computed(() => {
+  if (!isFreeCodingTask.value || !isSelectedTaskSubmitted.value) {
+    return "";
+  }
+  return (
+    firstNonEmptyString(
+      selectedTask.value?.raw?.comment,
+      selectedTask.value?.raw?.teacherComment,
+      selectedTask.value?.raw?.remark,
+      selectedTask.value?.raw?.evaluateComment
+    ) || "老师暂未填写评语"
+  );
+});
+
+const showFreeCodingTeacherFeedback = computed(() => {
+  return isFreeCodingTask.value && isSelectedTaskSubmitted.value;
 });
 
 const firstNonEmptyString = (...values: any[]) => {
@@ -3907,6 +3977,11 @@ const loadTaskList = async (chapterId: string) => {
     if (!hasSelected) {
       resetTaskSelection();
     }
+
+    const selectedCategory = Number(selectedTask.value?.resourceCategory ?? -1);
+    if (selectedCategory === 7 || selectedCategory === 12) {
+      await refreshSelectedTaskDetail(selectedTaskId.value);
+    }
   } catch (error: any) {
     console.error("获取学生任务列表失败", error);
     taskGroups.value = [];
@@ -4858,8 +4933,22 @@ watch(
   color: #12305a;
 }
 
+.submitted-task-topbar {
+  width: min(100%, 920px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.submitted-task-topbar__main {
+  flex: 1;
+  min-width: 0;
+}
+
 .submitted-task-title {
-  margin: 8px 0 30px;
+  margin: 8px 0 18px;
   font-size: 18px;
   font-weight: 600;
   line-height: 1;
@@ -4867,11 +4956,55 @@ watch(
 }
 
 .submitted-task-desc {
-  margin: 0 0 22px;
+  margin: 0;
   font-size: 14px;
   line-height: 1.9;
   color: #12305a;
-  text-align: center;
+  text-align: left;
+}
+
+.submitted-task-feedback {
+  width: 280px;
+  flex-shrink: 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 91, 194, 0.12);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.submitted-task-feedback__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.submitted-task-feedback__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.submitted-task-feedback__score {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(0, 91, 194, 0.08);
+  color: #005bc2;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.submitted-task-feedback__comment {
+  min-height: 66px;
+  color: #1f2937;
+  font-size: 13px;
+  line-height: 1.8;
+  word-break: break-word;
 }
 
 .submitted-task-tabs {
@@ -6244,6 +6377,25 @@ watch(
     margin-top: 14px;
     margin-bottom: 12px;
     font-size: 14px;
+  }
+
+  .submitted-task-topbar {
+    width: 100%;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .submitted-task-topbar__main {
+    width: 100%;
+  }
+
+  .submitted-task-desc {
+    text-align: center;
+  }
+
+  .submitted-task-feedback {
+    width: 100%;
   }
 
   .submitted-task-tabs {

@@ -281,21 +281,20 @@
           </div>
         </div>
         <div v-else-if="embeddedAiEditorVisible" class="embedded-editor-wrapper">
-          <div class="embedded-editor-header">
-            <div class="embedded-editor-meta">
-              <span class="embedded-editor-title">{{ selectedResource.fileName || 'AI实践资源' }}</span>
-              <span class="embedded-editor-desc">
-                {{ embeddedAiEditorHasExistingFile ? '编辑训练模型' : '新建训练模型' }}
-              </span>
-            </div>
-            <button class="embedded-editor-close" @click="closePrepareAiEditor">退出编辑</button>
-          </div>
           <div class="embedded-editor-body">
             <div v-if="embeddedAiEditorLoading" class="embedded-editor-loading">
               <div class="spinner"></div>
               <span>{{ t('common.loading') }}</span>
             </div>
+            <component
+              :is="currentPrepareAiWorkbenchComponent"
+              :key="`${selectedResource?.resourceId || ''}-${currentPrepareAiResourceType}`"
+              v-bind="currentPrepareAiWorkbenchProps"
+              v-else-if="currentPrepareAiWorkbenchComponent"
+              class="embedded-ai-workbench"
+            />
             <iframe
+              v-else
               ref="prepareAiIframeRef"
               :src="embeddedAiEditorUrl"
               class="embedded-editor-iframe"
@@ -468,6 +467,20 @@ import { cursorAdmin } from '~/composables/api/curosr'
 import { aiAdmin } from '~/composables/api/ai'
 import { taskmanagementcenterApi } from '~/composables/api/taskmanagement'
 import { useIframeFileBridge } from '~/composables/useIframeFileBridge'
+import AiFaceTaskWorkbench from '~/components/ai/AiFaceTaskWorkbench.vue'
+import AiGraffitiTaskWorkbench from '~/components/ai/AiGraffitiTaskWorkbench.vue'
+import AiHandwrittenTaskWorkbench from '~/components/ai/AiHandwrittenTaskWorkbench.vue'
+import AiImageTaskWorkbench from '~/components/ai/AiImageTaskWorkbench.vue'
+import AiMoodTaskWorkbench from '~/components/ai/AiMoodTaskWorkbench.vue'
+import AiQaTaskWorkbench from '~/components/ai/AiQaTaskWorkbench.vue'
+import AiSongTaskWorkbench from '~/components/ai/AiSongTaskWorkbench.vue'
+import AiStoryTaskWorkbench from '~/components/ai/AiStoryTaskWorkbench.vue'
+import AiTtsTaskWorkbench from '~/components/ai/AiTtsTaskWorkbench.vue'
+import ObjectRecognitionExperiencePage from '~/pages/system/ai/material/experience.vue'
+import HandExperiencePage from '~/pages/system/opt/hand/experience.vue'
+import PoseExperiencePage from '~/pages/system/opt/pose/experience.vue'
+import AsrSpeechPage from '~/pages/system/opt/asr/speech.vue'
+import TuringTestPage from '~/pages/system/opt/turing/test.vue'
 import '~/assets/css/prepare.css'
 
 definePageMeta({ layout: 'blank' })
@@ -878,9 +891,84 @@ const PREPARE_AI_TYPE_MAP: Record<string, { toolKey: string; label: string; type
   gesture_cls: { toolKey: 'gestureClassModel', label: '手势分类模型', type: 2 },
 }
 
+const PREPARE_AI_WORKBENCH_COMPONENT_MAP: Record<string, any> = {
+  ai_draw: AiImageTaskWorkbench,
+  ai_qa: AiQaTaskWorkbench,
+  intelligent_qa: AiQaTaskWorkbench,
+  ai_story: AiStoryTaskWorkbench,
+  ai_song: AiSongTaskWorkbench,
+  face_rec: AiFaceTaskWorkbench,
+  image_rec: ObjectRecognitionExperiencePage,
+  handwritten_digit_rec: AiHandwrittenTaskWorkbench,
+  doodle_rec: AiGraffitiTaskWorkbench,
+  speech_synthesis: AiTtsTaskWorkbench,
+  speech_transcription: AsrSpeechPage,
+  pose_rec: PoseExperiencePage,
+  gesture_rec: HandExperiencePage,
+  emotion_rec_feedback: AiMoodTaskWorkbench,
+  turing_test: TuringTestPage,
+}
+
+const PREPARE_AI_TYPE_ALIAS_MAP: Record<string, string> = {
+  image: 'image_cls',
+  audio: 'audio_cls',
+  voice: 'audio_cls',
+  pose: 'pose_cls',
+  gesture: 'gesture_cls',
+  hand: 'gesture_cls',
+  face: 'face_rec',
+}
+
+const inferPrepareAiTypeFromText = (item?: ResourceItem | null) => {
+  const textSource = [item?.fileName, item?.resourceName, item?.fileTypeName]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+
+  if (
+    textSource.includes('ai画图') ||
+    textSource.includes('智能生图') ||
+    textSource.includes('ai智能生图')
+  ) {
+    return 'ai_draw'
+  }
+  if (textSource.includes('ai问答') || textSource.includes('智能问答')) return 'ai_qa'
+  if (textSource.includes('ai讲故事') || textSource.includes('故事')) return 'ai_story'
+  if (textSource.includes('ai歌曲') || textSource.includes('歌曲创作')) return 'ai_song'
+  if (textSource.includes('人脸识别')) return 'face_rec'
+  if (textSource.includes('物品识别')) return 'image_rec'
+  if (textSource.includes('手写数字识别')) return 'handwritten_digit_rec'
+  if (textSource.includes('涂鸦识别')) return 'doodle_rec'
+  if (textSource.includes('语音合成')) return 'speech_synthesis'
+  if (textSource.includes('语音转写')) return 'speech_transcription'
+  if (textSource.includes('姿态识别')) return 'pose_rec'
+  if (textSource.includes('手势识别')) return 'gesture_rec'
+  if (textSource.includes('情绪识别')) return 'emotion_rec_feedback'
+  if (textSource.includes('图灵测试')) return 'turing_test'
+  if (textSource.includes('图像分类')) return 'image_cls'
+  if (textSource.includes('语音分类')) return 'audio_cls'
+  if (textSource.includes('姿态分类')) return 'pose_cls'
+  if (textSource.includes('手势分类')) return 'gesture_cls'
+
+  return ''
+}
+
+const getPrepareAiResourceType = (item?: ResourceItem | null) => {
+  const rawFileType = String(item?.fileType || '').trim().toLowerCase()
+  if (PREPARE_AI_TYPE_MAP[rawFileType] || PREPARE_AI_WORKBENCH_COMPONENT_MAP[rawFileType]) {
+    return rawFileType
+  }
+
+  const aliasType = PREPARE_AI_TYPE_ALIAS_MAP[rawFileType]
+  if (aliasType) {
+    return aliasType
+  }
+
+  return inferPrepareAiTypeFromText(item)
+}
+
 const isPrepareAiResource = (item?: ResourceItem | null) => {
-  const fileType = String(item?.fileType || '').trim().toLowerCase()
-  return ['image_cls', 'audio_cls', 'pose_cls', 'gesture_cls'].includes(fileType)
+  return Boolean(getPrepareAiResourceType(item))
 }
 
 const isPrepareExerciseResource = (item?: ResourceItem | null) => {
@@ -1272,10 +1360,34 @@ const closePrepareAiEditor = () => {
   savingPrepareAiResource.value = false
 }
 
+const currentPrepareAiResourceType = computed(() => getPrepareAiResourceType(currentPrepareAiResource.value))
+const currentPrepareAiWorkbenchComponent = computed(
+  () => PREPARE_AI_WORKBENCH_COMPONENT_MAP[currentPrepareAiResourceType.value] || null
+)
+const currentPrepareAiWorkbenchProps = computed(() => {
+  if (
+    ["ai_draw", "ai_qa", "intelligent_qa", "turing_test", "speech_transcription"].includes(
+      currentPrepareAiResourceType.value
+    )
+  ) {
+    return {
+      embedded: true,
+    }
+  }
+
+  if (currentPrepareAiResourceType.value === "gesture_rec") {
+    return {
+      embedded: true,
+    }
+  }
+
+  return {}
+})
+
 const openPrepareAiEditor = async (item: ResourceItem) => {
-  const fileType = String(item.fileType || '').trim().toLowerCase()
-  if (!PREPARE_AI_TYPE_MAP[fileType]) {
-    ElMessage.warning('当前资源类型不支持训练模型编辑')
+  const fileType = getPrepareAiResourceType(item)
+  if (!fileType) {
+    ElMessage.warning('当前资源类型暂不支持预览')
     return
   }
 
@@ -1285,6 +1397,15 @@ const openPrepareAiEditor = async (item: ResourceItem) => {
     embeddedAiEditorLoading.value = true
     embeddedAiEditorUrl.value = ''
     embeddedAiEditorFile.value = null
+
+    if (PREPARE_AI_WORKBENCH_COMPONENT_MAP[fileType]) {
+      embeddedAiEditorLoading.value = false
+      return
+    }
+
+    if (!PREPARE_AI_TYPE_MAP[fileType]) {
+      throw new Error('当前资源类型暂不支持预览')
+    }
 
     if (item.resourceUrl) {
       embeddedAiEditorFile.value = await downloadPrepareAiFile(item)
@@ -1659,7 +1780,7 @@ const selectResource = async (item: ResourceItem) => {
   selectedResource.value = item
   previewLoading.value = true
   const fileType = isPrepareAiResource(item)
-    ? String(item.fileType || '').trim().toLowerCase()
+    ? getPrepareAiResourceType(item)
     : getFileType(item.fileName)
   console.log(fileType, '类型')
   try {
@@ -2005,19 +2126,38 @@ const selectResource = async (item: ResourceItem) => {
 }
 
 .prepare-page .resource-item-wrapper:has(.resource-item.active) {
-  background: rgba(0, 91, 194, 0.08);
-  border-color: rgba(0, 91, 194, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(0, 91, 194, 0.06);
+  background: linear-gradient(180deg, rgba(0, 91, 194, 0.12) 0%, rgba(75, 142, 255, 0.08) 100%);
+  border-color: rgba(0, 91, 194, 0.28);
+  box-shadow:
+    inset 4px 0 0 #005bc2,
+    0 10px 24px rgba(0, 91, 194, 0.08);
 }
 
 .prepare-page .resource-item {
+  position: relative;
   gap: 10px;
   padding: 14px 14px 12px;
+  border-radius: 18px;
 }
 
 .prepare-page .resource-item:hover,
 .prepare-page .resource-item.active {
   background: transparent;
+}
+
+.prepare-page .resource-item.active {
+  color: #0f3f75;
+}
+
+.prepare-page .resource-item.active::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #005bc2 0%, #4b8eff 100%);
 }
 
 .prepare-page .item-info {
@@ -2027,6 +2167,15 @@ const selectResource = async (item: ResourceItem) => {
 .prepare-page .item-name {
   color: #243444;
   font-weight: 500;
+}
+
+.prepare-page .resource-item.active .item-name {
+  color: #005bc2;
+  font-weight: 700;
+}
+
+.prepare-page .resource-item.active .item-icon-img {
+  filter: drop-shadow(0 4px 10px rgba(0, 91, 194, 0.16));
 }
 
 .prepare-page .item-download,
@@ -2112,6 +2261,12 @@ const selectResource = async (item: ResourceItem) => {
 .prepare-page .ucd-preview-card {
   border: 1px solid #e4ebf5;
   box-shadow: 0 14px 28px rgba(18, 52, 88, 0.06);
+}
+
+.prepare-page .embedded-ai-workbench {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .prepare-page .embedded-editor-close,

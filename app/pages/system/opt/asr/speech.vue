@@ -1,7 +1,7 @@
 <template>
-  <div class="asr-speech-page">
+  <div class="asr-speech-page" :class="{ 'asr-speech-page--embedded': embedded }">
     <div class="asr-speech-shell">
-      <div v-if="isStudentView" class="asr-speech-student-topbar">
+      <div v-if="!embedded && isStudentView" class="asr-speech-student-topbar">
         <button type="button" class="asr-speech-student-back" @click="goBackToIntro">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
@@ -16,7 +16,7 @@
         </button>
       </div>
 
-      <nav v-else class="asr-speech-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
+      <nav v-else-if="!embedded" class="asr-speech-breadcrumb" :aria-label="t('asrDemo.breadcrumbAria')">
         <button
           type="button"
           class="asr-speech-breadcrumb__link"
@@ -244,10 +244,24 @@ import { ElMessage } from "element-plus";
 import { createModel } from "vosk-browser";
 import type { KaldiRecognizer, Model } from "vosk-browser";
 
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    studentView?: boolean;
+  }>(),
+  {
+    embedded: false,
+    studentView: false,
+  }
+);
+
 const { t } = useI18n();
 const route = useRoute();
-const isStudentView = computed(() => route.query.studentView === "1");
-usePracticePageLayout(() => isStudentView.value);
+const embedded = computed(() => props.embedded || String(route.query.embedded || "").trim() === "1");
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
+if (!embedded.value) {
+  usePracticePageLayout(() => isStudentView.value);
+}
 
 definePageMeta({
   layout: false,
@@ -1397,6 +1411,11 @@ onBeforeUnmount(() => {
   background: #f7f9fb;
   color: #2d3337;
   font-family: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.asr-speech-page--embedded {
+  height: 100%;
+  background: transparent;
 }
 
 .asr-speech-shell {

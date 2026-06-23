@@ -243,7 +243,9 @@ const route = useRoute();
 const { t } = useI18n();
 const embedded = computed(() => props.embedded);
 const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
-usePracticePageLayout(() => isStudentView.value);
+if (!embedded.value) {
+  usePracticePageLayout(() => isStudentView.value);
+}
 const workbenchPageRef = ref<HTMLElement | null>(null);
 const drawCanvasRef = ref<HTMLCanvasElement | null>(null);
 const uploadInputRef = ref<HTMLInputElement | null>(null);

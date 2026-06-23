@@ -103,9 +103,9 @@
       </div>
 
       <!-- Main Content Area -->
-      <div class="flex-1 flex overflow-hidden px-5 pb-5 gap-5">
+      <div class="task-management-content-row flex-1 flex overflow-hidden px-5 pb-5 gap-5">
         <!-- Left Sidebar -->
-        <div class="w-[200px] flex flex-col bg-white rounded-xl overflow-hidden shrink-0">
+        <div class="task-management-sidebar w-[200px] flex flex-col bg-white rounded-xl overflow-hidden shrink-0">
           <div class="p-4 border-b border-gray-100 flex flex-col gap-3">
             <!-- Custom Underline Tabs -->
             <div class="flex">
@@ -125,7 +125,7 @@
             </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto px-3 py-4 custom-scrollbar">
+          <div class="task-management-sidebar__scroll flex-1 overflow-y-auto px-3 py-4 custom-scrollbar">
             <MTree
               v-if="hasSidebarTasks"
               :data="treeData"
@@ -147,9 +147,9 @@
           </div>
         </div>
 
-        <div class="flex-1 flex flex-col bg-white rounded-xl relative overflow-hidden">
-          <div class="flex-1 w-full overflow-hidden">
-            <div class="h-full w-full flex flex-col">
+        <div class="task-management-main-panel flex-1 flex flex-col bg-white rounded-xl relative overflow-hidden">
+          <div class="task-management-main-panel__body flex-1 w-full overflow-hidden">
+            <div class="task-management-main-panel__stage h-full w-full flex flex-col">
               <div
                 v-if="!hasSidebarTasks"
                 class="flex-1 flex items-center justify-center w-full h-full bg-white"
@@ -918,7 +918,7 @@
               <!-- Empty State for AI Chat Model (Task Not Issued) -->
               <div
                 v-else
-                class="flex-1 flex items-center justify-center w-full h-full bg-white"
+                class="task-management-unissued-state flex-1 flex items-center justify-center w-full h-full bg-white"
               >
                 <div
                   class="flex w-full max-w-[560px] flex-col items-center px-6 text-center"
@@ -1238,7 +1238,14 @@
             <div class="loading-spinner"></div>
             <span class="loading-text">{{ $t("common.loading") }}</span>
           </div>
+          <component
+            :is="currentTaskAiWorkbenchComponent"
+            v-bind="currentTaskAiWorkbenchProps"
+            v-else-if="currentTaskAiWorkbenchComponent"
+            class="tool-iframe"
+          />
           <iframe
+            v-else
             ref="taskAiIframeRef"
             :src="currentTaskAiUrl"
             class="tool-iframe"
@@ -1372,7 +1379,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount, watch, markRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { aiAdmin } from "~/composables/api/ai";
 import { cursorAdmin } from "~/composables/api/curosr";
@@ -1381,6 +1388,15 @@ import { student } from "~/composables/api/student";
 import { taskmanagementcenterApi } from "~/composables/api/taskmanagement";
 import { useIframeFileBridge } from "~/composables/useIframeFileBridge";
 import { scoreToStars } from "~/utils/star-rating";
+import AiGraffitiTaskWorkbench from "~/components/ai/AiGraffitiTaskWorkbench.vue";
+import AiHandwrittenTaskWorkbench from "~/components/ai/AiHandwrittenTaskWorkbench.vue";
+import AiImageTaskWorkbench from "~/components/ai/AiImageTaskWorkbench.vue";
+import AiMoodTaskWorkbench from "~/components/ai/AiMoodTaskWorkbench.vue";
+import AiQaTaskWorkbench from "~/components/ai/AiQaTaskWorkbench.vue";
+import AiSongTaskWorkbench from "~/components/ai/AiSongTaskWorkbench.vue";
+import AiStoryTaskWorkbench from "~/components/ai/AiStoryTaskWorkbench.vue";
+import AsrSpeechPage from "~/pages/system/opt/asr/speech.vue";
+import TuringTestPage from "~/pages/system/opt/turing/test.vue";
 import tool1Cover from "~/assets/images/tool1.png";
 import tool2Cover from "~/assets/images/tool2.svg";
 const { t, locale } = useI18n();
@@ -1804,6 +1820,8 @@ const currentTaskAiOptType = ref("");
 const currentTaskAiOptId = ref("");
 const currentTaskAiFile = ref<File | null>(null);
 const taskAiIframeRef = ref<HTMLIFrameElement | null>(null);
+const currentTaskAiWorkbenchType = ref("");
+const currentTaskAiSessionId = ref("");
 const showTaskToolIframeModal = ref(false);
 const taskToolIframeLoading = ref(true);
 const currentTaskToolUrl = ref("");
@@ -2198,6 +2216,76 @@ const inferAiTaskOptType = () => {
   return "";
 };
 
+const TASK_AI_WORKBENCH_COMPONENT_MAP: Record<string, any> = {
+  ai_draw: markRaw(AiImageTaskWorkbench),
+  ai_qa: markRaw(AiQaTaskWorkbench),
+  intelligent_qa: markRaw(AiQaTaskWorkbench),
+  ai_story: markRaw(AiStoryTaskWorkbench),
+  ai_song: markRaw(AiSongTaskWorkbench),
+  handwritten_digit_rec: markRaw(AiHandwrittenTaskWorkbench),
+  doodle_rec: markRaw(AiGraffitiTaskWorkbench),
+  speech_transcription: markRaw(AsrSpeechPage),
+  emotion_rec_feedback: markRaw(AiMoodTaskWorkbench),
+  turing_test: markRaw(TuringTestPage),
+};
+
+const resolveSelectedAiWorkbenchType = () => {
+  const task = selectedTask.value as any;
+  const rawFileType = String(task?.fileType || task?.raw?.fileType || "")
+    .trim()
+    .toLowerCase();
+  if (TASK_AI_WORKBENCH_COMPONENT_MAP[rawFileType]) {
+    return rawFileType;
+  }
+
+  const textSource = [
+    resolveSelectedTaskName(),
+    task?.fileName,
+    task?.resourceName,
+    task?.fileTypeName,
+    task?.raw?.fileName,
+    task?.raw?.resourceName,
+    task?.raw?.fileTypeName,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (
+    textSource.includes("ai画图") ||
+    textSource.includes("智能生图") ||
+    textSource.includes("ai智能生图")
+  ) {
+    return "ai_draw";
+  }
+  if (textSource.includes("ai问答") || textSource.includes("智能问答")) {
+    return "ai_qa";
+  }
+  if (textSource.includes("ai讲故事") || textSource.includes("故事")) {
+    return "ai_story";
+  }
+  if (textSource.includes("ai歌曲") || textSource.includes("歌曲创作")) {
+    return "ai_song";
+  }
+  if (textSource.includes("手写数字识别")) {
+    return "handwritten_digit_rec";
+  }
+  if (textSource.includes("涂鸦识别")) {
+    return "doodle_rec";
+  }
+  if (textSource.includes("语音转写")) {
+    return "speech_transcription";
+  }
+  if (textSource.includes("情绪识别")) {
+    return "emotion_rec_feedback";
+  }
+  if (textSource.includes("图灵测试")) {
+    return "turing_test";
+  }
+
+  return "";
+};
+
 const resolveSelectedAiTaskResourceUrl = () => {
   const task = selectedTask.value as any;
   return String(task?.resourceUrl || task?.raw?.resourceUrl || "").trim();
@@ -2450,6 +2538,8 @@ const closeTaskAiIframeModal = () => {
   currentTaskAiOptType.value = "";
   currentTaskAiOptId.value = "";
   currentTaskAiFile.value = null;
+  currentTaskAiWorkbenchType.value = "";
+  currentTaskAiSessionId.value = "";
 };
 
 const closeTaskToolIframeModal = () => {
@@ -2489,6 +2579,20 @@ const onTaskToolIframeLoad = () => {
 };
 
 const openSelectedAiTaskDetail = async () => {
+  const workbenchType = resolveSelectedAiWorkbenchType();
+  if (workbenchType) {
+    currentTaskAiProjectName.value = resolveSelectedTaskName() || "AI Practice";
+    currentTaskAiWorkbenchType.value = workbenchType;
+    currentTaskAiSessionId.value = "";
+    currentTaskAiUrl.value = "";
+    currentTaskAiFile.value = null;
+    currentTaskAiOptId.value = "";
+    currentTaskAiOptType.value = "";
+    taskAiIframeLoading.value = false;
+    showTaskAiIframeModal.value = true;
+    return;
+  }
+
   const optType = inferAiTaskOptType();
   const toolKey = TASK_AI_TOOL_KEY_MAP[optType];
   if (!toolKey) {
@@ -2503,6 +2607,8 @@ const openSelectedAiTaskDetail = async () => {
   currentTaskAiProjectName.value = projectName;
   currentTaskAiOptId.value = resourceUrl ? resolveSelectedAiTaskOptId() : "";
   currentTaskAiFile.value = resourceUrl ? await downloadAiTaskFile() : null;
+  currentTaskAiWorkbenchType.value = "";
+  currentTaskAiSessionId.value = "";
   currentTaskAiUrl.value = await buildTaskAiIframeUrl(
     toolKey,
     projectName,
@@ -2511,6 +2617,27 @@ const openSelectedAiTaskDetail = async () => {
   taskAiIframeLoading.value = true;
   showTaskAiIframeModal.value = true;
 };
+
+const currentTaskAiWorkbenchComponent = computed(
+  () => TASK_AI_WORKBENCH_COMPONENT_MAP[currentTaskAiWorkbenchType.value] || null
+);
+
+const currentTaskAiWorkbenchProps = computed(() => {
+  if (currentTaskAiWorkbenchType.value === "ai_draw") {
+    return {
+      embedded: true,
+      selectedSessionId: currentTaskAiSessionId.value,
+    };
+  }
+
+  if (currentTaskAiWorkbenchType.value) {
+    return {
+      embedded: true,
+    };
+  }
+
+  return {};
+});
 
 const openSelectedFreeCodingTaskDetail = async () => {
   const toolId = resolveSelectedFreeCodingToolId();
@@ -4157,19 +4284,22 @@ onBeforeUnmount(() => {
 <style scoped>
 .task-management-page {
   width: 100%;
+  height: 100vh;
   min-width: 1280px;
   min-height: 100vh;
   overflow-x: auto;
-  overflow-y: auto;
+  overflow-y: hidden;
   background: #f8f9fa;
   color: #122b49;
 }
 
 .task-management-shell {
   width: var(--task-management-shell-width);
+  height: 100vh;
   min-height: 100vh;
   margin: 0 auto;
   padding: 24px 0 28px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -4227,11 +4357,75 @@ onBeforeUnmount(() => {
 }
 
 .task-management-panel {
-  flex: 1;
-  min-height: calc(100vh - 112px);
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.task-management-content-row {
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: stretch;
+}
+
+.task-management-sidebar {
+  flex: 0 0 200px;
+  min-height: 0;
+}
+
+.task-management-sidebar__scroll {
+  min-height: 0;
+}
+
+.task-management-main-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.task-management-main-panel__body,
+.task-management-main-panel__stage {
+  min-height: 0;
+}
+
+.task-management-unissued-state {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 24px;
+}
+
+.task-management-ai-preview__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.task-management-ai-preview__loading {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #64748b;
+}
+
+.task-management-ai-preview__workbench,
+.task-management-ai-preview__iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.task-management-ai-preview__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 0 24px 32px;
+  background: #ffffff;
 }
 
 .task-management-filter-row {
@@ -4256,10 +4450,6 @@ onBeforeUnmount(() => {
   .task-management-shell {
     padding: 24px 8px 28px;
   }
-
-  .task-management-panel {
-    min-height: calc(100vh - 108px);
-  }
 }
 
 @media (max-width: 1500px) {
@@ -4280,10 +4470,6 @@ onBeforeUnmount(() => {
   .task-management-filter-row__main {
     gap: 14px;
   }
-
-  .task-management-panel {
-    min-height: calc(100vh - 94px);
-  }
 }
 
 .task-management-select :deep(.hover\:border-\[\#FF9900\]:hover) {
@@ -4296,6 +4482,32 @@ onBeforeUnmount(() => {
 
 .task-management-select :deep(.ring-\[\#FF9900\]\/20) {
   --tw-ring-color: rgba(0, 91, 194, 0.2);
+}
+
+.task-management-sidebar :deep(.m-tree__content) {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.task-management-sidebar :deep(.m-tree__content:hover) {
+  background: #f4f8ff !important;
+}
+
+.task-management-sidebar :deep(.m-tree__content.is-selected) {
+  background: linear-gradient(180deg, #eef5ff 0%, #e3efff 100%) !important;
+  border-color: rgba(0, 91, 194, 0.18);
+  box-shadow: inset 3px 0 0 #005bc2;
+}
+
+.task-management-sidebar :deep(.m-tree__content.is-selected .m-tree__content-main > span:last-child) {
+  color: #005bc2;
+  font-weight: 700;
+}
+
+.task-management-sidebar :deep(.m-tree__content.is-selected .w-4),
+.task-management-sidebar :deep(.m-tree__content.is-selected svg) {
+  color: #005bc2;
 }
 
 :global(.task-management-select-dropdown [class~="text-[#FF9900]"]) {

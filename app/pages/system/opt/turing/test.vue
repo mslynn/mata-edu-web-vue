@@ -1,6 +1,11 @@
 <template>
-  <div ref="turingTestPageRef" class="turing-test-page" :style="pageAdaptiveStyle">
-    <div class="page-header">
+  <div
+    ref="turingTestPageRef"
+    class="turing-test-page"
+    :class="{ 'turing-test-page--embedded': embedded }"
+    :style="pageAdaptiveStyle"
+  >
+    <div v-if="!embedded" class="page-header">
       <div v-if="isStudentView" class="turing-test-student-topbar">
         <button type="button" class="turing-test-student-back" @click="handleBackToTuringIntro">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -31,7 +36,7 @@
 
     <div class="content-area">
       <main class="turing-test-shell">
-        <TuringQuizWorkbenchPage />
+        <TuringQuizWorkbenchPage :embedded="embedded" />
       </main>
     </div>
   </div>
@@ -42,6 +47,17 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import TuringQuizWorkbenchPage from "~/components/turing/TuringQuizWorkbenchPage.vue";
 
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean;
+    studentView?: boolean;
+  }>(),
+  {
+    embedded: false,
+    studentView: false,
+  }
+);
+
 definePageMeta({
   layout: false,
 });
@@ -49,8 +65,11 @@ definePageMeta({
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
-const isStudentView = computed(() => route.query.studentView === "1");
-usePracticePageLayout(() => isStudentView.value);
+const embedded = computed(() => props.embedded || String(route.query.embedded || "").trim() === "1");
+const isStudentView = computed(() => props.studentView || route.query.studentView === "1");
+if (!embedded.value) {
+  usePracticePageLayout(() => isStudentView.value);
+}
 const turingTestPageRef = ref<HTMLElement | null>(null);
 const turingTestLayoutWidth = ref(1360);
 let turingTestResizeObserver: ResizeObserver | null = null;
@@ -206,6 +225,14 @@ onBeforeUnmount(() => {
   padding: 24px 0 40px;
   background: #f7f9fb;
   color: #2d3337;
+}
+
+.turing-test-page--embedded {
+  min-height: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  overflow-y: auto;
 }
 
 .page-header,
