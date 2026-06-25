@@ -1,15 +1,15 @@
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="modelValue" class="modal-overlay" @click.self="handleCancel">
-        <div class="modal-container">
+        <div v-if="modelValue" class="modal-overlay" @click.self="handleCancel">
+        <div class="modal-container" :style="modalContainerStyle">
           <!-- 标题 -->
           <div class="modal-header">
             <h2 class="modal-title">{{ t(title) }}</h2>
           </div>
 
           <!-- 内容区域 -->
-          <div class="modal-content">
+          <div class="modal-content" :class="contentClass">
             <slot>
               <p>{{ content }}</p>
             </slot>
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 
 import { useI18n } from 'vue-i18n';
 
@@ -48,6 +49,8 @@ interface Props {
   content?: string;
   cancelText?: string;
   confirmText?: string;
+  customWidth?: string;
+  contentClass?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -55,7 +58,13 @@ const props = withDefaults(defineProps<Props>(), {
   content: "",
   cancelText: "common.cancel",
   confirmText: "common.confirm",
+  customWidth: "400px",
+  contentClass: "",
 });
+
+const modalContainerStyle = computed(() => ({
+  width: props.customWidth,
+}));
 
 const emit = defineEmits<{
   "update:modelValue": [value: boolean];
@@ -93,7 +102,7 @@ const handleCancel = () => {
   background: white;
   border-radius: 30px;
   width: 400px;
-  height: 264px;
+  min-height: 264px;
   max-width: 90vw;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   overflow: hidden;
@@ -127,19 +136,22 @@ const handleCancel = () => {
 }
 
 .modal-content {
-  width: 307px;
-height: 16px;
-font-family: jiangchengyuanti-400W, jiangchengyuanti-400W;
-font-weight: normal;
-font-size: 16px;
-color: #808080;
-line-height: 19px;
-
-text-align: center;
-font-style: normal;
-text-transform: none;
-margin: auto;
-margin-bottom: 80px;
+  width: 100%;
+  max-width: 307px;
+  padding: 0 16px;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: jiangchengyuanti-400W, jiangchengyuanti-400W;
+  font-weight: normal;
+  font-size: 16px;
+  color: #808080;
+  line-height: 19px;
+  text-align: center;
+  font-style: normal;
+  text-transform: none;
 }
 .text-center p {
   font-size: 18px;

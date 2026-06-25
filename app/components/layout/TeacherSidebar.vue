@@ -208,6 +208,11 @@ const fallbackNavItems = computed<NavItem[]>(() => [
     path: "/system/course",
   },
   {
+    label: t('sidebar.taskManagement'),
+    fallbackIcon: "assignment",
+    path: "/taskmanagement",
+  },
+  {
     label: t('sidebar.toolCenter'),
     fallbackIcon: "construction",
     path: "/system/tool",
@@ -240,6 +245,7 @@ const implementedSidebarPaths = [
   "/teacher2",
   "/system/class",
   "/system/course",
+  "/taskmanagement",
   "/system/tool",
   "/system/opt",
   "/system/study",
@@ -253,6 +259,7 @@ const sidebarGlyphWhitelist = new Set([
   "home",
   "group",
   "menu_book",
+  "assignment",
   "construction",
   "psychology",
   "insights",
@@ -262,6 +269,14 @@ const sidebarGlyphWhitelist = new Set([
 ]);
 
 const normalizeSidebarPath = (label: string, path: string) => {
+  if (
+    path.startsWith("/taskmanagement") ||
+    label.includes("任务管理") ||
+    label.includes("Task Management")
+  ) {
+    return "/taskmanagement";
+  }
+
   if (
     path.startsWith("/system/opt") ||
     label.includes("AI实践中心") ||
@@ -292,6 +307,13 @@ const resolveSidebarIcon = (label: string, path: string) => {
     return "psychology";
   }
   if (path === "/teacher" || path === "/teacher2") return "home";
+  if (
+    path.startsWith("/taskmanagement") ||
+    label.includes("任务管理") ||
+    label.includes("Task Management")
+  ) {
+    return "assignment";
+  }
   if (
     path.startsWith("/system/class") ||
     label.includes("班级") ||
@@ -350,6 +372,7 @@ const sidebarLabelMap: Record<string, string> = {
   "账号管理": "sidebar.accountManagement",
   "班级管理": "sidebar.classManagement",
   "课程中心": "sidebar.courseCenter",
+  "任务管理": "sidebar.taskManagement",
   "玛塔工具中心": "sidebar.toolCenter",
   "AI实践中心": "sidebar.aiPracticeCenter",
   "学情中心": "sidebar.learningCenter",

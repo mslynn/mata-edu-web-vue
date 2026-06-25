@@ -9,23 +9,21 @@
       />
       <span class="text-xs text-gray-500 text-[16px] block">
         {{ t("auth.agreementPrefix") }}
-        <a
-          href="https://matatalab.com/app/user_agreement.html"
+        <NuxtLink
+          to="/agreement/user-agreement"
           target="_blank"
-          rel="noopener noreferrer"
           class="no-underline text-[#3366FF] cursor-pointer"
         >
           {{ t("auth.userAgreement") }}
-        </a>
+        </NuxtLink>
         {{ t("auth.and") }}
-        <a
-          href="https://nous.matatastudio.com/static/privacy_policy_matatalab_zh.html"
+        <NuxtLink
+          to="/agreement/privacy-policy"
           target="_blank"
-          rel="noopener noreferrer"
           class="no-underline text-[#3366FF] cursor-pointer"
         >
           {{ t("auth.privacyPolicy") }}
-        </a>
+        </NuxtLink>
         {{ t("auth.and") }}
         <NuxtLink
           to="/agreement/children-privacy"

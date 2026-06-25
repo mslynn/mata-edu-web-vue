@@ -38,7 +38,17 @@ const pageOwnedSidebarPaths = new Set([
   "/system/opt/aiwenda",
 ]);
 
-const pageOwnsSidebar = computed(() => pageOwnedSidebarPaths.has(route.path));
+const pageOwnedSidebarPrefixes = [
+  "/system/course/prepare",
+];
+
+const pageOwnsSidebar = computed(() => {
+  if (pageOwnedSidebarPaths.has(route.path)) {
+    return true;
+  }
+
+  return pageOwnedSidebarPrefixes.some(prefix => route.path.startsWith(prefix));
+});
 const shouldShowStudentNoticeBridge = computed(() => {
   if (route.path === "/student/classroom") {
     return false;

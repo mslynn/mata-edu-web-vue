@@ -119,7 +119,13 @@
                 </div>
                 <div class="col-action">
                   <button class="action-btn delete-btn" @click="deleteResource(item)">{{ $t('common.delete') }}</button>
-                  <button class="action-btn config-btn" @click="configEvaluation(item)">{{ getConfigEvaluationLabel(item) }}</button>
+                  <button
+                    v-if="isProgramResource(item)"
+                    class="action-btn config-btn"
+                    @click="configEvaluation(item)"
+                  >
+                    {{ getConfigEvaluationLabel(item) }}
+                  </button>
                 </div>
               </div>
             </template>
@@ -324,8 +330,18 @@ const getConfigEvaluationLabel = (item: ResourceItem) => {
     : t('prepare.configEvaluation')
 }
 
+const isProgramResource = (item: ResourceItem) => {
+  const fileName = String(item.fileName || '').toLowerCase()
+  return /\.mc$/i.test(fileName) || /\.sb3$/i.test(fileName)
+}
+
 // 配置素养评价
 const configEvaluation = async (item: ResourceItem) => {
+  if (!isProgramResource(item)) {
+    ElMessage.warning('只有程序文件才支持配置素养评价')
+    return
+  }
+
   try {
     let configData: any = item
     if (Number(item.updateStatus) === 1 && item.resourceId) {

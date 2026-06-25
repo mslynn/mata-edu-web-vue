@@ -1,7 +1,7 @@
 /**
  * 登录认证相关 API
  */
-import { useHttp } from '~/composables/useHttp'
+import { useHttp } from '~/composables/api/useHttp'
 // import type { UserInfo } from '~/composables/useAuth'
 
 // ============ 接口响应类型 ============
@@ -126,5 +126,39 @@ export const getTenantList = () => {
 export const refreshToken = () => {
   const http = useHttp()
   return http.post<{ token: string }>('/api/auth/refresh')
+}
+
+// ============ 注册相关 API ============
+
+/**
+ * 发送注册邮箱验证码
+ * @param email 邮箱地址
+ */
+export const sendRegisterEmailCode = (email: string) => {
+  const http = useHttp()
+  return http.post<ApiResponse>('/auth/register/sendEmailCode', { email }, {
+    showErrorMsg: 'true',
+    showSuccessMsg: 'false',
+    ignoreAuthError: 'true',
+  })
+}
+
+/**
+ * 教师注册（验证码 + 创建账号）
+ */
+export const registerTeacher = (params: {
+  firstName: string
+  lastName: string
+  email: string
+  password: string
+  code: string
+}) => {
+  const http = useHttp()
+  return http.post<ApiResponse<LoginData>>('/auth/register', params, {
+    isEncrypt: 'true',
+    showErrorMsg: 'true',
+    showSuccessMsg: 'false',
+    ignoreAuthError: 'true',
+  })
 }
 

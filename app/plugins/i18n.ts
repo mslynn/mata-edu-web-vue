@@ -3,7 +3,7 @@ import zh from '../../i18n/locales/zh.json'
 import en from '../../i18n/locales/en.json'
 
 const messages = { zh, en }
-const DEFAULT_LOCALE = 'zh'
+const DEFAULT_LOCALE = 'en'
 const SUPPORTED_LOCALES = ['zh', 'en']
 
 export default defineNuxtPlugin((nuxtApp) => {

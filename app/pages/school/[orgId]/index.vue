@@ -6,7 +6,7 @@
         <div class="school-admin-breadcrumb">
           <span class="school-admin-breadcrumb__back" @click="handleBack">{{ $t('school.schoolManage') }}</span>
           <span class="text-gray-400">></span>
-          <span>{{ $t('schoolAdmin.title') }}</span>
+          <span>Teacher Management</span>
         </div>
         <div class="school-admin-stat-card">
           {{ $t('schoolAdmin.adminCount') }}：<span class="school-admin-stat-card__value">{{ total }}</span><span>{{ $t('schoolAdmin.person') }}</span>
@@ -36,6 +36,9 @@
           </div>
 
           <div class="school-admin-toolbar-actions">
+            <MButton class="school-admin-link-btn" @click="handleLinkTeacherAccount">
+              Link Teacher Account
+            </MButton>
             <MButton type="primary" class="school-admin-create-btn"
               @click="handleCreateAdmin">
               + {{ $t('schoolAdmin.createAdmin') }}
@@ -498,6 +501,10 @@ const handleCreateAdmin = () => {
   showTeacherModal.value = true
 }
 
+const handleLinkTeacherAccount = () => {
+  ElMessage.info('Link Teacher Account')
+}
+
 // 编辑教师
 const handleEditTeacher = (row: any) => {
   isEditTeacher.value = true
@@ -773,6 +780,7 @@ watch([currentPage, pageSize], () => {
   background: #004a9f !important;
 }
 
+.school-admin-link-btn,
 .school-admin-export-btn {
   min-height: 38px;
   padding: 0 18px !important;
@@ -782,6 +790,7 @@ watch([currentPage, pageSize], () => {
   color: #13223a !important;
 }
 
+.school-admin-link-btn:hover,
 .school-admin-export-btn:hover {
   border-color: #4b8eff !important;
   background: #f4f8ff !important;
@@ -1055,6 +1064,7 @@ watch([currentPage, pageSize], () => {
   }
 
   .school-admin-create-btn,
+  .school-admin-link-btn,
   .school-admin-export-btn {
     width: 100%;
   }

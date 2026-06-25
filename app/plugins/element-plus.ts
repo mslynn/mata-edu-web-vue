@@ -1,5 +1,5 @@
 import { ElSelect, ElOption, ElDatePicker, ElTimePicker, ElConfigProvider, ElSkeleton, ElSkeletonItem } from 'element-plus'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import en from 'element-plus/es/locale/lang/en'
 
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.component('ElSelect', ElSelect)
@@ -10,7 +10,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.component('ElSkeleton', ElSkeleton)
   nuxtApp.vueApp.component('ElSkeletonItem', ElSkeletonItem)
   
-  // 设置中文语言
-  nuxtApp.vueApp.provide('locale', zhCn)
+  // 设置默认英文语言
+  nuxtApp.vueApp.provide('locale', en)
 })
 

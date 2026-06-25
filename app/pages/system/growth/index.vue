@@ -6,170 +6,97 @@
           v-for="item in growthNavItems"
           :key="item.value"
           type="button"
-          class="growth-top-nav__button"
-          :class="{ 'is-active': activeMenu === item.value }"
+          :class="['growth-training-pill', { 'is-active': activeMenu === item.value }]"
           @click="handleMenuClick(item.value)"
         >
-          <component :is="item.icon" class="growth-top-nav__icon" />
           <span>{{ item.label }}</span>
         </button>
       </div>
 
       <!-- 右侧内容区 - 教师培训课程 -->
       <div v-if="activeMenu === 'training'" class="growth-mode growth-mode--training">
-        <div class="growth-toolbar">
-          <div class="growth-toolbar__filters">
-            <label class="growth-filter-field">
-              <span class="growth-filter-field__label">{{ $t("growth.category") }}</span>
-              <el-select
-                v-model="trainingTabSelectValue"
-                class="growth-filter-field__control growth-filter-select"
-                popper-class="growth-filter-select-popper"
-              >
-                <el-option
+        <div class="growth-training-workspace">
+          <aside class="growth-training-sidebar">
+            <div class="growth-training-sidebar__panel">
+              <div class="growth-training-sidebar__header">
+                <div class="growth-training-sidebar__heading">{{ $t("growth.category") }}</div>
+              </div>
+
+              <div class="growth-training-sidebar__list">
+                <button
                   v-for="cat in trainingTabs"
                   :key="cat.value"
-                  :label="cat.label"
-                  :value="String(cat.value)"
-                />
-              </el-select>
-            </label>
-
-            <label v-if="level2Tabs.length > 0" class="growth-filter-field">
-              <span class="growth-filter-field__label">二级分类</span>
-              <el-select
-                v-model="level1SelectValue"
-                class="growth-filter-field__control growth-filter-select"
-                popper-class="growth-filter-select-popper"
-              >
-                <el-option
-                  v-for="tab in level2Tabs"
-                  :key="tab.value"
-                  :label="tab.label"
-                  :value="String(tab.value)"
-                />
-              </el-select>
-            </label>
-
-            <label v-if="level3Tabs.length > 0" class="growth-filter-field">
-              <span class="growth-filter-field__label">三级分类</span>
-              <el-select
-                v-model="level2SelectValue"
-                class="growth-filter-field__control growth-filter-select"
-                popper-class="growth-filter-select-popper"
-              >
-                <el-option
-                  v-for="tab in level3Tabs"
-                  :key="tab.value"
-                  :label="tab.label"
-                  :value="String(tab.value)"
-                />
-              </el-select>
-            </label>
-
-            <label v-if="level4Tabs.length > 0" class="growth-filter-field">
-              <span class="growth-filter-field__label">四级分类</span>
-              <el-select
-                v-model="level3SelectValue"
-                class="growth-filter-field__control growth-filter-select"
-                popper-class="growth-filter-select-popper"
-              >
-                <el-option
-                  v-for="tab in level4Tabs"
-                  :key="tab.value"
-                  :label="tab.label"
-                  :value="String(tab.value)"
-                />
-              </el-select>
-            </label>
-
-            <label class="growth-filter-field">
-              <span class="growth-filter-field__label">{{
-                $t("common.openStatus")
-              }}</span>
-              <el-select
-                v-model="openStatusSelectValue"
-                class="growth-filter-field__control growth-filter-select"
-                popper-class="growth-filter-select-popper"
-              >
-                <el-option
-                  v-for="option in statusOptions"
-                  :key="`status-${String(option.value)}`"
-                  :label="option.label"
-                  :value="option.value === undefined ? 'all' : String(option.value)"
-                />
-              </el-select>
-            </label>
-          </div>
-
-          <div class="growth-toolbar__summary">
-            共 <strong>{{ courseList.length }}</strong> 门相关课程
-          </div>
-        </div>
-
-        <div class="growth-training-scroll">
-          <div v-if="courseLoading" class="growth-empty-state">
-            <div class="text-gray-400">{{ $t("common.loading") }}...</div>
-          </div>
-          <template v-else>
-            <div v-if="courseList.length" class="course-grid">
-              <div
-                v-for="course in courseList"
-                :key="course.id"
-                class="course-card cursor-pointer group"
-                @click="handleCourseClick(course)"
-              >
-                <div
-                  class="course-cover bg-gray-200 flex items-center justify-center relative overflow-hidden"
+                  type="button"
+                  :class="['growth-training-sidebar__item', { 'is-active': activeTrainingTab === Number(cat.value) }]"
+                  @click="handleTrainingCategoryClick(cat.value)"
                 >
-                  <span
-                    class="growth-course-status"
-                    :class="getCourseStatusClass(course.status)"
-                  >
-                    {{ statusConfig[course.status]?.label }}
-                  </span>
-                  <img
-                    v-if="course.cover"
-                    :src="course.cover"
-                    :alt="course.name"
-                    class="absolute inset-0 w-full h-full object-cover"
-                  />
-                  <template v-else>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                      <span class="text-gray-400 text-sm">{{
-                        $t("common.courseCover")
-                      }}</span>
-                    </div>
-                    <svg
-                      class="absolute inset-0 w-full h-full"
-                      preserveAspectRatio="none"
-                    >
-                      <line
-                        x1="0"
-                        y1="0"
-                        x2="100%"
-                        y2="100%"
-                        stroke="#ccc"
-                        stroke-width="1"
-                      />
-                      <line
-                        x1="100%"
-                        y1="0"
-                        x2="0"
-                        y2="100%"
-                        stroke="#ccc"
-                        stroke-width="1"
-                      />
-                    </svg>
-                  </template>
-                </div>
-                <div class="course-name">{{ course.name }}</div>
+                  <span class="growth-training-sidebar__bullet"></span>
+                  <span class="growth-training-sidebar__label">{{ cat.label }}</span>
+                </button>
               </div>
             </div>
-            <div v-else class="growth-empty-state">
-              <p>{{ $t("growth.noCourse") }}</p>
+          </aside>
+
+          <section class="growth-training-main">
+            <div class="growth-training-scroll">
+              <div v-if="courseLoading" class="growth-empty-state">
+                <div class="text-gray-400">{{ $t("common.loading") }}...</div>
+              </div>
+              <template v-else>
+                <div v-if="courseList.length" class="course-grid">
+                  <div
+                    v-for="course in courseList"
+                    :key="course.id"
+                    class="course-card cursor-pointer group"
+                    @click="handleCourseClick(course)"
+                  >
+                    <div
+                      class="course-cover bg-gray-200 flex items-center justify-center relative overflow-hidden"
+                    >
+                      <img
+                        v-if="course.cover"
+                        :src="course.cover"
+                        :alt="course.name"
+                        class="absolute inset-0 w-full h-full object-cover"
+                      />
+                      <template v-else>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                          <span class="text-gray-400 text-sm">{{
+                            $t("common.courseCover")
+                          }}</span>
+                        </div>
+                        <svg
+                          class="absolute inset-0 w-full h-full"
+                          preserveAspectRatio="none"
+                        >
+                          <line
+                            x1="0"
+                            y1="0"
+                            x2="100%"
+                            y2="100%"
+                            stroke="#ccc"
+                            stroke-width="1"
+                          />
+                          <line
+                            x1="100%"
+                            y1="0"
+                            x2="0"
+                            y2="100%"
+                            stroke="#ccc"
+                            stroke-width="1"
+                          />
+                        </svg>
+                      </template>
+                    </div>
+                    <div class="course-name">{{ course.name }}</div>
+                  </div>
+                </div>
+                <div v-else class="growth-empty-state">
+                  <p>{{ $t("growth.noCourse") }}</p>
+                </div>
+              </template>
             </div>
-          </template>
+          </section>
         </div>
       </div>
 
@@ -743,108 +670,6 @@ const level2Tabs = computed(() => getLevelTabs(1));
 const level3Tabs = computed(() => getLevelTabs(2));
 const level4Tabs = computed(() => getLevelTabs(3));
 
-const trainingTabSelectValue = computed({
-  get: () => (activeTrainingTab.value ? String(activeTrainingTab.value) : ""),
-  set: (value: string) => {
-    const nextValue = Number(value);
-    if (!Number.isNaN(nextValue)) {
-      activeTrainingTab.value = nextValue;
-    }
-  },
-});
-
-// 获取当前级别选中值
-const getActiveLevelTab = (level: number) => activeLevelTabs.value[level - 1] ?? null;
-
-// 设置某一级的选中值，并清空后续级别
-const setActiveLevelTab = (level: number, value: number) => {
-  // 更新当前级别
-  activeLevelTabs.value[level - 1] = value;
-  // 清空后续级别
-  activeLevelTabs.value = activeLevelTabs.value.slice(0, level);
-
-  // 如果选的不是"全部"，且有子级，自动选中子级的"全部"
-  if (value > 0) {
-    // 需要重新计算下一级tabs
-    nextTick(() => {
-      const tabs = getLevelTabs(level + 1);
-      if (tabs.length > 0 && tabs[0]) {
-        activeLevelTabs.value[level] = tabs[0].value; // 选中"全部"
-      }
-      loadCourseList();
-    });
-  } else {
-    // 选的是"全部"，直接加载
-    loadCourseList();
-  }
-};
-
-const openStatus = ref<number | undefined>(undefined);
-
-const level1SelectValue = computed({
-  get: () => {
-    const value = getActiveLevelTab(1);
-    return value === null ? "" : String(value);
-  },
-  set: (value: string) => {
-    const nextValue = Number(value);
-    if (!Number.isNaN(nextValue)) {
-      setActiveLevelTab(1, nextValue);
-    }
-  },
-});
-
-const level2SelectValue = computed({
-  get: () => {
-    const value = getActiveLevelTab(2);
-    return value === null ? "" : String(value);
-  },
-  set: (value: string) => {
-    const nextValue = Number(value);
-    if (!Number.isNaN(nextValue)) {
-      setActiveLevelTab(2, nextValue);
-    }
-  },
-});
-
-const level3SelectValue = computed({
-  get: () => {
-    const value = getActiveLevelTab(3);
-    return value === null ? "" : String(value);
-  },
-  set: (value: string) => {
-    const nextValue = Number(value);
-    if (!Number.isNaN(nextValue)) {
-      setActiveLevelTab(3, nextValue);
-    }
-  },
-});
-
-const openStatusSelectValue = computed({
-  get: () => (openStatus.value === undefined ? "all" : String(openStatus.value)),
-  set: (value: string) => {
-    openStatus.value = value === "all" ? undefined : Number(value);
-  },
-});
-
-const statusOptions = computed(() => [
-  { label: t("common.all"), value: undefined },
-  { label: t("common.opened"), value: 1 },
-  { label: t("common.notOpened"), value: 0 },
-  { label: t("common.expired"), value: 2 },
-  { label: t("common.trial"), value: 3 },
-]);
-
-const statusConfig = computed(
-  () =>
-    ({
-      1: { label: t("common.opened"), color: "text-green-600", bg: "bg-green-50" },
-      0: { label: t("common.notOpened"), color: "text-gray-500", bg: "bg-gray-100" },
-      2: { label: t("common.expired"), color: "text-red-500", bg: "bg-red-50" },
-      3: { label: t("common.trial"), color: "text-blue-500", bg: "bg-blue-50" },
-    } as Record<number, { label: string; color: string; bg: string }>)
-);
-
 interface Course {
   id: number;
   name: string;
@@ -890,7 +715,7 @@ const loadCourseList = async () => {
 
   courseLoading.value = true;
   try {
-    const data = await getTeacherCourseList(menuId, openStatus.value);
+    const data = await getTeacherCourseList(menuId);
     courseList.value = (data || []).map((item: any) => ({
       id: item.courseId || item.id,
       name: item.courseName || item.name,
@@ -924,26 +749,12 @@ watch(activeTrainingTab, (newVal) => {
 // 监听多级分类变化，加载课程（仅用户手动点击时触发）
 // 一级分类变化时由上面的 watch 统一处理
 
-// 监听开通状态变化，重新加载课程
-watch(openStatus, () => {
-  loadCourseList();
-});
-
 const handleCourseClick = (course: Course) => {
   navigateTo(`/system/growth/${course.id}`);
 };
 
-const getCourseStatusClass = (status: number) => {
-  switch (status) {
-    case 1:
-      return "is-opened";
-    case 2:
-      return "is-expired";
-    case 3:
-      return "is-trial";
-    default:
-      return "is-default";
-  }
+const handleTrainingCategoryClick = (value: number) => {
+  activeTrainingTab.value = Number(value);
 };
 
 // 处理菜单点击
@@ -1290,48 +1101,50 @@ onUnmounted(() => {
 .growth-top-nav {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  width: 100%;
   flex-shrink: 0;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #e7edf5;
 }
 
-.growth-top-nav__button {
+.growth-training-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  height: 48px;
-  padding: 0 28px;
-  border: 1px solid #d8e3f1;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #617388;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(20, 70, 130, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease,
-    color 0.2s ease, background-color 0.2s ease;
+  line-height: 1;
+  transition: color 0.2s ease;
 }
 
-.growth-top-nav__button:hover {
+.growth-training-pill:hover {
   color: #005bc2;
-  border-color: #b7d0f4;
-  transform: translateY(-1px);
 }
 
-.growth-top-nav__button.is-active {
-  border-color: #005bc2;
-  background: linear-gradient(135deg, #005bc2 0%, #2f7ce0 100%);
-  color: #ffffff;
-  box-shadow: 0 10px 22px rgba(0, 91, 194, 0.18);
+.growth-training-pill.is-active {
+  color: #005bc2;
+  font-weight: 700;
 }
 
-.growth-top-nav__icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
+.growth-training-pill.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -11px;
+  height: 3px;
+  border-radius: 999px;
+  background: #005bc2;
 }
 
 .growth-mode {
@@ -1342,9 +1155,9 @@ onUnmounted(() => {
 .growth-mode--training {
   display: flex;
   flex-direction: column;
-  align-items: center;
   min-height: 0;
   overflow: hidden;
+  gap: 16px;
 }
 
 .growth-mode--community,
@@ -1355,63 +1168,124 @@ onUnmounted(() => {
   overflow: auto;
 }
 
-.growth-toolbar {
+.growth-training-workspace {
+  display: grid;
+  grid-template-columns: 226px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  flex: 1;
+  min-height: 0;
+}
+
+.growth-training-sidebar {
+  position: sticky;
+  top: 12px;
+}
+
+.growth-training-sidebar__panel {
+  padding: 18px 18px 20px;
+  border: 1px solid #dfe5f2;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.growth-training-sidebar__header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  width: min(100%, 1360px);
-  gap: 18px;
-  padding: 18px 0 0;
-  flex-shrink: 0;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf1f6;
 }
 
-.growth-toolbar__filters {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 32px;
-}
-
-.growth-toolbar__summary {
-  flex-shrink: 0;
-  color: #6c7f95;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.growth-toolbar__summary strong {
-  color: #005bc2;
-  font-size: 20px;
+.growth-training-sidebar__heading {
+  color: #101828;
+  font-size: 16px;
   font-weight: 700;
-  margin: 0 4px;
 }
 
-.growth-filter-field {
+.growth-training-sidebar__list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 140px;
+  gap: 4px;
 }
 
-.growth-filter-field__label {
-  color: #6f8297;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
+.growth-training-sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #334155;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  border-radius: 6px;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.growth-filter-field__control {
-  width: 140px;
+.growth-training-sidebar__item:hover {
+  color: #005bc2;
+  background: rgba(239, 244, 255, 0.55);
+}
+
+.growth-training-sidebar__item.is-active {
+  color: #005bc2;
+  font-weight: 500;
+}
+
+.growth-training-sidebar__bullet {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #8f99ab;
+  border-radius: 2px;
+  background: #ffffff;
+  flex-shrink: 0;
+  position: relative;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.growth-training-sidebar__item.is-active .growth-training-sidebar__bullet {
+  border-color: #2f5ee5;
+  background: #2f5ee5;
+}
+
+.growth-training-sidebar__item.is-active .growth-training-sidebar__bullet::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(45deg);
+}
+
+.growth-training-sidebar__label {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.growth-training-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .growth-training-scroll {
   flex: 1;
   min-height: 0;
-  width: min(100%, 1360px);
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 16px 0 24px;
+  padding: 0 0 24px;
   scrollbar-gutter: stable;
 }
 
@@ -1476,24 +1350,6 @@ onUnmounted(() => {
   box-shadow: 0 14px 28px rgba(0, 91, 194, 0.08);
 }
 
-.growth-course-status {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 62px;
-  height: 24px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-  backdrop-filter: blur(6px);
-}
-
 .growth-training-scroll::-webkit-scrollbar {
   width: 6px;
 }
@@ -1505,83 +1361,6 @@ onUnmounted(() => {
 
 .growth-training-scroll::-webkit-scrollbar-track {
   background: transparent;
-}
-
-.growth-course-status.is-opened {
-  color: #ffffff;
-  background: #005bc2;
-  border: 1px solid rgba(0, 91, 194, 0.18);
-}
-
-.growth-course-status.is-default {
-  color: #63758a;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(200, 212, 226, 0.9);
-}
-
-.growth-course-status.is-expired {
-  color: #d4485e;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(226, 177, 186, 0.9);
-}
-
-.growth-course-status.is-trial {
-  color: #005bc2;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(173, 203, 243, 0.92);
-}
-
-:deep(.growth-filter-select .el-select__wrapper) {
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px #d8e4f3 inset;
-  background: #ffffff;
-  transition: box-shadow 0.2s ease;
-}
-
-:deep(.growth-filter-select .el-select__wrapper:hover) {
-  box-shadow: 0 0 0 1px #bdd2ef inset;
-}
-
-:deep(.growth-filter-select.is-focus .el-select__wrapper),
-:deep(.growth-filter-select .el-select__wrapper.is-focused) {
-  box-shadow: 0 0 0 1px #005bc2 inset, 0 0 0 3px rgba(0, 91, 194, 0.12);
-}
-
-:deep(.growth-filter-select .el-select__selected-item),
-:deep(.growth-filter-select .el-select__placeholder) {
-  color: #22354a;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-:deep(.growth-filter-select .el-select__caret) {
-  color: #005bc2;
-  font-size: 14px;
-}
-
-:deep(.growth-filter-select-popper.el-popper) {
-  border-radius: 12px;
-  border: 1px solid #d8e4f3;
-  box-shadow: 0 16px 32px rgba(27, 67, 114, 0.12);
-}
-
-:deep(.growth-filter-select-popper .el-select-dropdown__item) {
-  min-height: 34px;
-  padding: 0 12px;
-  color: #35485d;
-  font-size: 13px;
-}
-
-:deep(.growth-filter-select-popper .el-select-dropdown__item.is-selected) {
-  color: #005bc2;
-  font-weight: 600;
-}
-
-:deep(.growth-filter-select-popper .el-select-dropdown__item.hover),
-:deep(.growth-filter-select-popper .el-select-dropdown__item:hover) {
-  background: #f4f8ff;
 }
 
 .library-card {
@@ -1652,9 +1431,8 @@ onUnmounted(() => {
 }
 
 @media (max-width: 1680px) {
-  .growth-toolbar,
-  .growth-training-scroll {
-    width: min(100%, 1360px);
+  .course-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1663,18 +1441,8 @@ onUnmounted(() => {
     padding: 16px 18px 20px;
   }
 
-  .growth-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .growth-toolbar__summary {
-    align-self: flex-start;
-  }
-
-  .growth-toolbar,
-  .growth-training-scroll {
-    width: min(100%, 1080px);
+  .growth-training-workspace {
+    grid-template-columns: 210px minmax(0, 1fr);
   }
 
   .course-grid {
@@ -1683,17 +1451,12 @@ onUnmounted(() => {
 }
 
 @media (max-width: 960px) {
-  .growth-top-nav__button {
-    min-width: calc(50% - 7px);
+  .growth-training-workspace {
+    grid-template-columns: 1fr;
   }
 
-  .growth-filter-field {
-    min-width: 100%;
-  }
-
-  .growth-toolbar,
-  .growth-training-scroll {
-    width: min(100%, 720px);
+  .growth-training-sidebar {
+    position: static;
   }
 
   .course-grid {

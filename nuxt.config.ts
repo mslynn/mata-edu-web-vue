@@ -1,9 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config  'http://192.168.0.63:8001'  ws://192.168.0.54:8001/resource/websocket
 
-// 根据环境设置默认地址，并允许通过 .env 覆盖
+// 根据环境设置默认地址，并允许通过 .env 覆盖 http://192.168.0.107:8001
 const apiBaseUrl = process.env.NUXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === 'production'
   ? 'https://test-gateway.matatastudio.com'
-  : 'http://192.168.0.107:8001')
+  : 'http://192.168.50.86:8001')
 
 // 预览服务地址
 

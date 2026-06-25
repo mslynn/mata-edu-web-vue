@@ -6,7 +6,7 @@ export default defineNuxtPlugin(() => {
   globalThis.$fetch = $fetch.create({
     onRequest({ options }) {
       // 获取当前语言
-      const locale = import.meta.client ? (localStorage.getItem('locale') || 'zh') : 'zh'
+      const locale = import.meta.client ? (localStorage.getItem('locale') || 'en') : 'en'
       const langValue = locale === 'en' ? 'en_US' : 'zh_CN'
       
       // 添加 content-language 请求头

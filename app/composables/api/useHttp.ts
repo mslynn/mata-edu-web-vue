@@ -19,7 +19,7 @@ interface RequestOptions {
 }
 
 export const getCurrentContentLanguage = () => {
-  const locale = import.meta.client ? (localStorage.getItem('locale') || 'zh') : 'zh'
+  const locale = import.meta.client ? (localStorage.getItem('locale') || 'en') : 'en'
   return locale === 'en' ? 'en_US' : 'zh_CN'
 }
 

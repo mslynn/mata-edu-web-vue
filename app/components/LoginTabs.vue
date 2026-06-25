@@ -38,11 +38,11 @@ const { $i18n } = useNuxtApp()
 const t = (key: string) => $i18n.t(key)
 
 defineProps<{
-  modelValue: 'campus' | 'phonenumber'
+  modelValue: 'campus' | 'phonenumber' | 'emailcode'
 }>()
 
 defineEmits<{
-  'update:modelValue': [value: 'campus' | 'phonenumber']
+  'update:modelValue': [value: 'campus' | 'phonenumber' | 'emailcode']
 }>()
 </script>
 

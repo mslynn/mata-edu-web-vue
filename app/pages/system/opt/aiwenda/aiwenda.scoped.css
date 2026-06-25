@@ -302,6 +302,112 @@
   word-break: break-word;
 }
 
+.aiwenda-message__markdown {
+  word-break: break-word;
+}
+
+.aiwenda-message__markdown :deep(h1),
+.aiwenda-message__markdown :deep(h2),
+.aiwenda-message__markdown :deep(h3),
+.aiwenda-message__markdown :deep(h4),
+.aiwenda-message__markdown :deep(h5),
+.aiwenda-message__markdown :deep(h6) {
+  margin: 14px 0 8px;
+  color: #10213a;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.aiwenda-message__markdown :deep(h1:first-child),
+.aiwenda-message__markdown :deep(h2:first-child),
+.aiwenda-message__markdown :deep(h3:first-child),
+.aiwenda-message__markdown :deep(h4:first-child),
+.aiwenda-message__markdown :deep(h5:first-child),
+.aiwenda-message__markdown :deep(h6:first-child) {
+  margin-top: 0;
+}
+
+.aiwenda-message__markdown :deep(h1) {
+  font-size: 18px;
+}
+
+.aiwenda-message__markdown :deep(h2) {
+  font-size: 16px;
+}
+
+.aiwenda-message__markdown :deep(h3) {
+  font-size: 15px;
+}
+
+.aiwenda-message__markdown :deep(h4),
+.aiwenda-message__markdown :deep(h5),
+.aiwenda-message__markdown :deep(h6) {
+  font-size: 14px;
+}
+
+.aiwenda-message__markdown :deep(p),
+.aiwenda-message__markdown :deep(ul),
+.aiwenda-message__markdown :deep(table),
+.aiwenda-message__markdown :deep(hr) {
+  margin: 0 0 10px;
+}
+
+.aiwenda-message__markdown :deep(p:last-child),
+.aiwenda-message__markdown :deep(ul:last-child),
+.aiwenda-message__markdown :deep(table:last-child) {
+  margin-bottom: 0;
+}
+
+.aiwenda-message__markdown :deep(ul) {
+  padding-left: 18px;
+}
+
+.aiwenda-message__markdown :deep(li) {
+  margin-bottom: 5px;
+}
+
+.aiwenda-message__markdown :deep(strong) {
+  color: #10213a;
+  font-weight: 800;
+}
+
+.aiwenda-message__markdown :deep(code) {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #e7eef8;
+  color: #005bc2;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+
+.aiwenda-message__markdown :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.aiwenda-message__markdown :deep(th),
+.aiwenda-message__markdown :deep(td) {
+  border: 1px solid #dbe5f0;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.aiwenda-message__markdown :deep(th) {
+  background: #eaf2ff;
+  color: #10213a;
+  font-weight: 800;
+}
+
+.aiwenda-message__markdown :deep(hr) {
+  border: none;
+  border-top: 1px solid #dbe5f0;
+}
+
 .aiwenda-message.is-user .aiwenda-message__bubble {
   color: #ffffff;
   background: linear-gradient(135deg, #0067dc 0%, #005bc2 100%);

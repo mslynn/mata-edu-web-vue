@@ -1,6 +1,5 @@
 <template>
   <div class="learn-page">
-    <!-- 顶部导航栏 -->
     <header class="learn-header">
       <div class="header-left">
         <button class="back-btn" @click="goBack">
@@ -8,25 +7,58 @@
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
         </button>
-        <span class="chapter-name">{{ chapterName }}</span>
+        <div class="header-meta">
+          <span class="chapter-name">{{ chapterName || currentChapterName || courseName }}</span>
+          <span v-if="courseName" class="course-name">{{ courseName }}</span>
+        </div>
       </div>
     </header>
 
-    <!-- 主体内容 -->
     <div class="learn-body">
-      <!-- 左侧边栏：资料 -->
-      <aside class="sidebar-left" :class="{ collapsed: panelCollapsed }">
-        <div class="sidebar-content">
-          <div class="section-block">
-            <div class="section-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              <span>资料</span>
+      <main class="preview-area">
+        <div class="preview-content">
+          <div class="learn-richtext-view">
+            <div class="learn-richtext-header">
+              <div class="learn-richtext-meta">
+                <span class="learn-richtext-course">{{ courseName || t("growth.teacherTraining") }}</span>
+                <span class="learn-richtext-divider">/</span>
+                <span class="learn-richtext-chapter">{{ chapterName || currentChapterName || t("common.noData") }}</span>
+              </div>
             </div>
-            <div class="resource-list">
-              <template v-if="resources.length > 0">
+
+            <div v-if="lessonPlanLoading" class="preview-loading">
+              <div class="spinner"></div>
+              <span>{{ t("common.loading") }}</span>
+            </div>
+            <div v-else-if="lessonPlanHtml" class="lesson-plan-surface learn-lesson-plan-surface">
+              <ShadowRichTextRenderer class="lesson-plan-content learn-lesson-plan-content" :html="lessonPlanHtml" />
+            </div>
+            <div v-else class="empty-preview">
+              <p>{{ t("common.noData") }}</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <Transition name="drawer">
+      <aside v-if="resourceDrawerVisible" class="resource-sidebar">
+        <div class="resource-sidebar__inner">
+          <div class="resource-sidebar__nav">
+            <button class="resource-nav-item active" type="button">
+              <span class="resource-nav-item__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </span>
+              <span class="resource-nav-item__label">资料</span>
+            </button>
+          </div>
+
+          <div class="resource-sidebar__panel">
+            <div class="resource-sidebar__body">
+              <div v-if="resources.length > 0" class="resource-sidebar__list">
                 <div
                   v-for="item in resources"
                   :key="item.resourceId"
@@ -39,147 +71,243 @@
                     :src="getFileIconSrc(getFileType(item.fileName))"
                     :alt="getFileType(item.fileName)"
                   />
-                  <span class="resource-name" :title="item.fileName">{{ item.fileName }}</span>
+                  <div class="item-info">
+                    <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
+                  </div>
                 </div>
-              </template>
-              <div v-else class="empty-tip">{{ $t('common.noData') }}</div>
+              </div>
+              <div v-else class="resource-sidebar__empty">{{ t("common.noData") }}</div>
             </div>
           </div>
         </div>
-
-        <button class="collapse-btn" @click="panelCollapsed = !panelCollapsed">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path :d="panelCollapsed ? 'M9 18l6-6-6-6' : 'M15 18l-6-6 6-6'" />
-          </svg>
-        </button>
       </aside>
+    </Transition>
 
-      <!-- 中间预览区 -->
-      <main class="preview-area">
-        <div class="preview-content">
-          <div v-if="previewLoading" class="preview-loading">
-            <div class="spinner"></div>
-            <span>{{ $t('common.loading') }}</span>
-          </div>
-          <div v-else-if="!selectedResource" class="empty-preview">
-            <svg class="empty-svg-large" viewBox="0 0 200 200" fill="none">
-              <circle cx="100" cy="100" r="80" fill="#e6f0ff" />
-              <rect x="55" y="50" width="90" height="110" rx="8" fill="white" stroke="#cfd9e6" stroke-width="2" />
-              <circle cx="80" cy="80" r="8" fill="#dbe6f3" />
-              <line x1="95" y1="80" x2="130" y2="80" stroke="#dbe6f3" stroke-width="3" stroke-linecap="round" />
-              <circle cx="80" cy="105" r="8" fill="#dbe6f3" />
-              <line x1="95" y1="105" x2="125" y2="105" stroke="#dbe6f3" stroke-width="3" stroke-linecap="round" />
-              <circle cx="80" cy="130" r="8" fill="#dbe6f3" />
-              <line x1="95" y1="130" x2="120" y2="130" stroke="#dbe6f3" stroke-width="3" stroke-linecap="round" />
-            </svg>
-            <p>{{ $t('prepare.selectResourceToPreview') }}</p>
-          </div>
-          <template v-else>
-            <div
-              v-if="['word', 'ppt', 'pdf', 'image', 'excel'].includes(getFileType(selectedResource.fileName))"
-              class="iframe-preview-wrapper"
-            >
-              <iframe :src="pptPreviewUrl" class="preview-iframe" frameborder="0" allowfullscreen></iframe>
-            </div>
-            <div v-else-if="getFileType(selectedResource.fileName) === 'video'" class="video-preview-wrapper">
-              <video :src="selectedResource.resourceUrl" controls class="preview-video" preload="metadata">
-                {{ $t('prepare.browserNotSupportVideo') }}
-              </video>
-            </div>
-            <div v-else class="empty-preview">
-              <p>{{ $t('prepare.previewNotSupported') }}</p>
-            </div>
-          </template>
-        </div>
-      </main>
-    </div>
+    <button
+      class="resource-fab"
+      @click="resourceDrawerVisible = !resourceDrawerVisible"
+      :aria-pressed="resourceDrawerVisible"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>
+      </svg>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { growthAdmin } from '~/composables/api/growth'
+import { computed, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import ShadowRichTextRenderer from "~/components/ShadowRichTextRenderer.vue";
+import { growthAdmin } from "~/composables/api/growth";
 
-import docIcon from '~/assets/images/doc.png'
-import xlsIcon from '~/assets/images/xls.png'
-import pdfIcon from '~/assets/images/pdf.png'
-import pptIcon from '~/assets/images/ppt.png'
-import mp4Icon from '~/assets/images/mp4.png'
-import pngIcon from '~/assets/images/png.png'
+import docIcon from "~/assets/images/doc.png";
+import xlsIcon from "~/assets/images/xls.png";
+import pdfIcon from "~/assets/images/pdf.png";
+import pptIcon from "~/assets/images/ppt.png";
+import mp4Icon from "~/assets/images/mp4.png";
+import pngIcon from "~/assets/images/png.png";
 
-definePageMeta({ layout: 'blank' })
+definePageMeta({ layout: "blank" });
 
-const route = useRoute()
-const router = useRouter()
-const { getTeacherCourseChapterResourceList } = growthAdmin()
+const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const { getTeacherCourseDetail, getTeacherCourseChapterResourceList } = growthAdmin();
 
-const chapterId = computed(() => route.params.id as string)
-const chapterName = computed(() => (route.query.chapterName as string) || '')
-const panelCollapsed = ref(false)
+const chapterId = computed(() => String(route.params.id || ""));
+const chapterName = computed(() => String(route.query.chapterName || ""));
+const courseName = computed(() => String(route.query.courseName || ""));
+const courseId = computed(() => String(route.query.courseId || ""));
+
+const resourceDrawerVisible = ref(false);
+const lessonPlanLoading = ref(false);
+const lessonPlanHtml = ref("");
+const currentChapterName = ref("");
+
+interface ChapterItem {
+  id: string;
+  name: string;
+  lessonPlan?: string;
+}
 
 interface ResourceItem {
-  resourceId: number
-  chapterId: string
-  resourceType: number
-  resourceCategory: number
-  resourceName: string
-  ossId: string
-  fileName: string
-  resourceUrl?: string
+  resourceId: number;
+  chapterId: string;
+  resourceType: number;
+  resourceCategory: number;
+  resourceName: string;
+  ossId: string;
+  fileName: string;
+  resourceUrl?: string;
 }
 
-const resources = ref<ResourceItem[]>([])
-const selectedResource = ref<ResourceItem | null>(null)
-const previewLoading = ref(false)
-const pptPreviewUrl = ref('')
+const resources = ref<ResourceItem[]>([]);
+const selectedResource = ref<ResourceItem | null>(null);
+const chapterList = ref<ChapterItem[]>([]);
 
-const base64Encode = (str: string): string => {
-  if (typeof window !== 'undefined') {
-    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode(parseInt(p1, 16))))
+const decodeHtmlEntities = (content: string) => {
+  if (!content) return "";
+  if (import.meta.client) {
+    const textarea = document.createElement("textarea");
+    textarea.innerHTML = content;
+    return textarea.value;
   }
-  return str
-}
 
-const config = useRuntimeConfig()
-const getPptPreviewUrl = (url: string): string => {
-  const previewBaseUrl = (config.public.previewBaseUrl as string)?.trim() || 'http://192.168.0.145:8012'
-  return `${previewBaseUrl}/onlinePreview?url=${encodeURIComponent(base64Encode(url))}`
-}
+  return content
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'");
+};
 
-onMounted(async () => {
-  if (chapterId.value) {
-    await loadChapterResources(chapterId.value)
+const decodeBase64Utf8 = (value: string) => {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+  const binary = atob(padded);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder("utf-8").decode(bytes);
+};
+
+const findLessonPlanHtml = (payload: unknown): string => {
+  if (typeof payload === "string") {
+    const content = payload.trim();
+    if (!content) return "";
+    if (/[<][a-z!/]/i.test(content) || content.includes("&nbsp;")) {
+      return content;
+    }
+    return "";
   }
-})
 
-const goBack = () => router.back()
+  if (Array.isArray(payload)) {
+    for (const item of payload) {
+      const html = findLessonPlanHtml(item);
+      if (html) return html;
+    }
+    return "";
+  }
 
-const loadChapterResources = async (id: string) => {
+  if (payload && typeof payload === "object") {
+    const record = payload as Record<string, unknown>;
+    const preferredKeys = ["html", "content", "lessonPlan", "value", "htmlContent", "richText"];
+    for (const key of preferredKeys) {
+      const html = findLessonPlanHtml(record[key]);
+      if (html) return html;
+    }
+
+    for (const value of Object.values(record)) {
+      const html = findLessonPlanHtml(value);
+      if (html) return html;
+    }
+  }
+
+  return "";
+};
+
+const normalizeLessonPlanHtml = (content: string) => {
+  const decoded = decodeHtmlEntities(content || "").trim();
+  if (!decoded) return "";
+
+  const blockMatch = decoded.match(/<!--\s*MATA_LESSON_BLOCK:([\s\S]+?)-->/);
+  if (!blockMatch?.[1]) {
+    return decoded;
+  }
+
   try {
-    const data = await getTeacherCourseChapterResourceList(id)
-    if (data) {
-      resources.value = data || []
-      if (resources.value.length > 0 && resources.value[0]) {
-        selectResource(resources.value[0])
-      }
+    const decodedPayload = decodeBase64Utf8(blockMatch[1].trim());
+    if (/[<][a-z!/]/i.test(decodedPayload)) {
+      return decodedPayload;
+    }
+
+    const parsed = JSON.parse(decodedPayload);
+    const extractedHtml = findLessonPlanHtml(parsed);
+    if (extractedHtml) {
+      return extractedHtml;
+    }
+
+    return decoded.replace(/<!--\s*MATA_LESSON_BLOCK:[\s\S]+?-->/g, "").trim();
+  } catch (error) {
+    console.error("解析 growth lessonPlan 失败:", error);
+    return decoded.replace(/<!--\s*MATA_LESSON_BLOCK:[\s\S]+?-->/g, "").trim();
+  }
+};
+
+const renderLessonPlan = async () => {
+  lessonPlanLoading.value = true;
+  try {
+    const currentChapter = chapterList.value.find((item) => item.id === chapterId.value);
+    currentChapterName.value = currentChapter?.name || chapterName.value;
+    lessonPlanHtml.value = normalizeLessonPlanHtml(currentChapter?.lessonPlan || "");
+  } finally {
+    lessonPlanLoading.value = false;
+  }
+};
+
+const loadCourseDetail = async () => {
+  if (!courseId.value) {
+    lessonPlanHtml.value = "";
+    currentChapterName.value = chapterName.value;
+    return;
+  }
+
+  try {
+    const data = await getTeacherCourseDetail(courseId.value);
+    chapterList.value = (data?.chapters || data?.chapterList || []).map((item: any) => ({
+      id: String(item.chapterId || item.id || ""),
+      name: item.chapterName || item.name || "",
+      lessonPlan: String(item.lessonPlan || ""),
+    }));
+    await renderLessonPlan();
+  } catch (error) {
+    console.error("加载 growth 课程详情失败:", error);
+    lessonPlanHtml.value = "";
+    currentChapterName.value = chapterName.value;
+  }
+};
+
+const loadChapterResources = async () => {
+  if (!chapterId.value) return;
+  try {
+    const data = await getTeacherCourseChapterResourceList(chapterId.value);
+    resources.value = data || [];
+    if (resources.value.length > 0 && resources.value[0]) {
+      selectedResource.value = resources.value[0];
     }
   } catch (error) {
-    console.error('Failed to load chapter resources:', error)
+    console.error("加载 growth 章节资源失败:", error);
+    resources.value = [];
   }
-}
+};
+
+const selectResource = (item: ResourceItem) => {
+  selectedResource.value = item;
+};
 
 const getFileType = (fileName: string) => {
-  const ext = fileName?.split('.').pop()?.toLowerCase() || ''
+  const ext = fileName?.split(".").pop()?.toLowerCase() || "";
   const typeMap: Record<string, string> = {
-    doc: 'word', docx: 'word',
-    ppt: 'ppt', pptx: 'ppt',
-    xls: 'excel', xlsx: 'excel',
-    pdf: 'pdf',
-    jpg: 'image', jpeg: 'image', png: 'image', gif: 'image', bmp: 'image', webp: 'image', svg: 'image',
-    mp4: 'video', mov: 'video', webm: 'video'
-  }
-  return typeMap[ext] || 'default'
-}
+    doc: "word",
+    docx: "word",
+    ppt: "ppt",
+    pptx: "ppt",
+    xls: "excel",
+    xlsx: "excel",
+    pdf: "pdf",
+    jpg: "image",
+    jpeg: "image",
+    png: "image",
+    gif: "image",
+    bmp: "image",
+    webp: "image",
+    svg: "image",
+    mp4: "video",
+    mov: "video",
+    webm: "video",
+  };
+  return typeMap[ext] || "default";
+};
 
 const getFileIconSrc = (type: string) => {
   const iconMap: Record<string, string> = {
@@ -188,28 +316,16 @@ const getFileIconSrc = (type: string) => {
     ppt: pptIcon,
     pdf: pdfIcon,
     video: mp4Icon,
-    image: pngIcon
-  }
-  return iconMap[type] || docIcon
-}
+    image: pngIcon,
+  };
+  return iconMap[type] || docIcon;
+};
 
-const selectResource = async (item: ResourceItem) => {
-  if (selectedResource.value?.resourceId === item.resourceId) return
-  pptPreviewUrl.value = ''
-  selectedResource.value = item
-  previewLoading.value = true
+const goBack = () => router.back();
 
-  try {
-    const fileType = getFileType(item.fileName)
-    if (['word', 'ppt', 'pdf', 'image', 'excel'].includes(fileType) && item.resourceUrl) {
-      pptPreviewUrl.value = getPptPreviewUrl(item.resourceUrl)
-    }
-    previewLoading.value = false
-  } catch (error) {
-    console.error('Failed to load preview:', error)
-    previewLoading.value = false
-  }
-}
+onMounted(async () => {
+  await Promise.allSettled([loadCourseDetail(), loadChapterResources()]);
+});
 </script>
 
 <style scoped>
@@ -232,7 +348,6 @@ const selectResource = async (item: ResourceItem) => {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 顶部导航 */
 .learn-header {
   height: 50px;
   width: 100%;
@@ -250,6 +365,13 @@ const selectResource = async (item: ResourceItem) => {
   gap: 12px;
 }
 
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .back-btn {
   width: 32px;
   height: 32px;
@@ -264,15 +386,21 @@ const selectResource = async (item: ResourceItem) => {
   margin-right: 8px;
 }
 
-.back-btn:hover { background: rgba(255, 255, 255, 0.25); }
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
 
 .chapter-name {
   color: white;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-/* 主体 */
+.course-name {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+}
+
 .learn-body {
   flex: 1;
   width: min(1920px, max(var(--classroom-min-width), 100%));
@@ -282,145 +410,88 @@ const selectResource = async (item: ResourceItem) => {
   overflow: hidden;
 }
 
-/* 左侧栏 */
-.sidebar-left {
-  width: 260px;
-  background: white;
-  border-right: 1px solid var(--classroom-border);
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  transition: width 0.3s;
-}
-
-.sidebar-left.collapsed { width: 0; }
-.sidebar-left.collapsed .sidebar-content {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sidebar-content {
-  flex: 1;
-  overflow-y: auto;
-  transition: opacity 0.2s;
-}
-
-.collapse-btn {
-  position: absolute;
-  top: 50%;
-  right: -12px;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 48px;
-  background: white;
-  border: 1px solid var(--classroom-border);
-  border-radius: 0 4px 4px 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-}
-
-.section-block { border-bottom: 1px solid rgba(174, 179, 181, 0.2); }
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-  background: #f8f9fa;
-}
-
-.resource-list { padding: 8px 12px; }
-
-.resource-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 13px;
-  color: #333;
-}
-
-.resource-item:hover { background: var(--classroom-primary-soft); }
-.resource-item.active {
-  background: var(--classroom-primary-light);
-  color: var(--classroom-primary);
-}
-
-.resource-icon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  object-fit: contain;
-}
-
-.resource-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.empty-tip {
-  padding: 8px;
-  color: #999;
-  font-size: 12px;
-  text-align: center;
-}
-
-/* 预览区 */
 .preview-area {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #eef1f5;
+  background: #ffffff;
   position: relative;
 }
 
 .preview-content {
   flex: 1;
   display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.learn-richtext-view {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #f8f9fa;
+}
+
+.learn-richtext-header {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.learn-richtext-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #7a8aa0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.learn-richtext-course,
+.learn-richtext-chapter {
+  color: #415167;
+}
+
+.learn-richtext-divider {
+  color: #b6c1ce;
+}
+
+.lesson-plan-surface {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e7edf7;
+  border-radius: 24px;
+  box-shadow: 0 18px 38px rgba(15, 40, 84, 0.08);
   overflow: hidden;
 }
 
-.iframe-preview-wrapper {
+.lesson-plan-content {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
 }
 
-.preview-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
+.learn-lesson-plan-surface {
+  padding: 0;
 }
 
-.video-preview-wrapper {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-}
-
-.preview-video {
-  max-width: 100%;
-  max-height: 100%;
+.learn-lesson-plan-content {
+  min-height: 100%;
 }
 
 .empty-preview {
   width: 100%;
   height: 100%;
+  min-height: 320px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -429,17 +500,13 @@ const selectResource = async (item: ResourceItem) => {
   gap: 16px;
 }
 
-.empty-preview p { margin: 0; font-size: 14px; }
-
-.empty-svg-large {
-  width: 140px;
-  height: 140px;
+.empty-preview p {
+  margin: 0;
 }
 
-/* 加载 */
 .preview-loading {
   width: 100%;
-  height: 100%;
+  min-height: 320px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -458,6 +525,186 @@ const selectResource = async (item: ResourceItem) => {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.resource-sidebar {
+  position: fixed;
+  top: 92px;
+  right: 24px;
+  bottom: 92px;
+  width: 392px;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #e7edf7;
+  border-radius: 28px;
+  box-shadow: 0 18px 38px rgba(15, 40, 84, 0.08);
+  overflow: hidden;
+  z-index: 40;
+}
+
+.resource-sidebar__inner {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: row-reverse;
+}
+
+.resource-sidebar__nav {
+  width: 88px;
+  flex-shrink: 0;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 1px solid #edf2f8;
+  background: linear-gradient(180deg, #fcfdff 0%, #f4f7fc 100%);
+}
+
+.resource-nav-item {
+  position: relative;
+  min-height: 84px;
+  padding: 12px 6px;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #4b8eff 0%, #2d66ed 55%, #1a4fd1 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 14px 26px rgba(45, 102, 237, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.resource-nav-item__icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.resource-nav-item__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.resource-nav-item__label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.resource-sidebar__panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.resource-sidebar__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.resource-sidebar__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.resource-sidebar__empty {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #97a3b5;
+  font-size: 14px;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #edf2f8;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.resource-item + .resource-item {
+  margin-top: 10px;
+}
+
+.resource-item.active {
+  border-color: rgba(45, 102, 237, 0.28);
+  background: #f8fbff;
+  box-shadow: inset 0 0 0 1px rgba(45, 102, 237, 0.06);
+}
+
+.resource-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.item-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.item-name {
+  display: block;
+  color: #2c3748;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.resource-fab {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d66ed 0%, #1657ea 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18px 34px rgba(45, 102, 237, 0.28);
+  cursor: pointer;
+  z-index: 45;
+}
+
+.resource-fab svg {
+  width: 22px;
+  height: 22px;
+}
+
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+  transform: translateX(16px);
 }
 </style>

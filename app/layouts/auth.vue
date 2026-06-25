@@ -24,7 +24,7 @@ const getAuthLayoutWidth = () => {
   const layoutClientWidth = authLayoutRef.value?.clientWidth || 0;
   const outerWidth = window.outerWidth || 0;
   const innerWidth = window.innerWidth || 0;
-  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360;
+  const referenceWidth = Math.max(outerWidth, innerWidth, clientWidth, 1360);
   const visibleWidthCandidates = [clientWidth, layoutClientWidth].filter(width => width > 0);
   const visibleWidth = visibleWidthCandidates.length
     ? Math.min(...visibleWidthCandidates)
@@ -82,17 +82,18 @@ onBeforeUnmount(() => {
   min-width: 0;
   width: 100%;
   min-height: 100vh;
-  overflow: hidden;
-  background: #ffffff;
+  overflow: auto;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
   color: #182132;
   font-family: "Plus Jakarta Sans", "PingFang SC", sans-serif;
 }
 
 .auth-shell__stage {
-  width: min(100%, 1600px);
+  width: 100%;
+  min-width: var(--auth-min-width);
   min-height: 100vh;
   margin: 0 auto;
-  padding: clamp(18px, 3vh, 40px) clamp(18px, 3vw, 40px);
+  padding: clamp(16px, 3vh, 40px) 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

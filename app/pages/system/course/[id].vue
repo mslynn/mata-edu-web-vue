@@ -1,233 +1,253 @@
 <template>
   <div ref="pageRef" class="course-detail-page" :style="{ '--course-shell-width': courseShellWidth }">
-    <div class="course-detail-header">
-      <div class="header-left">
-        <a href="javascript:;" class="back-link" @click="goBack">
-          <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <div class="course-detail-shell">
+      <div class="course-detail-breadcrumb">
+        <button type="button" class="course-detail-breadcrumb__back" @click="goBack">
+          <svg class="course-detail-breadcrumb__back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-        </a>
-        <div class="header-breadcrumb">
-          <button type="button" class="header-breadcrumb__link" @click="goBack">
-            {{ $t('course.courseResource') }}
-          </button>
-          <span class="header-breadcrumb__separator">/</span>
-          <span class="header-breadcrumb__current">{{ courseInfo.name || '--' }}</span>
-        </div>
+        </button>
+        <button type="button" class="course-detail-breadcrumb__link" @click="goBack">
+          {{ $t('course.courseResource') }}
+        </button>
+        <span class="course-detail-breadcrumb__separator">/</span>
+        <span class="course-detail-breadcrumb__current">{{ courseInfo.name || '--' }}</span>
       </div>
-      <div class="header-center">
-        <span class="course-status-tag">{{ $t('course.courseResource') }}</span>
-      </div>
-      <div class="header-right">
-        <button class="btn-outline" @click="showClassModal = true">{{ $t('course.setVisibleClass') }}</button>
-        <button class="btn-white" @click="showEvaluationModal = true">{{ $t('course.courseEvaluation') }}</button>
-      </div>
-    </div>
 
-    <div class="course-detail-summary">
-      <div class="course-summary-card">
-        <div class="course-summary-cover">
+      <section class="course-hero-card">
+        <div class="course-hero-card__media">
           <img
             v-if="courseInfo.courseCoverUrl"
             :src="courseInfo.courseCoverUrl"
             :alt="$t('common.courseCover')"
-            class="cover-img"
+            class="course-hero-card__image"
           />
-          <div v-else class="course-summary-cover__empty">{{ courseInfo.name?.slice(0, 2) || '课程' }}</div>
-        </div>
-
-        <div class="course-summary-main">
-          <div class="course-summary-title-row">
-            <h1 class="course-summary-title">{{ courseInfo.name }}</h1>
-            <div v-if="courseLabelList.length > 0" class="course-summary-tags">
-              <span v-for="label in courseLabelList" :key="label" class="course-summary-tag">
-                {{ label }}
-              </span>
-            </div>
-          </div>
-
-          <div class="course-summary-desc">
-            {{ courseInfo.description || $t('common.noData') }}
-          </div>
-
-          <div class="course-summary-actions">
-            <button class="summary-action-btn summary-action-btn--primary" @click="showEvaluationModal = true">
-              {{ $t('course.courseEvaluation') }}
-            </button>
-            <button class="summary-action-btn summary-action-btn--ghost" @click="showClassModal = true">
-              {{ $t('course.setVisibleClass') }}
-            </button>
+          <div v-else class="course-hero-card__placeholder">
+            <span>{{ courseInfo.name?.slice(0, 2) || '课程' }}</span>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- 设置可见班级弹窗 -->
-    <ClassVisibilityModal v-model:visible="showClassModal" :course-id="String(route.params.id)" @confirm="handleClassConfirm" />
+        <div class="course-hero-card__content">
+          <div class="course-hero-card__badges">
+            <span class="course-hero-card__badge course-hero-card__badge--primary">
+              {{ courseLabelList[0] || $t('course.courseResource') }}
+            </span>
+            <span class="course-hero-card__badge">{{ chapters.length }} Chapters</span>
+            <span class="course-hero-card__badge">{{ evaluationList.length }} Lessons</span>
+          </div>
 
-    <!-- 课程测评弹窗 -->
-    <CourseEvaluationModal v-model:visible="showEvaluationModal" :course-id="String(route.params.id)"
-      @distribute="handleDistribute" />
-
-    <!-- 开课设置弹窗 -->
-    <StartClassModal v-model:visible="showStartClassModal" :class-list="startClassData.classList"
-      :course-list="startClassData.courseList" :course-tree="startClassData.courseTree"
-      :initial-course-id="startClassData.initialCourseId" :initial-chapter-id="startClassData.initialChapterId"
-      theme="teacher2" ref="startClassModalRef" @class-change="handleClassChange" @course-change="handleCourseChange"
-      @confirm="handleStartClassConfirm" />
-
-    <div ref="courseMainRef" class="course-detail-body">
-      <aside class="course-detail-sidebar">
-        <div class="course-sidebar-card">
-          <div class="course-sidebar-title">{{ $t('course.chapterDetails') }}</div>
-          <div class="course-chapter-list">
-            <div
-              v-for="chapter in chapters"
-              :key="chapter.id"
-              class="course-chapter-item"
-              :class="{ active: activeChapter === chapter.id }"
-              @click="activeChapter = chapter.id"
-            >
-              <div class="course-chapter-main">
-                <span class="course-chapter-name">{{ chapter.name }}</span>
-                <span class="course-chapter-status">
-                  {{ chapter.isPrepare === 1 ? $t('course.continuePrepare') : $t('course.startPrepare') }}
-                </span>
-              </div>
-              <div class="course-chapter-actions">
-                <button class="chapter-action-btn chapter-action-btn--ghost" @click.stop="handlePrepare(chapter)">
-                  {{ chapter.isPrepare === 1 ? $t('course.continuePrepare') : $t('course.startPrepare') }}
-                </button>
-                <button class="chapter-action-btn chapter-action-btn--primary" @click.stop="handleStartClass(chapter)">
-                  {{ $t('course.startClass') }}
-                </button>
-              </div>
+          <div class="course-hero-card__heading">
+            <div class="course-hero-card__title-block">
+              <h1 class="course-hero-card__title">{{ courseInfo.name || '--' }}</h1>
+              <p class="course-hero-card__desc">
+                {{ courseInfo.description || $t('common.noData') }}
+              </p>
             </div>
           </div>
         </div>
-      </aside>
+      </section>
 
-      <section class="course-detail-workspace">
-        <div class="course-tab-shell">
-          <button
-            v-for="tab in tabs"
-            :key="tab.value"
-            class="course-tab-btn"
-            :class="{ active: activeTab === tab.value }"
-            @click="activeTab = tab.value"
+      <section class="course-section-card">
+        <div class="course-section-card__header">
+          <div class="course-section-card__header-main">
+            <button type="button" class="course-section-card__toggle" @click="chaptersExpanded = !chaptersExpanded">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                :style="{ transform: chaptersExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }"
+              >
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <h2 class="course-section-card__title">{{ $t('course.curriculumChapters') }}</h2>
+            <span class="course-section-card__count">{{ chapters.length }} {{ $t('course.lessons') }}</span>
+          </div>
+        </div>
+
+        <div v-if="chaptersExpanded && chapters.length > 0" class="chapter-list">
+          <article
+            v-for="chapter in chapters"
+            :key="chapter.id"
+            class="chapter-row"
+            :class="{ active: activeChapter === chapter.id }"
+            @click="activeChapter = chapter.id"
           >
-            {{ tab.label }}
-          </button>
+            <div class="chapter-row__main">
+              <div class="chapter-row__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <div class="chapter-row__copy">
+                <h3 class="chapter-row__name">{{ chapter.name }}</h3>
+              </div>
+            </div>
+
+            <div class="chapter-row__actions">
+              <button class="chapter-row__btn chapter-row__btn--ghost" @click.stop="handlePrepare(chapter)">
+                Continue Prep
+              </button>
+              <button class="chapter-row__btn chapter-row__btn--primary" @click.stop="handleStartClass(chapter)">
+                Start Class
+              </button>
+            </div>
+          </article>
+        </div>
+        <div v-else-if="chaptersExpanded && chapters.length === 0" class="course-empty-state">{{ $t('common.noData') }}</div>
+      </section>
+
+      <section class="course-section-card">
+        <div class="course-section-card__header">
+          <div class="course-section-card__header-main">
+            <button type="button" class="course-section-card__toggle" @click="evaluationExpanded = !evaluationExpanded">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                :style="{ transform: evaluationExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }"
+              >
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <h2 class="course-section-card__title">Curriculum Evaluation</h2>
+          </div>
         </div>
 
-        <div class="course-resource-panel">
-          <div v-if="chapterLoading" class="course-empty-state">
-            <span>{{ $t('common.loading') }}</span>
-          </div>
+        <div v-if="evaluationExpanded && evaluationLoading" class="course-empty-state">加载中...</div>
+        <div v-else-if="evaluationExpanded && evaluationLoadError" class="course-empty-state">{{ evaluationLoadError }}</div>
+        <div v-else-if="evaluationExpanded && evaluationList.length === 0" class="course-empty-state">暂无课程测评</div>
+        <div v-else-if="evaluationExpanded" class="evaluation-list">
+          <article v-for="item in evaluationList" :key="item.exerciseId" class="evaluation-row">
+            <div class="evaluation-row__copy">
+              <h3 class="evaluation-row__title">{{ item.exerciseName }}</h3>
+              <p class="evaluation-row__desc">{{ getEvaluationStatusText(item.status) }}</p>
+            </div>
 
-          <template v-else-if="activeTab === 'resource'">
-            <template v-if="teachingResources.length > 0">
-              <div v-for="group in teachingResources" :key="group.resourceName" class="resource-section">
-                <div class="section-header" @click="toggleTeachingSection(group.resourceName)">
-                  <svg class="arrow-icon" :class="{ expanded: teachingExpandedSections[group.resourceName] }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                  <span>{{ group.resourceName }}({{ group.resourceList?.length || 0 }})</span>
-                </div>
-                <div v-if="teachingExpandedSections[group.resourceName]" class="section-content">
-                  <div class="resource-grid">
-                    <div
-                      v-for="item in group.resourceList"
-                      :key="item.resourceId"
-                      class="resource-item"
-                      @click="openTeachingResource(item)"
-                    >
-                      <img class="resource-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
-                      <span class="resource-name">{{ item.fileName }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-            <div v-else class="course-empty-state">{{ $t('common.noData') }}</div>
-          </template>
-
-          <template v-else-if="activeTab === 'task'">
-            <template v-if="taskResources.length > 0">
-              <div v-for="group in taskResources" :key="group.resourceName" class="resource-section">
-                <div class="section-header" @click="toggleTaskSection(group.resourceName)">
-                  <svg class="arrow-icon" :class="{ expanded: taskExpandedSections[group.resourceName] }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                  <span>{{ group.resourceName }}({{ group.resourceList?.length || 0 }})</span>
-                </div>
-                <div v-if="taskExpandedSections[group.resourceName]" class="section-content">
-                  <div class="resource-grid">
-                    <div
-                      v-for="item in group.resourceList"
-                      :key="item.resourceId"
-                      class="resource-item"
-                      @click="openTaskResource(item)"
-                    >
-                      <img class="resource-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
-                      <span class="resource-name">{{ item.fileName }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-            <div v-else class="course-empty-state">{{ $t('common.noData') }}</div>
-          </template>
-
-          <template v-else-if="activeTab === 'personal'">
-            <template v-if="personalResources.length > 0">
-              <div v-for="group in personalResources" :key="group.resourceName" class="resource-section">
-                <div class="section-header" @click="togglePersonalSection(group.resourceName)">
-                  <svg class="arrow-icon" :class="{ expanded: personalExpandedSections[group.resourceName] }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                  <span>{{ group.resourceName }}({{ group.resourceList?.length || 0 }})</span>
-                </div>
-                <div v-if="personalExpandedSections[group.resourceName]" class="section-content">
-                  <div class="resource-grid">
-                    <div
-                      v-for="item in group.resourceList"
-                      :key="item.resourceId"
-                      class="resource-item"
-                      @click="openPersonalResource(item)"
-                    >
-                      <img class="resource-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
-                      <span class="resource-name">{{ item.fileName }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-            <div v-else class="course-empty-state">{{ $t('common.noData') }}</div>
-          </template>
+            <div class="evaluation-row__actions">
+              <button class="evaluation-row__btn evaluation-row__btn--primary" @click="handleStartEvaluation">
+                Start Test
+              </button>
+            </div>
+          </article>
         </div>
       </section>
     </div>
+
+    <CourseEvaluationModal
+      v-model:visible="showEvaluationModal"
+      :course-id="String(route.params.id)"
+      @distribute="handleDistribute"
+    />
+
+    <SetExamModal
+      v-model:visible="showSetExamModal"
+      :course-id="String(route.params.id)"
+      :exercise-id="currentSetExamExerciseId"
+      @submit="handleExamSubmit"
+      @withdraw="handleExamWithdraw"
+    />
+
+    <ExerciseDetailModal
+      v-model="showExerciseDetailModal"
+      :exercise-id="currentExerciseId"
+      detail-source="courseEvaluation"
+    />
+
+    <SelectGradingClassModal
+      v-model:visible="showGradingClassModal"
+      :loading="gradingClassLoading"
+      :options="gradingClassOptions"
+      @select="handleGradingClassSelect"
+    />
+
+    <StartClassModal
+      v-model:visible="showStartClassModal"
+      :class-list="startClassData.classList"
+      :initial-course-id="startClassData.initialCourseId"
+      :initial-chapter-id="startClassData.initialChapterId"
+      :class-only="true"
+      theme="teacher2"
+      ref="startClassModalRef"
+      @confirm="handleStartClassConfirm"
+    />
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted, onBeforeUnmount, computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { cursorAdmin } from '~/composables/api/curosr'
 import { useTeacher } from '~/composables/api/useTeacher'
 import { ElMessage } from '~/components/ui'
 
-const { locale, t } = useI18n()
-definePageMeta({ layout: 'blank' })
+type ChapterId = string | number
+
+interface ChapterItem {
+  id: ChapterId
+  name: string
+  isPrepare: number
+}
+
+interface CourseEvaluationItem {
+  courseId: number | string
+  exerciseId: string
+  exerciseName: string
+  status: number
+}
+
+const { locale } = useI18n()
+
+definePageMeta({ layout: 'sidebar' })
 
 const route = useRoute()
 const router = useRouter()
 const pageRef = ref<HTMLElement | null>(null)
-const courseMainRef = ref<HTMLElement | null>(null)
 const courseLayoutWidth = ref(1360)
-const { getCursorDetail, startPrepare, getChapterResourceList } = cursorAdmin()
-const { getTeachChapterList, getClassListNoPage, getCourseMenuTree, getTeacherStatus } = useTeacher()
+const {
+  getCursorDetail,
+  startPrepare,
+  getCourseEvaluationList,
+  startDistribute,
+  withdrawExam
+} = cursorAdmin()
+const {
+  getClassListNoPage,
+  getTeacherStatus
+} = useTeacher()
+
+const courseInfo = ref({
+  id: route.params.id,
+  name: '',
+  description: '',
+  courseCoverUrl: '',
+  courseLabels: ''
+})
+
+const chapters = ref<ChapterItem[]>([])
+const activeChapter = ref<ChapterId | null>(null)
+const evaluationList = ref<CourseEvaluationItem[]>([])
+const evaluationLoading = ref(false)
+const evaluationLoadError = ref('')
+
+const chaptersExpanded = ref(true)
+const evaluationExpanded = ref(true)
+
+const showEvaluationModal = ref(false)
+const showSetExamModal = ref(false)
+const currentSetExamExerciseId = ref<string | null>(null)
+const showStartClassModal = ref(false)
+const startClassData = reactive({
+  classList: [] as { classId: string; className: string }[],
+  initialCourseId: '',
+  initialChapterId: ''
+})
+
+const ongoingClassroomBlockedMessage = '需先结束当前课程才能开始新的课程'
 
 const goBack = () => {
   router.push('/system/course')
@@ -243,10 +263,8 @@ const getCourseLayoutWidth = () => {
   const outerWidth = window.outerWidth || 0
   const innerWidth = window.innerWidth || 0
   const referenceWidth = outerWidth || innerWidth || clientWidth || 1360
-  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter((width) => width > 0)
-  const visibleWidth = visibleWidthCandidates.length
-    ? Math.min(...visibleWidthCandidates)
-    : referenceWidth
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(width => width > 0)
+  const visibleWidth = visibleWidthCandidates.length ? Math.min(...visibleWidthCandidates) : referenceWidth
   const boundedWidth = Math.min(referenceWidth, visibleWidth)
 
   return Math.max(1280, Math.round(boundedWidth))
@@ -264,6 +282,11 @@ const courseShellWidth = computed(() => {
   return `${Math.min(1920, Math.max(1280, Math.round(courseLayoutWidth.value * 0.9)))}px`
 })
 
+const courseLabelList = computed(() => {
+  if (!courseInfo.value.courseLabels) return []
+  return courseInfo.value.courseLabels.split(',').map(item => item.trim()).filter(item => item !== '')
+})
+
 const decodeHtmlEntities = (content: string) => {
   if (!content) return ''
   if (import.meta.client) {
@@ -271,6 +294,7 @@ const decodeHtmlEntities = (content: string) => {
     textarea.innerHTML = content
     return textarea.value
   }
+
   return content
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
@@ -295,7 +319,6 @@ const formatRichTextToPlainText = (content: string) => {
     .trim()
 }
 
-// 加载课程详情函数
 const loadCourseDetail = async () => {
   try {
     const data = await getCursorDetail(String(route.params.id))
@@ -304,19 +327,14 @@ const loadCourseDetail = async () => {
       courseInfo.value.description = formatRichTextToPlainText(data.courseDesc || courseInfo.value.description)
       courseInfo.value.courseCoverUrl = data.courseCoverUrl || ''
       courseInfo.value.courseLabels = data.courseLabels || ''
+      chapters.value = (data.chapterList || []).map((chapter: any, idx: number) => ({
+        id: chapter.chapterId || idx + 1,
+        name: chapter.chapterName || `章节${idx + 1}`,
+        isPrepare: chapter.isPrepare || 0
+      }))
 
-      // 更新章节列表
-      if (data.chapterList && Array.isArray(data.chapterList)) {
-        chapters.value = data.chapterList.map((c: any, idx: number) => ({
-          id: c.chapterId || idx + 1,
-          name: c.chapterName || `章节${idx + 1}`,
-          isPrepare: c.isPrepare || 0
-        }))
-
-        // 默认选中第一个章节并加载详情（仅在初次加载且没有选中章节时）
-        if (!activeChapter.value && chapters.value.length > 0 && chapters.value[0]) {
-          activeChapter.value = chapters.value[0].id
-        }
+      if (!activeChapter.value && chapters.value.length > 0) {
+        activeChapter.value = chapters.value[0]?.id || null
       }
     }
   } catch (error) {
@@ -324,230 +342,71 @@ const loadCourseDetail = async () => {
   }
 }
 
-// 监听语言变化
-watch(locale, () => {
-  loadCourseDetail()
-  if (activeChapter.value) {
-    loadChapterDetail(activeChapter.value)
-  }
-})
+const loadEvaluations = async () => {
+  evaluationLoading.value = true
+  evaluationLoadError.value = ''
 
-// 页面加载时
-onMounted(() => {
-  loadCourseDetail()
-  syncCourseLayoutWidth()
-  window.addEventListener('resize', syncCourseLayoutWidth)
-  window.visualViewport?.addEventListener('resize', syncCourseLayoutWidth)
-})
-
-const courseInfo = ref({
-  id: route.params.id,
-  name: '',
-  description: '',
-  courseCoverUrl: '',
-  courseLabels: ''
-})
-
-const courseLabelList = computed(() => {
-  if (!courseInfo.value.courseLabels) return []
-  return courseInfo.value.courseLabels.split(',').map(s => s.trim()).filter(s => s !== '')
-})
-const chapters = ref<{ id: number; name: string; isPrepare: number }[]>([])
-const activeChapter = ref<number | null>(null)
-const chapterLoading = ref(false)
-const tabs = computed(() => [
-  { label: t('prepare.teachingResource'), value: 'resource', resourceType: 1 },
-  { label: t('prepare.learningTask'), value: 'task', resourceType: 2 },
-  { label: t('prepare.personalResource'), value: 'personal', resourceType: 3 }
-])
-const activeTab = ref('resource')
-
-// 资源项接口定义
-interface ResourceItem {
-  resourceId: number
-  chapterId: string
-  resourceType: number
-  resourceCategory: number
-  resourceName: string
-  ossId: string
-  fileName: string
-  modifyNum: number
-}
-interface ResourceGroup {
-  resourceCategory: number | null
-  resourceName: string
-  resourceList: ResourceItem[]
-}
-
-// 教学资源数据
-const teachingResources = ref<ResourceGroup[]>([])
-const teachingExpandedSections = reactive<Record<string, boolean>>({})
-
-// 学习任务数据
-const taskResources = ref<ResourceGroup[]>([])
-const taskExpandedSections = reactive<Record<string, boolean>>({})
-
-// 个人资源数据
-const personalResources = ref<ResourceGroup[]>([])
-const personalExpandedSections = reactive<Record<string, boolean>>({})
-
-// 切换教学资源分组展开状态
-const toggleTeachingSection = (name: string) => {
-  teachingExpandedSections[name] = !teachingExpandedSections[name]
-}
-
-// 切换学习任务分组展开状态
-const toggleTaskSection = (name: string) => {
-  taskExpandedSections[name] = !taskExpandedSections[name]
-}
-
-// 切换个人资源分组展开状态
-const togglePersonalSection = (name: string) => {
-  personalExpandedSections[name] = !personalExpandedSections[name]
-}
-
-// 根据文件名获取文件类型
-const getFileType = (fileName: string) => {
-  const ext = fileName.split('.').pop()?.toLowerCase() || ''
-  const typeMap: Record<string, string> = {
-    doc: 'word',
-    docx: 'word',
-    ppt: 'ppt',
-    pptx: 'ppt',
-    xls: 'excel',
-    xlsx: 'excel',
-    pdf: 'pdf',
-    ucd: 'ucd'
-  }
-  return typeMap[ext] || 'default'
-}
-
-// 打开教学资源
-const openTeachingResource = (item: ResourceItem) => {
-  const type = getFileType(item.fileName)
-  navigateTo(`/system/course/prepare/${route.params.id}?chapterId=${activeChapter.value}&resourceId=${item.resourceId}&tab=resource&ossId=${item.ossId}&resourceName=${encodeURIComponent(item.fileName)}&resourceType=${type}`)
-}
-
-// 打开学习任务资源
-const openTaskResource = (item: ResourceItem) => {
-  const type = getFileType(item.fileName)
-  navigateTo(`/system/course/prepare/${route.params.id}?chapterId=${activeChapter.value}&resourceId=${item.resourceId}&tab=task&ossId=${item.ossId}&resourceName=${encodeURIComponent(item.fileName)}&resourceType=${type}`)
-}
-
-// 打开个人资源
-const openPersonalResource = (item: ResourceItem) => {
-  const type = getFileType(item.fileName)
-  navigateTo(`/system/course/prepare/${route.params.id}?chapterId=${activeChapter.value}&resourceId=${item.resourceId}&tab=personal&ossId=${item.ossId}&resourceName=${encodeURIComponent(item.fileName)}&resourceType=${type}`)
-}
-
-// 获取当前 tab 对应的 resourceType
-const getCurrentResourceType = () => {
-  const currentTab = tabs.value.find(t => t.value === activeTab.value)
-  return currentTab?.resourceType || 1
-}
-
-// 加载章节资源
-const loadChapterDetail = async (chapterId: number, resourceType?: number) => {
-  chapterLoading.value = true
   try {
-    const type = resourceType ?? getCurrentResourceType()
-    const data = await getChapterResourceList(String(chapterId), type)
-    if (data) {
-      if (type === 1) {
-        // 教学资源
-        teachingResources.value = data || []
-        teachingResources.value.forEach(group => {
-          if (teachingExpandedSections[group.resourceName] === undefined) {
-            teachingExpandedSections[group.resourceName] = true
-          }
-        })
-      } else if (type === 2) {
-        // 学习任务
-        taskResources.value = data || []
-        taskResources.value.forEach(group => {
-          if (taskExpandedSections[group.resourceName] === undefined) {
-            taskExpandedSections[group.resourceName] = true
-          }
-        })
-      } else if (type === 3) {
-        // 个人资源
-        personalResources.value = data || []
-        personalResources.value.forEach(group => {
-          if (personalExpandedSections[group.resourceName] === undefined) {
-            personalExpandedSections[group.resourceName] = true
-          }
-        })
-      }
-    }
+    const data = await getCourseEvaluationList(String(route.params.id))
+    evaluationList.value = Array.isArray(data) ? data : []
   } catch (error) {
-    console.error('加载章节资源失败:', error)
+    console.error('获取课程测评列表失败:', error)
+    evaluationLoadError.value = '加载课程测评列表失败'
+    evaluationList.value = []
   } finally {
-    chapterLoading.value = false
+    evaluationLoading.value = false
   }
 }
 
-// 监听章节切换
-watch(activeChapter, (newChapterId) => {
-  if (newChapterId) {
-    loadChapterDetail(newChapterId)
-  }
-})
-
-// 监听 tab 切换
-watch(activeTab, () => {
-  if (activeChapter.value) {
-    loadChapterDetail(activeChapter.value)
-  }
-})
-
-// 引入图标图片
-import pptIcon from '~/assets/images/ppt.png'
-import docIcon from '~/assets/images/doc.png'
-import xlsIcon from '~/assets/images/xls.png'
-import pdfIcon from '~/assets/images/pdf.png'
-import mp4Icon from '~/assets/images/mp4.png'
-import pngIcon from '~/assets/images/png.png'
-import sbIcon from '~/assets/images/sb.png'
-import pyIcon from '~/assets/images/py.png'
-
-// 根据文件类型获取图标图片路径
-const getFileIconSrc = (type: string) => {
-  const iconMap: Record<string, string> = {
-    ppt: pptIcon, 
-    word: docIcon,
-    excel: xlsIcon,
-    pdf: pdfIcon,
-    video: mp4Icon,
-    image: pngIcon,
-    scratch: sbIcon,
-    python: pyIcon
-  }
-  return iconMap[type] || docIcon
+const getEvaluationStatusText = (status: number) => {
+  if (status === 2) return '全部下发'
+  if (status === 1) return '部分下发'
+  return '未下发'
 }
 
-// 设置可见班级弹窗
-const showClassModal = ref(false)
-const handleClassConfirm = (selectedIds: number[]) => {
-  console.log('选中的班级:', selectedIds)
-}
-
-// 课程测评弹窗
-const showEvaluationModal = ref(false)
-const handleDistribute = (item: { id: number; name: string }) => {
+const handleDistribute = (item: any) => {
   console.log('下发测评:', item)
 }
 
-// 开课设置弹窗
-const showStartClassModal = ref(false)
-const startClassModalRef = ref<any>(null)
-const startClassData = reactive({
-  classList: [] as { classId: string; className: string }[],
-  courseList: [] as { courseId: string; courseName: string }[],
-  courseTree: [] as { menuId: number | null; menuName: string; courseList: { courseId: string; courseName: string }[] }[],
-  initialCourseId: '',
-  initialChapterId: ''
-})
-const ongoingClassroomBlockedMessage = "需先结束当前课程才能开始新的课程"
+const handleExamSubmit = async (data: any) => {
+  try {
+    await startDistribute(data)
+    ElMessage.success('下发测评成功')
+    showSetExamModal.value = false
+    await loadEvaluations()
+  } catch (error) {
+    console.error('下发测评失败:', error)
+    ElMessage.error('下发测评失败')
+  }
+}
+
+const handleExamWithdraw = async (data: any) => {
+  try {
+    await withdrawExam(data)
+    ElMessage.success('撤回测评成功')
+    showSetExamModal.value = false
+    await loadEvaluations()
+  } catch (error) {
+    console.error('撤回测评失败:', error)
+    ElMessage.error('撤回测评失败')
+  }
+}
+
+const handleGradingClassSelect = async (option: { value: string; label: string }) => {
+  await router.push({
+    path: '/taskmanagement',
+    query: {
+      tab: 'assessment',
+      classId: option.value,
+      courseId: String(route.params.id),
+      exerciseId: String(currentGradingExerciseId.value || '')
+    }
+  })
+}
+
+const handleStartEvaluation = () => {
+  showEvaluationModal.value = true
+}
 
 const ensureNoOngoingClassroomBeforeStart = async () => {
   try {
@@ -563,147 +422,98 @@ const ensureNoOngoingClassroomBeforeStart = async () => {
   return true
 }
 
-// 班级切换时不再需要更新课程列表（班级和课程独立）
-const handleClassChange = (classId: string) => {
-  // 清空已选章节
-  if (startClassModalRef.value) {
-    startClassModalRef.value.setChapterList([])
-  }
-}
-
-// 课程切换时加载章节列表
-const handleCourseChange = async (courseId: string, classId: string) => {
-  try {
-    const data = await getTeachChapterList(courseId, classId)
-    if (data && startClassModalRef.value) {
-      const chapters = (Array.isArray(data) ? data : []).map((c: any) => ({
-        chapterId: String(c.chapterId),
-        chapterName: c.chapterName,
-        isLastClass: c.isLastClass || false
-      }))
-      startClassModalRef.value.setChapterList(chapters)
-    }
-  } catch (error) {
-    console.error('加载章节列表失败:', error)
-    if (startClassModalRef.value) {
-      startClassModalRef.value.setChapterList([])
-    }
-  }
-}
-
-// 确认开课
-const handleStartClassConfirm = async (data: { classId: string; courseId: string; chapterId: string }) => {
-  console.log('开课数据:', data)
-
+const beginClassDirectly = async (data: { classId: string; courseId: string; chapterId: string; className: string }) => {
   const { beginClass } = useTeacher()
-  const peerId = data.classId
-  const className =
-    startClassData.classList.find((item) => item.classId === data.classId)?.className || ''
 
   try {
     await beginClass({
       classId: data.classId,
       courseId: data.courseId,
       chapterId: data.chapterId,
-      peerId
+      peerId: data.classId
     })
-    console.log('开始上课成功')
-
-    navigateTo(`/system/classroom/${data.chapterId}?classId=${data.classId}&className=${encodeURIComponent(className)}&courseId=${data.courseId}&from=course&autoQuickLogin=1`)
+    navigateTo(`/system/classroom/${data.chapterId}?classId=${data.classId}&className=${encodeURIComponent(data.className)}&courseId=${data.courseId}&from=course&autoQuickLogin=1`)
   } catch (error: any) {
     console.error('开始上课失败:', error)
+    ElMessage.error('开始上课失败')
   }
 }
 
-// 章节操作
-const handlePrepare = async (chapter: { id: number; name: string; isPrepare: number }) => {
-  // 如果是开始备课（isPrepare === 0），先调用接口
+const handleStartClassConfirm = async (data: {
+  classId: string
+  courseId: string
+  chapterId: string
+}) => {
+  const className =
+    startClassData.classList.find(item => item.classId === data.classId)?.className || ''
+
+  if (!(await ensureNoOngoingClassroomBeforeStart())) {
+    return
+  }
+
+  await beginClassDirectly({
+    classId: data.classId,
+    className,
+    courseId: data.courseId,
+    chapterId: data.chapterId
+  })
+}
+
+const handlePrepare = async (chapter: ChapterItem) => {
   if (chapter.isPrepare === 0) {
     try {
       await startPrepare(String(chapter.id), String(route.params.id))
-      // 更新本地状态
       chapter.isPrepare = 1
     } catch (error) {
       console.error('开始备课失败:', error)
       return
     }
   }
-  // 跳转到备课页面
+
   navigateTo(`/system/course/prepare/${route.params.id}?chapterId=${chapter.id}`)
 }
 
-const handleStartClass = async (chapter: { id: number; name: string }) => {
-  console.log('开始上课:', chapter)
-
+const handleStartClass = async (chapter: ChapterItem) => {
   if (!(await ensureNoOngoingClassroomBeforeStart())) {
     return
   }
 
-  // 设置初始数据 
-  startClassData.initialCourseId = String(route.params.id)
-  startClassData.initialChapterId = String(chapter.id)
-
-  // 并行调用两个独立的接口
   try {
-    const [classListRes, courseTreeRes] = await Promise.all([
-      getClassListNoPage(),
-      getCourseMenuTree()
-    ])
+    startClassData.initialCourseId = String(route.params.id)
+    startClassData.initialChapterId = String(chapter.id)
 
-    // 设置班级列表
-    if (classListRes && Array.isArray(classListRes)) {
-      startClassData.classList = classListRes.map((item: any) => ({
-        classId: String(item.classId || item.id),
-        className: item.className
-      }))
-    } else {
-      startClassData.classList = []
+    const classListRes = await getClassListNoPage()
+
+    startClassData.classList = Array.isArray(classListRes)
+      ? classListRes.map((item: any) => ({
+          classId: String(item.classId || item.id),
+          className: item.className
+        }))
+      : []
+
+    if (startClassData.classList.length === 0) {
+      ElMessage.warning('暂无可用班级，无法开始上课')
+      return
     }
 
-    // 设置课程树形结构
-    if (courseTreeRes && Array.isArray(courseTreeRes)) {
-      // 递归提取所有课程（用于扁平列表兼容）
-      const extractAllCourses = (nodes: any[]): { courseId: string; courseName: string }[] => {
-        let courses: { courseId: string; courseName: string }[] = []
-        nodes.forEach((node: any) => {
-          // 提取当前节点的课程
-          if (node.courseList && Array.isArray(node.courseList)) {
-            node.courseList.forEach((course: any) => {
-              courses.push({
-                courseId: String(course.courseId),
-                courseName: course.courseName
-              })
-            })
-          }
-          // 递归提取子节点的课程
-          if (node.children && Array.isArray(node.children)) {
-            courses = courses.concat(extractAllCourses(node.children))
-          }
-        })
-        return courses
-      }
-
-      // 设置树形结构（保持原始结构）
-      startClassData.courseTree = courseTreeRes
-
-      // 设置扁平列表（兼容）
-      startClassData.courseList = extractAllCourses(courseTreeRes)
-    } else {
-      startClassData.courseTree = []
-      startClassData.courseList = []
-    }
+    showStartClassModal.value = true
   } catch (error) {
     console.error('获取开课设置失败:', error)
-    startClassData.classList = []
-    startClassData.courseTree = []
-    startClassData.courseList = [
-      { courseId: String(route.params.id), courseName: courseInfo.value.name }
-    ]
+    ElMessage.error('开始上课失败')
   }
-
-  // 打开弹窗
-  showStartClassModal.value = true
 }
+
+watch(locale, () => {
+  loadCourseDetail()
+  loadEvaluations()
+})
+
+onMounted(async () => {
+  await Promise.allSettled([loadCourseDetail(), loadEvaluations()])
+  syncCourseLayoutWidth()
+  window.addEventListener('resize', syncCourseLayoutWidth)
+  window.visualViewport?.addEventListener('resize', syncCourseLayoutWidth)
+})
 
 onBeforeUnmount(() => {
   if (typeof window === 'undefined') return
@@ -716,562 +526,441 @@ onBeforeUnmount(() => {
 <style scoped>
 .course-detail-page {
   --course-shell-width: 1360px;
-  height: 100vh;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(120, 166, 255, 0.18), transparent 22%),
+    linear-gradient(180deg, #f8faff 0%, #f4f7fb 100%);
+}
+
+.course-detail-shell {
+  width: min(100%, 1800px, var(--course-shell-width));
+  margin: 0 auto;
+  padding: 24px clamp(20px, 2vw, 36px) 40px;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at top right, rgba(75, 142, 255, 0.10), transparent 24%),
-    linear-gradient(180deg, #f8f9fa 0%, #f5f7fa 100%);
-  overflow: hidden;
+  gap: 22px;
+  box-sizing: border-box;
 }
 
-.course-detail-header {
-  width: 100%;
+.course-detail-breadcrumb {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(20px, 1.8vw, 32px);
-  height: 50px;
-  background: #ffffff;
-  color: #333;
-  flex-shrink: 0;
-  border-bottom: 1px solid #e8e8e8;
-  position: relative;
+  gap: 10px;
+  color: #95a2b5;
+  font-size: 13px;
+  line-height: 1;
 }
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-link {
-  display: flex;
-  align-items: center;
-  color: #666;
-  text-decoration: none;
-}
-
-.back-link:hover {
-  color: #005bc2;
-}
-
-.back-icon {
-  width: 22px;
-  height: 22px;
-}
-
-.header-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #666;
-  font-size: 14px;
-}
-
-.header-breadcrumb__link {
+.course-detail-breadcrumb__back,
+.course-detail-breadcrumb__link {
   border: none;
-  padding: 0;
   background: transparent;
+  padding: 0;
   color: inherit;
-  font: inherit;
   cursor: pointer;
   transition: color 0.2s ease;
 }
 
-.header-breadcrumb__link:hover {
-  color: #005bc2;
+.course-detail-breadcrumb__back:hover,
+.course-detail-breadcrumb__link:hover {
+  color: #2d66ed;
 }
 
-.header-breadcrumb__separator {
-  color: #b5b5b5;
-}
-
-.header-breadcrumb__current {
-  color: #333;
-  font-weight: 500;
-}
-
-.header-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.course-status-tag {
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: #005bc2;
-  font-weight: 500;
-}
-
-.header-right {
-  display: flex;
-  gap: 12px;
-}
-
-.btn-outline {
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 13px;
-  cursor: pointer;
-  background: transparent;
-  color: #005bc2;
-  border: 1px solid #005bc2;
-  transition: all 0.2s;
-}
-
-.btn-outline:hover {
-  background: #f4f8ff;
-}
-
-.btn-white {
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 13px;
-  cursor: pointer;
-  background: #005bc2;
-  color: white;
-  border: none;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.btn-white:hover {
-  background: #004fa8;
-}
-
-.course-detail-summary {
-  width: min(100%, 1800px, var(--course-shell-width));
-  margin: 0 auto;
-  padding: 18px clamp(20px, 1.8vw, 32px) 0;
-  flex-shrink: 0;
-}
-
-.course-summary-card {
-  display: flex;
-  gap: 24px;
-  align-items: stretch;
-  padding: 22px;
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-}
-
-.course-summary-cover {
-  width: 220px;
-  aspect-ratio: 1 / 1;
-  flex-shrink: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #1679d8 0%, #005bc2 100%);
-  display: flex;
+.course-detail-breadcrumb__back {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.course-summary-cover__empty {
-  color: #ffffff;
-  font-size: 32px;
-  font-weight: 800;
+.course-detail-breadcrumb__back-icon {
+  width: 16px;
+  height: 16px;
 }
 
-.cover-img {
+.course-detail-breadcrumb__separator {
+  color: #c0cbda;
+}
+
+.course-detail-breadcrumb__current {
+  color: #5a6880;
+  font-weight: 600;
+}
+
+.course-hero-card,
+.course-section-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e7edf7;
+  border-radius: 24px;
+  box-shadow: 0 14px 32px rgba(15, 40, 84, 0.05);
+}
+
+.course-hero-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  min-height: 192px;
+  padding: 30px 24px;
+  align-items: center;
+}
+
+.course-hero-card__media {
+  width: 180px;
+  height: 140px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #0f1f38 0%, #1e3358 60%, #356de8 100%);
+  flex-shrink: 0;
+}
+
+.course-hero-card__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.course-summary-main {
-  flex: 1;
+.course-hero-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.course-hero-card__content {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
-.course-summary-title-row {
+.course-hero-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.course-hero-card__action {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 
-.course-summary-title {
-  margin: 0;
-  color: #20262d;
-  font-size: 24px;
+.course-hero-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.course-hero-card__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f3f7fd;
+  color: #6b7990;
+  font-size: 11px;
   font-weight: 700;
 }
 
-.course-summary-tags {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+.course-hero-card__badge--primary {
+  background: #ebf2ff;
+  color: #2d66ed;
 }
 
-.course-summary-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(0, 91, 194, 0.08);
-  border: 1px solid rgba(0, 91, 194, 0.22);
-  color: #005bc2;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.course-summary-desc {
-  height: 180px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: #f5f7fa;
-  color: #596063;
-  font-size: 14px;
-  line-height: 1.85;
-  white-space: pre-wrap;
-  word-break: break-word;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 91, 194, 0.28) transparent;
-}
-
-.course-summary-desc::-webkit-scrollbar {
-  width: 8px;
-}
-
-.course-summary-desc::-webkit-scrollbar-thumb {
-  background: rgba(0, 91, 194, 0.28);
-  border-radius: 999px;
-}
-
-.course-summary-desc::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.course-summary-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.summary-action-btn {
-  min-height: 38px;
-  padding: 0 20px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.summary-action-btn--primary {
-  border: none;
-  background: #005bc2;
-  color: #ffffff;
-}
-
-.summary-action-btn--primary:hover {
-  background: #004fa8;
-}
-
-.summary-action-btn--ghost {
-  border: 1px solid #005bc2;
-  background: #ffffff;
-  color: #005bc2;
-}
-
-.summary-action-btn--ghost:hover {
-  background: #f4f8ff;
-}
-
-.course-detail-body {
-  width: min(100%, 1800px, var(--course-shell-width));
-  margin: 0 auto;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 18px;
-  padding: 18px clamp(20px, 1.8vw, 32px) 20px;
-  overflow: hidden;
-}
-
-.course-detail-sidebar {
-  width: 420px;
-  flex-shrink: 0;
-  display: flex;
-  min-height: 0;
-  height: 100%;
-}
-
-.course-sidebar-card {
-  width: 100%;
-  height: 100%;
-  background: #ffffff;
-  border-radius: 14px;
+.course-hero-card__heading {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.course-hero-card__title-block {
+  min-width: 0;
+}
+
+.course-hero-card__title {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.course-hero-card__desc {
+  margin: 0;
+  color: #7a8597;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: -webkit-box;
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
-.course-sidebar-title {
-  text-align: center;
-  padding: 18px 20px;
-  font-size: 22px;
-  font-weight: 500;
-  color: #696969;
-  border-bottom: 1px solid #f0f0f0;
+.course-primary-action {
   flex-shrink: 0;
-}
-
-.course-chapter-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 8px 0;
-}
-
-.course-chapter-item {
-  margin: 0 12px 10px;
-  padding: 14px 16px;
+  min-width: 150px;
+  min-height: 36px;
+  padding: 0 18px;
+  border: none;
   border-radius: 12px;
-  border: 1px solid #edf1f5;
-  background: #ffffff;
+  background: linear-gradient(135deg, #2d66ed 0%, #1657ea 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  box-shadow: 0 10px 20px rgba(45, 102, 237, 0.18);
 }
 
-.course-chapter-item:hover,
-.course-chapter-item.active {
-  background: #f4f8ff;
-  border-color: rgba(0, 91, 194, 0.18);
+.course-section-card {
+  padding: 16px;
 }
 
-.course-chapter-main {
+.course-section-card__header {
+  margin-bottom: 8px;
+}
+
+.course-section-card__header-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.course-section-card__toggle {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #90a0b7;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.course-section-card__toggle svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.course-section-card__title {
+  margin: 0;
+  color: #162033;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.course-section-card__count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #eef2f7;
+  color: #8a97aa;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.chapter-list,
+.evaluation-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 480px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.chapter-list::-webkit-scrollbar,
+.evaluation-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chapter-list::-webkit-scrollbar-track,
+.evaluation-list::-webkit-scrollbar-track {
+  background: #f5f7fa;
+  border-radius: 3px;
+}
+
+.chapter-list::-webkit-scrollbar-thumb,
+.evaluation-list::-webkit-scrollbar-thumb {
+  background: #d1d9e6;
+  border-radius: 3px;
+}
+
+.chapter-list::-webkit-scrollbar-thumb:hover,
+.evaluation-list::-webkit-scrollbar-thumb:hover {
+  background: #b8c5d8;
+}
+
+.chapter-row,
+.evaluation-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 18px;
+  padding: 22px 18px;
+  border-radius: 18px;
 }
 
-.course-chapter-name {
-  color: #2d3337;
-  font-size: 14px;
-  font-weight: 600;
+.chapter-row:hover,
+.chapter-row.active,
+.evaluation-row:hover {
+  background: #fbfdff;
 }
 
-.course-chapter-status {
-  flex-shrink: 0;
-  color: #005bc2;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.course-chapter-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.chapter-action-btn {
-  min-height: 32px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.chapter-action-btn--ghost {
-  border: 1px solid #005bc2;
-  background: #ffffff;
-  color: #005bc2;
-}
-
-.chapter-action-btn--ghost:hover {
-  background: #f4f8ff;
-}
-
-.chapter-action-btn--primary {
-  border: none;
-  background: #005bc2;
-  color: #ffffff;
-}
-
-.chapter-action-btn--primary:hover {
-  background: #004fa8;
-}
-
-.course-detail-workspace {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.course-tab-shell {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  padding: 0 0 0 16px;
-  flex-shrink: 0;
-}
-
-.course-tab-btn {
-  min-width: 140px;
-  padding: 12px 24px;
-  border: 1px solid #d6dde6;
-  border-bottom: none;
-  border-radius: 12px 12px 0 0;
-  font-size: 16px;
-  color: #666;
-  background: #ffffff;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.course-tab-btn:hover {
-  color: #005bc2;
-}
-
-.course-tab-btn.active {
-  background: #005bc2;
-  border-color: #005bc2;
-  color: #ffffff;
-}
-
-.course-resource-panel {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 22px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid #e8edf3;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-}
-
-.resource-section {
-  margin-bottom: 18px;
-}
-
-.section-header {
+.chapter-row__main {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 0;
-  font-size: 14px;
-  color: #333;
-  cursor: pointer;
-  font-weight: 600;
+  gap: 14px;
+  min-width: 0;
 }
 
-.section-header:hover {
-  color: #005bc2;
+.chapter-row__icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #ebf2ff;
+  color: #2d66ed;
 }
 
-.arrow-icon {
+.chapter-row__icon svg {
   width: 16px;
   height: 16px;
-  transition: transform 0.2s;
 }
 
-.arrow-icon.expanded {
-  transform: rotate(180deg);
+.chapter-row__copy,
+.evaluation-row__copy {
+  min-width: 0;
 }
 
-.section-content {
-  padding-left: 24px;
+.chapter-row__name,
+.evaluation-row__title {
+  margin: 0;
+  color: #1a2740;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
-.resource-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.evaluation-row__desc {
+  margin: 6px 0 0;
+  color: #8a97aa;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
-.resource-item {
+.chapter-row__actions,
+.evaluation-row__actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  background: #f8f9fa;
-  border-radius: 10px;
-  min-width: 220px;
-  max-width: 320px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid transparent;
-}
-
-.resource-item:hover {
-  background: #f4f8ff;
-  border-color: rgba(0, 91, 194, 0.14);
-}
-
-.resource-icon-img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
+  gap: 10px;
   flex-shrink: 0;
 }
 
-.resource-name {
+.chapter-row__btn,
+.evaluation-row__btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
   font-size: 13px;
-  color: #333;
-  line-height: 1.45;
-  word-break: break-all;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chapter-row__btn--ghost,
+.evaluation-row__btn--outline {
+  border: 1px solid #d9e2ef;
+  background: #ffffff;
+  color: #4f5f78;
+}
+
+.chapter-row__btn--ghost:hover,
+.evaluation-row__btn--outline:hover {
+  border-color: #c7d7f3;
+  color: #2d66ed;
+  background: #f8fbff;
+}
+
+.chapter-row__btn--primary,
+.evaluation-row__btn--primary {
+  border: none;
+  background: linear-gradient(135deg, #2d66ed 0%, #1657ea 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 20px rgba(45, 102, 237, 0.18);
+}
+
+.chapter-row__btn--primary:hover,
+.evaluation-row__btn--primary:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #255ee5 0%, #0f4fe0 100%);
+}
+
+.evaluation-row__btn--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .course-empty-state {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 260px;
-  color: #999;
+  min-height: 160px;
+  color: #97a3b5;
   font-size: 14px;
 }
 
-@media (max-width: 1400px) {
-  .course-detail-sidebar {
-    width: 360px;
+@media (max-width: 1080px) {
+  .course-hero-card {
+    grid-template-columns: 1fr;
+  }
+
+  .course-hero-card__heading,
+  .chapter-row,
+  .evaluation-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chapter-row__actions,
+  .evaluation-row__actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }
 
-@media (max-width: 1200px) {
-  .course-detail-header,
-  .course-detail-summary,
-  .course-detail-body {
+@media (max-width: 720px) {
+  .course-detail-shell {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .course-primary-action,
+  .chapter-row__btn,
+  .evaluation-row__btn {
     width: 100%;
   }
 
-  .course-detail-body {
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .course-detail-sidebar {
-    width: 100%;
-    height: auto;
-  }
-
-  .course-summary-card {
-    flex-direction: column;
-  }
-
-  .course-summary-cover {
-    width: 180px;
-  }
-
-  .course-chapter-list {
-    flex: none;
-    height: 420px;
+  .chapter-row__actions,
+  .evaluation-row__actions {
+    justify-content: stretch;
   }
 }
 </style>

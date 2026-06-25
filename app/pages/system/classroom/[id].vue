@@ -195,147 +195,8 @@
         </div>
       </div>
 
-      <!-- 左侧边栏：课件 + 任务 (黑板模式隐藏) -->
-      <aside
-        v-if="!isBlackboardMode"
-        class="sidebar-left"
-        :class="{ collapsed: leftCollapsed }"
-      >
-        <div class="sidebar-content">
-          <!-- 课件区域 -->
-          <div class="section-block">
-            <div class="section-title">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              <span>{{ t("classroom.courseware") }}</span>
-              <button class="send-btn" @click="showSendCoursewareModal = true">
-                {{ t("classroom.sendCoursewareToStudent") }}
-              </button>
-            </div>
-            <div class="resource-list">
-              <div v-if="resourceLoading" class="resource-loading">
-                {{ t("classroom.loading") }}
-              </div>
-              <div v-else-if="resourceList.length === 0" class="resource-empty">
-                {{ t("classroom.noCourseware") }}
-              </div>
-              <div
-                v-else
-                v-for="item in resourceList"
-                :key="item.id"
-                class="resource-item"
-                :class="{ active: activeResource === item.id }"
-                @click="selectResource(item)"
-              >
-                <img :src="getResourceIcon(item.type)" alt="" class="resource-icon" />
-                <span class="resource-name">{{ item.name }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 任务区域 -->
-          <div class="section-block">
-            <div class="section-title">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                />
-              </svg>
-              <span>{{ t("classroom.task") }}</span>
-            </div>
-            <div class="task-list">
-              <div v-if="taskLoading" class="empty-tip">{{ t("classroom.loading") }}</div>
-              <div v-else-if="visibleTaskGroups.length === 0" class="empty-tip">
-                {{ t("common.noData") }}
-              </div>
-              <div
-                v-else
-                v-for="group in visibleTaskGroups"
-                :key="getTaskGroupKey(group)"
-                class="task-group"
-              >
-                <div class="group-header" @click="toggleTaskGroup(getTaskGroupKey(group))">
-                  <svg
-                    class="expand-icon"
-                    :class="{ expanded: expandedGroups[getTaskGroupKey(group)] }"
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
-                  <span>{{ getTaskGroupLabel(group) }}</span>
-                </div>
-                <div v-if="expandedGroups[getTaskGroupKey(group)]" class="group-content">
-                  <template v-if="(group.resourceList || []).length > 0">
-                    <div
-                      v-for="(task, taskIndex) in group.resourceList || []"
-                      :key="getTaskItemSelectKey(task, group, taskIndex)"
-                      class="task-item"
-                      :class="{ active: selectedTaskKey === getTaskItemSelectKey(task, group, taskIndex) }"
-                      @click="selectTask(task, group, taskIndex)"
-                    >
-                      <span>{{ getTaskDisplayName(task) }}</span>
-                    </div>
-                  </template>
-                  <div v-else class="empty-tip">{{ getTaskGroupEmptyText(group) }}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button class="collapse-btn" @click="leftCollapsed = !leftCollapsed">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path :d="leftCollapsed ? 'M9 18l6-6-6-6' : 'M15 18l-6-6 6-6'" />
-          </svg>
-        </button>
-      </aside>
-
       <!-- 中间预览区 -->
       <main class="preview-area">
-        <div v-if="activeSidebarPanel !== 'task'" class="preview-toolbar">
-          <button class="toolbar-btn">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-            </svg>
-          </button>
-        </div>
         <div class="preview-content">
           <!-- 黑板模式（优先显示，即使在屏幕分享时也显示） -->
           <div v-if="isBlackboardMode" class="blackboard-wrapper">
@@ -347,18 +208,27 @@
             </div>
           </div>
           <!-- 文档预览区域 -->
-          <div v-else-if="activeSidebarPanel === 'task'" class="w-full h-full bg-white flex flex-col">
+          <div
+            v-else-if="activeSidebarPanel === 'task'"
+            class="w-full h-full bg-white flex flex-col"
+          >
             <div v-if="selectedTask" class="h-full w-full flex flex-col">
               <div
                 v-if="isFreeCoding && !isTaskIssued"
                 class="h-full w-full bg-[#F3F3F3] flex flex-col items-center justify-center px-6 py-6 text-center"
               >
                 <div class="text-[#444] leading-[1.35] mb-6">
-                  <div class="text-[16px] font-medium">{{ t("taskManagement.description1") }}</div>
-                  <div class="text-[16px] font-medium">{{ t("taskManagement.description2") }}</div>
+                  <div class="text-[16px] font-medium">
+                    {{ t("taskManagement.description1") }}
+                  </div>
+                  <div class="text-[16px] font-medium">
+                    {{ t("taskManagement.description2") }}
+                  </div>
                 </div>
 
-                <div class="w-full max-w-[720px] flex flex-wrap justify-center gap-x-10 gap-y-6">
+                <div
+                  class="w-full max-w-[720px] flex flex-wrap justify-center gap-x-10 gap-y-6"
+                >
                   <div
                     v-for="editor in editorsList"
                     :key="editor.id"
@@ -366,27 +236,64 @@
                   >
                     <div
                       class="w-[190px] rounded-[14px] overflow-hidden cursor-pointer border transition-all duration-200 bg-white"
-                      :class="selectedEditor === editor.id ? 'border-[#2EA9DF] shadow-[0_8px_20px_rgba(46,169,223,0.2)]' : 'border-[#BDBDBD] hover:border-[#95CAE3]'"
+                      :class="
+                        selectedEditor === editor.id
+                          ? 'border-[#2EA9DF] shadow-[0_8px_20px_rgba(46,169,223,0.2)]'
+                          : 'border-[#BDBDBD] hover:border-[#95CAE3]'
+                      "
                       @click="selectedEditor = editor.id"
                     >
-                      <div class="h-[128px] bg-[#F5F5F5] flex items-center justify-center">
-                        <img :src="editor.cover" :alt="editor.name" class="w-[72px] h-[72px] object-contain" />
+                      <div
+                        class="h-[128px] bg-[#F5F5F5] flex items-center justify-center"
+                      >
+                        <img
+                          :src="editor.cover"
+                          :alt="editor.name"
+                          class="w-[72px] h-[72px] object-contain"
+                        />
                       </div>
-                      <div class="h-[56px] bg-[#EAEAEA] px-3 flex items-center justify-center">
-                        <div class="text-[16px] leading-[1.15] text-[#3B3B3B] whitespace-pre-line">{{ editor.name }}</div>
+                      <div
+                        class="h-[56px] bg-[#EAEAEA] px-3 flex items-center justify-center"
+                      >
+                        <div
+                          class="text-[16px] leading-[1.15] text-[#3B3B3B] whitespace-pre-line"
+                        >
+                          {{ editor.name }}
+                        </div>
                       </div>
                     </div>
 
-                    <label class="mt-2.5 flex items-center gap-1.5 cursor-pointer select-none" @click.stop="selectedEditor = editor.id">
+                    <label
+                      class="mt-2.5 flex items-center gap-1.5 cursor-pointer select-none"
+                      @click.stop="selectedEditor = editor.id"
+                    >
                       <div
                         class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors"
-                        :class="selectedEditor === editor.id ? 'border-[#2EA9DF] bg-[#2EA9DF]' : 'border-[#BDBDBD] bg-white'"
+                        :class="
+                          selectedEditor === editor.id
+                            ? 'border-[#2EA9DF] bg-[#2EA9DF]'
+                            : 'border-[#BDBDBD] bg-white'
+                        "
                       >
-                        <svg v-if="selectedEditor === editor.id" width="12" height="12" viewBox="0 0 24 24" fill="none">
-                          <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <svg
+                          v-if="selectedEditor === editor.id"
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                        >
+                          <path
+                            d="M5 12l4 4 10-10"
+                            stroke="white"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
                         </svg>
                       </div>
-                      <span class="text-[14px] text-[#666]">{{ t("taskManagement.pushToStudents") }}</span>
+                      <span class="text-[14px] text-[#666]">{{
+                        t("taskManagement.pushToStudents")
+                      }}</span>
                     </label>
                   </div>
                 </div>
@@ -395,7 +302,10 @@
                   <MButton
                     type="primary"
                     class="!bg-[#2EA9DF] !text-white hover:!bg-[#1e9bd3] !h-9 !px-6 !text-[14px] shadow-md active:scale-95 transition-all"
-                    :class="{ '!bg-gray-200 !text-gray-400 !shadow-none !cursor-not-allowed hover:!bg-gray-200': !selectedEditor || taskIssuing }"
+                    :class="{
+                      '!bg-gray-200 !text-gray-400 !shadow-none !cursor-not-allowed hover:!bg-gray-200':
+                        !selectedEditor || taskIssuing,
+                    }"
                     :disabled="!selectedEditor || taskIssuing"
                     @click="handleFreeCodingIssue"
                   >
@@ -404,13 +314,31 @@
                 </div>
               </div>
 
-              <div v-else-if="isTaskIssued" class="w-full flex-1 flex flex-col min-h-0 overflow-visible">
-                <div class="px-6 py-4 flex items-center justify-between bg-white border-b border-gray-100 overflow-visible relative z-50">
+              <div
+                v-else-if="isTaskIssued"
+                class="w-full flex-1 flex flex-col min-h-0 overflow-visible"
+              >
+                <div
+                  class="px-6 py-4 flex items-center justify-between bg-white border-b border-gray-100 overflow-visible relative z-50"
+                >
                   <div class="flex items-center text-sm text-gray-600">
-                    <span>{{ issueType === "group" ? t("taskManagement.currentGroupSubmitted") : t("taskManagement.currentStudentSubmitted") }}:</span>
-                    <span class="text-[#1890FF] font-medium mx-1">{{ submittedCount }}</span>
-                    <span>{{ t("taskManagement.itemUnit") }}, {{ t("taskManagement.unsubmitted") }}:</span>
-                    <span class="text-[#FF4D4F] font-medium mx-1">{{ unsubmittedCount }}</span>
+                    <span
+                      >{{
+                        issueType === "group"
+                          ? t("taskManagement.currentGroupSubmitted")
+                          : t("taskManagement.currentStudentSubmitted")
+                      }}:</span
+                    >
+                    <span class="text-[#1890FF] font-medium mx-1">{{
+                      submittedCount
+                    }}</span>
+                    <span
+                      >{{ t("taskManagement.itemUnit") }},
+                      {{ t("taskManagement.unsubmitted") }}:</span
+                    >
+                    <span class="text-[#FF4D4F] font-medium mx-1">{{
+                      unsubmittedCount
+                    }}</span>
                     <span>{{ t("taskManagement.itemUnit") }}</span>
                   </div>
 
@@ -429,7 +357,9 @@
                           <span>{{ t("taskManagement.answerAnalysis") }}</span>
                           <button
                             class="relative w-11 h-6 rounded-full transition-colors duration-200 focus:outline-none"
-                            :class="answerAnalysisEnabled ? 'bg-[#005BC2]' : 'bg-gray-300'"
+                            :class="
+                              answerAnalysisEnabled ? 'bg-[#005BC2]' : 'bg-gray-300'
+                            "
                             @click="toggleAnswerAnalysis"
                           >
                             <span
@@ -462,7 +392,9 @@
                       </template>
                     </template>
 
-                    <template v-else-if="isUploadTask || isFreeCodingLikeTask || isAiPracticeTask">
+                    <template
+                      v-else-if="isUploadTask || isFreeCodingLikeTask || isAiPracticeTask"
+                    >
                       <MButton
                         class="!bg-white !text-[#FF4D4F] !border-gray-200 hover:!bg-red-50 hover:!border-red-200 px-4 py-1.5 h-9 shadow-sm"
                         @click="showTaskWithdrawModal = true"
@@ -479,8 +411,13 @@
                     </template>
 
                     <template v-else>
-                      <div class="px-3 py-1.5 bg-gray-50 text-gray-400 text-sm rounded-md border border-gray-200 flex items-center gap-2 cursor-not-allowed select-none h-9">
-                        <span class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">AI</span>
+                      <div
+                        class="px-3 py-1.5 bg-gray-50 text-gray-400 text-sm rounded-md border border-gray-200 flex items-center gap-2 cursor-not-allowed select-none h-9"
+                      >
+                        <span
+                          class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[10px] px-1.5 py-0.5 rounded font-medium"
+                          >AI</span
+                        >
                         {{ t("taskManagement.qaPushed") }}
                       </div>
 
@@ -507,19 +444,61 @@
                 </div>
 
                 <div class="flex-1 flex flex-col min-h-0 bg-white">
-                  <div v-if="(isUploadTask || isFreeCodingLikeTask) && isTaskIssued" class="mx-6 mt-4 px-4 py-2.5 bg-[#E6F7FF] border border-[#91D5FF] rounded-md flex items-center gap-2">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-[#1890FF] shrink-0">
-                      <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
-                      <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <div
+                    v-if="(isUploadTask || isFreeCodingLikeTask) && isTaskIssued"
+                    class="mx-6 mt-4 px-4 py-2.5 bg-[#E6F7FF] border border-[#91D5FF] rounded-md flex items-center gap-2"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      class="text-[#1890FF] shrink-0"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      />
+                      <path
+                        d="M12 8v4M12 16h.01"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      />
                     </svg>
-                    <span class="text-sm text-[#1890FF]">{{ t("taskManagement.uploadTaskHint") }}</span>
+                    <span class="text-sm text-[#1890FF]">{{
+                      t("taskManagement.uploadTaskHint")
+                    }}</span>
                   </div>
 
-                  <div class="flex-1 px-6 py-4 overflow-hidden flex flex-col min-h-0 relative">
-                    <div v-if="refreshingTaskList" class="absolute inset-0 z-20 bg-white/70 flex items-center justify-center rounded-lg">
-                      <svg class="animate-spin h-8 w-8 text-[#005BC2]" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  <div
+                    class="flex-1 px-6 py-4 overflow-hidden flex flex-col min-h-0 relative"
+                  >
+                    <div
+                      v-if="refreshingTaskList"
+                      class="absolute inset-0 z-20 bg-white/70 flex items-center justify-center rounded-lg"
+                    >
+                      <svg
+                        class="animate-spin h-8 w-8 text-[#005BC2]"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          class="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          stroke-width="4"
+                        />
+                        <path
+                          class="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                        />
                       </svg>
                     </div>
 
@@ -535,9 +514,14 @@
                       @select-all="handleTableSelectAll"
                     >
                       <template #header-submissionStatus="{ column }">
-                        <MFilterPopover v-model="submissionFilter" :options="submissionFilterOptions">
+                        <MFilterPopover
+                          v-model="submissionFilter"
+                          :options="submissionFilterOptions"
+                        >
                           <template #trigger>
-                            <div class="flex items-center justify-center gap-1 cursor-pointer hover:text-[#005BC2] transition-colors">
+                            <div
+                              class="flex items-center justify-center gap-1 cursor-pointer hover:text-[#005BC2] transition-colors"
+                            >
                               {{ column.title }}
                               <svg
                                 width="10"
@@ -557,17 +541,35 @@
                       </template>
 
                       <template #header-grade="{ column }">
-                        <div class="relative group flex items-center justify-center gap-1">
+                        <div
+                          class="relative group flex items-center justify-center gap-1"
+                        >
                           <span>{{ column.title }}</span>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" class="cursor-help">
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="#999"
+                            stroke-width="2"
+                            class="cursor-help"
+                          >
                             <circle cx="12" cy="12" r="10" />
                             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                             <line x1="12" y1="17" x2="12.01" y2="17" />
                           </svg>
-                          <div class="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 hidden group-hover:block">
-                            <div class="bg-black/90 text-white text-xs px-4 py-3 rounded-md shadow-lg relative text-center w-[280px]">
-                              <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-black/90 rotate-45"></div>
-                              <div class="mb-2 leading-relaxed">{{ t("taskManagement.gradeTooltipTitle") }}</div>
+                          <div
+                            class="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 hidden group-hover:block"
+                          >
+                            <div
+                              class="bg-black/90 text-white text-xs px-4 py-3 rounded-md shadow-lg relative text-center w-[280px]"
+                            >
+                              <div
+                                class="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-black/90 rotate-45"
+                              ></div>
+                              <div class="mb-2 leading-relaxed">
+                                {{ t("taskManagement.gradeTooltipTitle") }}
+                              </div>
                               <div class="space-y-0.5 text-gray-300">
                                 <div>[1%-10%] 0.5</div>
                                 <div>[11%-20%] 1</div>
@@ -588,20 +590,26 @@
                       <template #cell-submissionStatus="{ row }">
                         <span
                           class="px-2 py-1 rounded text-xs"
-                          :class="isSubmittedStatus(row.submissionStatus) ? 'bg-[#E6F7FF] text-[#1890FF]' : 'bg-[#FFF1F0] text-[#FF4D4F]'"
+                          :class="
+                            isSubmittedStatus(row.submissionStatus)
+                              ? 'bg-[#E6F7FF] text-[#1890FF]'
+                              : 'bg-[#FFF1F0] text-[#FF4D4F]'
+                          "
                         >
                           {{
                             row.submissionStatus === "resubmitted"
                               ? t("taskManagement.resubmitted")
                               : isSubmittedStatus(row.submissionStatus)
-                                ? t("taskManagement.submitted")
-                                : t("taskManagement.unsubmitted")
+                              ? t("taskManagement.submitted")
+                              : t("taskManagement.unsubmitted")
                           }}
                         </span>
                       </template>
 
                       <template #cell-scoreTotal="{ row }">
-                        <span class="text-sm text-gray-600">{{ row.scoreTotal || "-" }}</span>
+                        <span class="text-sm text-gray-600">{{
+                          row.scoreTotal || "-"
+                        }}</span>
                       </template>
 
                       <template #cell-grade="{ row }">
@@ -621,7 +629,11 @@
 
                       <template #cell-action="{ row }">
                         <div class="flex items-center justify-center gap-2">
-                          <template v-if="isExerciseTask && isSubmittedStatus(row.submissionStatus)">
+                          <template
+                            v-if="
+                              isExerciseTask && isSubmittedStatus(row.submissionStatus)
+                            "
+                          >
                             <button
                               class="px-3 py-1 text-xs text-[#005BC2] border border-[#005BC2] rounded hover:bg-[#F4F8FF] transition-colors"
                               @click="handleViewAndGrade(row)"
@@ -635,7 +647,12 @@
                               {{ t("taskManagement.returnToRedo") }}
                             </button>
                           </template>
-                          <template v-else-if="isFreeCodingLikeTask && isSubmittedStatus(row.submissionStatus)">
+                          <template
+                            v-else-if="
+                              isFreeCodingLikeTask &&
+                              isSubmittedStatus(row.submissionStatus)
+                            "
+                          >
                             <button
                               class="px-4 py-1.5 text-sm text-gray-600 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
                               @click="handleViewAndScore(row)"
@@ -655,29 +672,56 @@
                       </template>
 
                       <template #empty>
-                        <div class="flex flex-col items-center justify-center py-20 text-gray-400 text-sm">
+                        <div
+                          class="flex flex-col items-center justify-center py-20 text-gray-400 text-sm"
+                        >
                           {{ t("common.noData") }}
                         </div>
                       </template>
                     </MTable>
                   </div>
 
-                  <div v-if="isBatchMode && isExerciseTask" class="shrink-0 border-t border-gray-200 bg-white px-6 py-3 flex items-center justify-between">
+                  <div
+                    v-if="isBatchMode && isExerciseTask"
+                    class="shrink-0 border-t border-gray-200 bg-white px-6 py-3 flex items-center justify-between"
+                  >
                     <div class="flex items-center gap-4">
-                      <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-600">
+                      <label
+                        class="flex items-center gap-2 cursor-pointer text-sm text-gray-600"
+                      >
                         <div
                           class="w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors"
-                          :class="isAllSelected ? 'bg-[#005BC2] border-[#005BC2]' : 'border-gray-300 bg-white'"
+                          :class="
+                            isAllSelected
+                              ? 'bg-[#005BC2] border-[#005BC2]'
+                              : 'border-gray-300 bg-white'
+                          "
                           @click="handleSelectAllCheckbox"
                         >
-                          <svg v-if="isAllSelected" width="10" height="8" viewBox="0 0 10 8" fill="none">
-                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                          <svg
+                            v-if="isAllSelected"
+                            width="10"
+                            height="8"
+                            viewBox="0 0 10 8"
+                            fill="none"
+                          >
+                            <path
+                              d="M1 4L3.5 6.5L9 1"
+                              stroke="white"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
                           </svg>
                         </div>
                         {{ t("class.selectAll") }}
                       </label>
                       <span class="text-sm text-gray-500">
-                        {{ t("taskManagement.selectedCount", { count: selectedRowKeys.length }) }}
+                        {{
+                          t("taskManagement.selectedCount", {
+                            count: selectedRowKeys.length,
+                          })
+                        }}
                       </span>
                     </div>
                     <div class="flex items-center gap-3">
@@ -685,7 +729,14 @@
                         class="flex items-center gap-1.5 px-4 py-1.5 text-sm text-[#005BC2] hover:text-[#004a9f] transition-colors"
                         @click="handleBatchReturnToRedo"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                           <path d="M3 3v5h5" />
                         </svg>
@@ -702,8 +753,13 @@
                 </div>
               </div>
 
-              <div v-else class="flex-1 flex items-center justify-center w-full h-full bg-white">
-                <div class="flex w-full max-w-[560px] flex-col items-center px-6 text-center">
+              <div
+                v-else
+                class="flex-1 flex items-center justify-center w-full h-full bg-white"
+              >
+                <div
+                  class="flex w-full max-w-[560px] flex-col items-center px-6 text-center"
+                >
                   <Transition name="icon-fade" mode="out-in">
                     <svg
                       :key="selectedTaskKey"
@@ -749,7 +805,9 @@
                   <h2 class="mb-[22px] text-[24px] font-bold leading-none text-[#122B49]">
                     {{ t("taskManagement.taskNotIssued") }}
                   </h2>
-                  <p class="mb-[48px] max-w-[500px] text-[14px] leading-[2.3] text-[#364A63]">
+                  <p
+                    class="mb-[48px] max-w-[500px] text-[14px] leading-[2.3] text-[#364A63]"
+                  >
                     {{ t("taskManagement.taskNotIssuedDesc") }}
                   </p>
 
@@ -772,84 +830,191 @@
               </div>
             </div>
 
-            <div v-else class="flex-1 flex items-center justify-center text-sm text-gray-400">
+            <div
+              v-else
+              class="flex-1 flex items-center justify-center text-sm text-gray-400"
+            >
               {{ t("common.noData") }}
             </div>
           </div>
-          <!-- 文档预览区域 -->
-          <div v-else class="document-viewer">
-            <!-- 加载中 -->
-            <div v-if="previewLoading" class="preview-loading">
+          <div v-else class="classroom-richtext-view">
+            <div class="classroom-richtext-header">
+              <div class="classroom-richtext-meta">
+                <span class="classroom-richtext-course">{{
+                  currentCourseName || t("course.courseResource")
+                }}</span>
+                <span class="classroom-richtext-divider">/</span>
+                <span class="classroom-richtext-chapter">{{
+                  currentChapterName || t("common.noData")
+                }}</span>
+              </div>
+            </div>
+            <div v-if="lessonPlanLoading" class="preview-loading">
               <div class="spinner"></div>
               <span>{{ t("classroom.loading") }}</span>
             </div>
-            <!-- 未选择资源 -->
-            <div v-else-if="!selectedResource" class="empty-preview">
-              <svg
-                width="80"
-                height="80"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#ccc"
-                stroke-width="1"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              <p>{{ t("classroom.selectCoursewareToPreview") }}</p>
-            </div>
-            <!-- PPT/Word/PDF/图片 预览 -->
             <div
-              v-else-if="previewType === 'iframe' && iframePreviewUrl"
-              class="iframe-preview-wrapper"
+              v-else-if="lessonPlanHtml"
+              class="lesson-plan-surface classroom-lesson-plan-surface"
             >
-              <iframe
-                :src="iframePreviewUrl"
-                class="preview-iframe"
-                frameborder="0"
-                allowfullscreen
-              ></iframe>
+              <ShadowRichTextRenderer
+                class="lesson-plan-content classroom-lesson-plan-content"
+                :html="lessonPlanHtml"
+              />
             </div>
-            <!-- 视频预览 -->
-            <div v-else-if="previewType === 'video'" class="video-preview-wrapper">
-              <video
-                :src="selectedResource.resourceUrl"
-                controls
-                class="preview-video"
-                preload="metadata"
-              ></video>
-            </div>
-            <!-- UCD 文件 -->
-            <div v-else-if="previewType === 'ucd'" class="ucd-preview-wrapper">
-              <div class="ucd-preview-card">
-                <div class="ucd-icon"><span>ucd</span></div>
-                <p class="ucd-filename">{{ selectedResource.name }}</p>
-                <button class="ucd-btn" @click="downloadResource(selectedResource)">
-                  {{ t("classroom.download") }}
-                </button>
-              </div>
-            </div>
-            <!-- MC 文件 -->
-            <div v-else-if="previewType === 'mc'" class="ucd-preview-wrapper">
-              <div class="ucd-preview-card">
-                <div class="ucd-icon mc-icon"><span>mc</span></div>
-                <p class="ucd-filename">{{ selectedResource.name }}</p>
-                <button class="ucd-btn" @click="downloadResource(selectedResource)">
-                  {{ t("classroom.download") }}
-                </button>
-              </div>
-            </div>
-            <!-- 不支持预览 -->
             <div v-else class="empty-preview">
-              <p>{{ t("classroom.previewNotSupported") }}</p>
-              <button class="download-btn" @click="downloadResource(selectedResource)">
-                {{ t("classroom.downloadFile") }}
-              </button>
+              <p>{{ t("common.noData") }}</p>
             </div>
           </div>
         </div>
       </main>
     </div>
+
+    <Transition name="drawer">
+      <aside v-if="!isBlackboardMode && resourceDrawerVisible" class="resource-sidebar">
+        <div class="resource-sidebar__inner">
+          <div class="resource-sidebar__nav">
+            <button
+              class="resource-nav-item"
+              :class="{ active: activeResourceTab === 'resource' }"
+              @click="activeResourceTab = 'resource'"
+            >
+              <span class="resource-nav-item__icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path
+                    d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                  ></path>
+                </svg>
+              </span>
+              <span class="resource-nav-item__label">{{
+                t("classroom.courseware")
+              }}</span>
+            </button>
+
+            <button
+              class="resource-nav-item"
+              :class="{ active: activeResourceTab === 'task' }"
+              @click="activeResourceTab = 'task'"
+            >
+              <span class="resource-nav-item__icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  ></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </span>
+              <span class="resource-nav-item__label">{{ t("classroom.task") }}</span>
+            </button>
+          </div>
+
+          <div class="resource-sidebar__panel">
+            <div class="resource-sidebar__body">
+              <template v-if="activeResourceTab === 'resource'">
+                <div class="resource-sidebar__resource-card">
+                  <div class="resource-sidebar__resource-title">
+                    {{ currentChapterName || t("classroom.courseware") }}
+                  </div>
+                  <div class="resource-sidebar__resource-desc">
+                    {{ currentCourseName || t("course.courseResource") }}
+                  </div>
+                </div>
+              </template>
+
+              <template v-else>
+                <div v-if="taskLoading" class="resource-sidebar__empty">
+                  {{ t("classroom.loading") }}
+                </div>
+                <div
+                  v-else-if="visibleTaskGroups.length === 0"
+                  class="resource-sidebar__empty"
+                >
+                  {{ t("common.noData") }}
+                </div>
+                <div
+                  v-else
+                  v-for="group in visibleTaskGroups"
+                  :key="getTaskGroupKey(group)"
+                  class="resource-section"
+                >
+                  <button
+                    class="section-header"
+                    @click="toggleTaskGroup(getTaskGroupKey(group))"
+                  >
+                    <svg
+                      class="section-arrow"
+                      :class="{ expanded: expandedGroups[getTaskGroupKey(group)] }"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                    <span>{{ getTaskGroupLabel(group) }}</span>
+                  </button>
+
+                  <div
+                    v-if="expandedGroups[getTaskGroupKey(group)]"
+                    class="section-content"
+                  >
+                    <template v-if="(group.resourceList || []).length > 0">
+                      <div
+                        v-for="(task, taskIndex) in group.resourceList || []"
+                        :key="getTaskItemSelectKey(task, group, taskIndex)"
+                        class="resource-item"
+                        :class="{
+                          active:
+                            selectedTaskKey ===
+                            getTaskItemSelectKey(task, group, taskIndex),
+                        }"
+                        @click="selectTask(task, group, taskIndex)"
+                      >
+                        <div class="item-info">
+                          <span class="item-name">{{ getTaskDisplayName(task) }}</span>
+                        </div>
+                      </div>
+                    </template>
+                    <div
+                      v-else
+                      class="resource-sidebar__empty resource-sidebar__empty--inline"
+                    >
+                      {{ getTaskGroupEmptyText(group) }}
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </Transition>
+
+    <button
+      v-if="!isBlackboardMode"
+      class="resource-fab"
+      @click="resourceDrawerVisible = !resourceDrawerVisible"
+      :aria-pressed="resourceDrawerVisible"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path
+          d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"
+        ></path>
+      </svg>
+    </button>
 
     <!-- 发送课件弹窗 -->
     <SendCoursewareModal
@@ -863,7 +1028,7 @@
       @recall="(ids) => updateCoursewareSentStatus(ids, false)"
     />
 
-   <!-- 学生管理弹窗 -->
+    <!-- 学生管理弹窗 -->
     <StudentManageModal
       :visible="showStudentManageModal"
       :class-id="route.query.classId as string"
@@ -883,10 +1048,7 @@
       @confirm-student="handleIssueStudent"
     />
 
-    <TaskWithdrawModal
-      v-model="showTaskWithdrawModal"
-      @confirm="handleWithdrawConfirm"
-    />
+    <TaskWithdrawModal v-model="showTaskWithdrawModal" @confirm="handleWithdrawConfirm" />
 
     <ExerciseDetailModal
       v-model="showTaskExerciseDetailModal"
@@ -1077,13 +1239,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from "vue";
 import { usePeerJS } from "~/composables/usePeerJS";
 import { useTeacher } from "~/composables/api/useTeacher";
+import { cursorAdmin } from "~/composables/api/curosr";
 import { taskmanagementcenterApi } from "~/composables/api/taskmanagement";
 import { ElMessage } from "~/components/ui";
 import { useI18n } from "vue-i18n";
 import { scoreToStars } from "~/utils/star-rating";
+import ShadowRichTextRenderer from "~/components/ShadowRichTextRenderer.vue";
 import StudentManageModal from "../../../../StudentManageModal.vue";
 
 import docIcon from "~/assets/images/doc.png";
@@ -1103,18 +1267,20 @@ const { t } = useI18n();
 const route = useRoute();
 const config = useRuntimeConfig();
 const taskApi = taskmanagementcenterApi();
+const { getCursorDetail } = cursorAdmin();
 const { endClass, stopQuickLogin, createQuickLogin } = useTeacher();
 const { getQuickLoginInfo } = useTeacher();
 
-const signalingUrl = (config.public.signalingUrl as string) || 'ws://192.168.0.55:8001/resource/websocket'
+const signalingUrl =
+  (config.public.signalingUrl as string) || "ws://192.168.0.55:8001/resource/websocket";
 const peerJS = usePeerJS();
 
-let notifyWs: WebSocket | null = null
-let timer: ReturnType<typeof setInterval> | null = null
-let classBeginBroadcastTimer: ReturnType<typeof setInterval> | null = null
-let notifyReconnectTimer: ReturnType<typeof setTimeout> | null = null
-let classroomPageResizeObserver: ResizeObserver | null = null
-let isTeacherClassroomUnmounted = false
+let notifyWs: WebSocket | null = null;
+let timer: ReturnType<typeof setInterval> | null = null;
+let classBeginBroadcastTimer: ReturnType<typeof setInterval> | null = null;
+let notifyReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let classroomPageResizeObserver: ResizeObserver | null = null;
+let isTeacherClassroomUnmounted = false;
 const teacherPeerId = ref("");
 const classroomPageRef = ref<HTMLElement | null>(null);
 const CLASS_DURATION_LIMIT_SECONDS = 2 * 60 * 60;
@@ -1132,12 +1298,10 @@ const getClassroomLayoutWidth = () => {
   const pageClientWidth = classroomPageRef.value?.clientWidth || 0;
   const outerWidth = window.outerWidth || 0;
   const innerWidth = window.innerWidth || 0;
-  const referenceWidth =
-    outerWidth ||
-    innerWidth ||
-    clientWidth ||
-    1360;
-  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(width => width > 0);
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360;
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(
+    (width) => width > 0
+  );
   const visibleWidth = visibleWidthCandidates.length
     ? Math.min(...visibleWidthCandidates)
     : referenceWidth;
@@ -1176,8 +1340,12 @@ const formatTime = (seconds: number) => {
     .padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
-// 侧边栏折叠
-const leftCollapsed = ref(false);
+const resourceDrawerVisible = ref(false);
+const activeResourceTab = ref<"resource" | "task">("resource");
+const lessonPlanLoading = ref(false);
+const lessonPlanHtml = ref("");
+const currentCourseName = ref("");
+const currentChapterName = ref("");
 
 // 屏幕分享状态（使用 PeerJS composable 的状态）
 const isScreenSharing = computed(() => peerJS.isScreenSharing.value);
@@ -1199,7 +1367,9 @@ const showEndClassModal = ref(false);
 const showClassDurationLimitModal = ref(false);
 
 // 传给学生管理弹窗的快捷登录数据
-const quickLoginDataForModal = ref<{ classCode: string; classCodePwd: string; expirationDate: string } | undefined>();
+const quickLoginDataForModal = ref<
+  { classCode: string; classCodePwd: string; expirationDate: string } | undefined
+>();
 
 type QuickLoginInfo = {
   classCode: string;
@@ -1297,7 +1467,7 @@ const loadQuickLoginInfo = async () => {
     const data = await getQuickLoginInfo();
     applyQuickLoginInfo(data);
   } catch (error) {
-    console.error('加载快捷登录信息失败:', error)
+    console.error("加载快捷登录信息失败:", error);
     showLoginTip.value = false;
   }
 };
@@ -1453,6 +1623,14 @@ interface ResourceItem {
 const resourceList = ref<ResourceItem[]>([]);
 const resourceLoading = ref(false);
 
+interface ClassroomChapterItem {
+  id: string;
+  name: string;
+  lessonPlan: string;
+}
+
+const classroomChapterList = ref<ClassroomChapterItem[]>([]);
+
 // 未发送和已发送的课件列表（供弹窗使用）
 const unsentCoursewareList = computed(() =>
   resourceList.value.filter((item) => !item.isSent)
@@ -1460,6 +1638,140 @@ const unsentCoursewareList = computed(() =>
 const sentCoursewareList = computed(() =>
   resourceList.value.filter((item) => item.isSent)
 );
+
+const decodeHtmlEntities = (content: string) => {
+  if (!content) return "";
+  if (import.meta.client) {
+    const textarea = document.createElement("textarea");
+    textarea.innerHTML = content;
+    return textarea.value;
+  }
+
+  return content
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'");
+};
+
+const decodeBase64Utf8 = (value: string) => {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+  const binary = atob(padded);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder("utf-8").decode(bytes);
+};
+
+const findLessonPlanHtml = (payload: unknown): string => {
+  if (typeof payload === "string") {
+    const content = payload.trim();
+    if (!content) return "";
+    if (/[<][a-z!/]/i.test(content) || content.includes("&nbsp;")) {
+      return content;
+    }
+    return "";
+  }
+
+  if (Array.isArray(payload)) {
+    for (const item of payload) {
+      const html = findLessonPlanHtml(item);
+      if (html) return html;
+    }
+    return "";
+  }
+
+  if (payload && typeof payload === "object") {
+    const record = payload as Record<string, unknown>;
+    const preferredKeys = [
+      "html",
+      "content",
+      "lessonPlan",
+      "value",
+      "htmlContent",
+      "richText",
+    ];
+    for (const key of preferredKeys) {
+      const html = findLessonPlanHtml(record[key]);
+      if (html) return html;
+    }
+
+    for (const value of Object.values(record)) {
+      const html = findLessonPlanHtml(value);
+      if (html) return html;
+    }
+  }
+
+  return "";
+};
+
+const normalizeLessonPlanHtml = (content: string) => {
+  const decoded = decodeHtmlEntities(content || "").trim();
+  if (!decoded) return "";
+
+  const blockMatch = decoded.match(/<!--\s*MATA_LESSON_BLOCK:([\s\S]+?)-->/);
+  if (!blockMatch?.[1]) {
+    return decoded;
+  }
+
+  try {
+    const decodedPayload = decodeBase64Utf8(blockMatch[1].trim());
+    if (/[<][a-z!/]/i.test(decodedPayload)) {
+      return decodedPayload;
+    }
+
+    const parsed = JSON.parse(decodedPayload);
+    const extractedHtml = findLessonPlanHtml(parsed);
+    if (extractedHtml) {
+      return extractedHtml;
+    }
+
+    return decoded.replace(/<!--\s*MATA_LESSON_BLOCK:[\s\S]+?-->/g, "").trim();
+  } catch (error) {
+    console.error("解析课堂 lessonPlan 失败:", error);
+    return decoded.replace(/<!--\s*MATA_LESSON_BLOCK:[\s\S]+?-->/g, "").trim();
+  }
+};
+
+const renderLessonPlan = async () => {
+  lessonPlanLoading.value = true;
+  try {
+    const currentChapterId = String(route.params.id || "");
+    const currentChapter = classroomChapterList.value.find(
+      (chapter) => chapter.id === currentChapterId
+    );
+    lessonPlanHtml.value = normalizeLessonPlanHtml(currentChapter?.lessonPlan || "");
+  } finally {
+    lessonPlanLoading.value = false;
+  }
+};
+
+const loadClassroomCourseDetail = async () => {
+  try {
+    const courseId = String(route.query.courseId || "").trim();
+    if (!courseId) return;
+
+    const data = await getCursorDetail(courseId);
+    if (!data) return;
+
+    currentCourseName.value = data.courseName || "";
+    classroomChapterList.value = (data.chapterList || []).map(
+      (chapter: any, idx: number) => ({
+        id: String(chapter.chapterId || idx + 1),
+        name: chapter.chapterName || `章节${idx + 1}`,
+        lessonPlan: String(chapter.lessonPlan || ""),
+      })
+    );
+
+    const currentChapterId = String(route.params.id || "");
+    currentChapterName.value =
+      classroomChapterList.value.find((chapter) => chapter.id === currentChapterId)
+        ?.name || "";
+  } catch (error) {
+    console.error("加载课堂课程详情失败:", error);
+  }
+};
 
 // 课件接口
 const { getCoursewareList } = useTeacher();
@@ -1502,7 +1814,7 @@ const loadResourceList = async () => {
       }
     }
   } catch (error) {
-    console.error('加载课件列表失败:', error)
+    console.error("加载课件列表失败:", error);
   } finally {
     resourceLoading.value = false;
   }
@@ -1523,19 +1835,6 @@ const getFileExtension = (fileName: string) => {
 };
 
 const activeResource = ref("");
-
-// 预览相关
-interface SelectedResourceItem {
-  id: string;
-  name: string;
-  type: string;
-  resourceUrl?: string;
-  isSent?: boolean;
-}
-const selectedResource = ref<SelectedResourceItem | null>(null);
-const previewLoading = ref(false);
-const previewType = ref<"iframe" | "video" | "ucd" | "mc" | "unsupported" | "">("");
-const iframePreviewUrl = ref("");
 
 // 根据文件名获取文件类型
 const getFileType = (fileName: string) => {
@@ -1562,33 +1861,6 @@ const getFileType = (fileName: string) => {
     webm: "video",
   };
   return typeMap[ext] || "default";
-};
-
-// Base64 编码函数
-const base64Encode = (str: string): string => {
-  return btoa(
-    encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) =>
-      String.fromCharCode(parseInt(p1, 16))
-    )
-  );
-};
-
-// 获取 PPT 预览链接
-const getPptPreviewUrl = (url: string): string => {
-  const previewBaseUrl =
-    (config.public.previewBaseUrl as string)?.trim() || "http://192.168.0.145:8012";
-  return `${previewBaseUrl}/onlinePreview?url=${encodeURIComponent(base64Encode(url))}`;
-};
-
-// 下载资源
-const downloadResource = (item: SelectedResourceItem) => {
-  if (item.resourceUrl) {
-    const link = document.createElement("a");
-    link.href = item.resourceUrl;
-    link.download = item.name;
-    link.target = "_blank";
-    link.click();
-  }
 };
 
 // 左侧面板：课件 / 任务
@@ -1627,7 +1899,10 @@ const getTaskIdentity = (task: TaskResourceItem | null | undefined): string | nu
   return null;
 };
 
-const setDistributeTypeOverride = (task: TaskResourceItem | null | undefined, distributeType: number) => {
+const setDistributeTypeOverride = (
+  task: TaskResourceItem | null | undefined,
+  distributeType: number
+) => {
   const key = getTaskIdentity(task);
   if (!key) return;
   distributeTypeOverrides.value[key] = distributeType;
@@ -1651,7 +1926,10 @@ const resolveFreeCodingFileType = (): "vinci" | "nous" =>
   selectedEditor.value === "nous" ? "nous" : "vinci";
 
 const visibleTaskGroups = computed(() => {
-  return taskListData.value.filter((group) => group && group.resourceCategory !== null && group.resourceCategory !== undefined);
+  return taskListData.value.filter(
+    (group) =>
+      group && group.resourceCategory !== null && group.resourceCategory !== undefined
+  );
 });
 
 const taskCategoryLabelMap: Record<number, string> = {
@@ -1688,7 +1966,11 @@ const getTaskDisplayName = (task: TaskResourceItem) => {
   return task.fileName || task.resourceName || "-";
 };
 
-const getTaskItemSelectKey = (task: TaskResourceItem, group: TaskCategoryGroup, index: number) => {
+const getTaskItemSelectKey = (
+  task: TaskResourceItem,
+  group: TaskCategoryGroup,
+  index: number
+) => {
   const id = task.resourceId ?? task.id ?? task.taskId ?? index;
   return `${group.resourceCategory}_${String(id)}`;
 };
@@ -1726,7 +2008,9 @@ const isIssuedDistributeType = (distributeType: any) => {
   return dt === 1 || dt === 2;
 };
 
-const isTaskIssued = computed(() => isIssuedDistributeType(selectedTask.value?.distributeType));
+const isTaskIssued = computed(() =>
+  isIssuedDistributeType(selectedTask.value?.distributeType)
+);
 const issueTypeFromApi = computed(() => {
   const dt = Number(selectedTask.value?.distributeType);
   if (dt === 2) return "group";
@@ -1738,14 +2022,24 @@ const issueType = computed({
   set: () => {},
 });
 
-const isCustomExercise = computed(() => Number(selectedTask.value?.resourceCategory) === 11);
-const isClassExercise = computed(() => Number(selectedTask.value?.resourceCategory) === 6);
+const isCustomExercise = computed(
+  () => Number(selectedTask.value?.resourceCategory) === 11
+);
+const isClassExercise = computed(
+  () => Number(selectedTask.value?.resourceCategory) === 6
+);
 const isExerciseTask = computed(() => isCustomExercise.value || isClassExercise.value);
-const isAiPracticeTask = computed(() => Number(selectedTask.value?.resourceCategory) === 10);
+const isAiPracticeTask = computed(
+  () => Number(selectedTask.value?.resourceCategory) === 10
+);
 const isUploadTask = computed(() => false);
 const isFreeCoding = computed(() => Number(selectedTask.value?.resourceCategory) === 12);
-const isStudentCodingTask = computed(() => Number(selectedTask.value?.resourceCategory) === 7);
-const isFreeCodingLikeTask = computed(() => isFreeCoding.value || isStudentCodingTask.value);
+const isStudentCodingTask = computed(
+  () => Number(selectedTask.value?.resourceCategory) === 7
+);
+const isFreeCodingLikeTask = computed(
+  () => isFreeCoding.value || isStudentCodingTask.value
+);
 
 const isSubmittedStatus = (status: string) => {
   return status === "submitted" || status === "resubmitted";
@@ -1792,64 +2086,256 @@ const groupTaskData = ref<any[]>([]);
 const submissionFilter = ref("all");
 const filteredTaskData = computed(() => {
   if (submissionFilter.value === "all") return groupTaskData.value;
-  return groupTaskData.value.filter((item) => item.submissionStatus === submissionFilter.value);
+  return groupTaskData.value.filter(
+    (item) => item.submissionStatus === submissionFilter.value
+  );
 });
 
-const submittedCount = computed(() => groupTaskData.value.filter((item) => isSubmittedStatus(item.submissionStatus)).length);
-const unsubmittedCount = computed(() => groupTaskData.value.filter((item) => !isSubmittedStatus(item.submissionStatus)).length);
+const submittedCount = computed(
+  () =>
+    groupTaskData.value.filter((item) => isSubmittedStatus(item.submissionStatus)).length
+);
+const unsubmittedCount = computed(
+  () =>
+    groupTaskData.value.filter((item) => !isSubmittedStatus(item.submissionStatus)).length
+);
 
 const groupTaskColumns = computed(() => [
-  { key: "groupName", title: t("taskManagement.groupName"), align: "center" as const, width: "150px" },
-  { key: "leader", title: t("taskManagement.leader"), align: "center" as const, width: "100px" },
-  { key: "members", title: t("taskManagement.members"), align: "center" as const, width: "150px" },
-  { key: "submissionStatus", title: t("taskManagement.submissionStatus"), align: "center" as const, width: "120px" },
-  { key: "duration", title: t("taskManagement.durationMinutes"), align: "center" as const, width: "120px" },
-  { key: "submissionTime", title: t("taskManagement.submissionTime"), align: "center" as const, width: "150px" },
-  { key: "qaStatus", title: t("taskManagement.qaPushStatus"), align: "center" as const, width: "130px" },
-  { key: "action", title: t("common.operation"), align: "center" as const, width: "140px" },
+  {
+    key: "groupName",
+    title: t("taskManagement.groupName"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "leader",
+    title: t("taskManagement.leader"),
+    align: "center" as const,
+    width: "100px",
+  },
+  {
+    key: "members",
+    title: t("taskManagement.members"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "submissionStatus",
+    title: t("taskManagement.submissionStatus"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "duration",
+    title: t("taskManagement.durationMinutes"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "submissionTime",
+    title: t("taskManagement.submissionTime"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "qaStatus",
+    title: t("taskManagement.qaPushStatus"),
+    align: "center" as const,
+    width: "130px",
+  },
+  {
+    key: "action",
+    title: t("common.operation"),
+    align: "center" as const,
+    width: "140px",
+  },
 ]);
 
 const studentTaskColumns = computed(() => [
-  { key: "studentName", title: t("taskManagement.studentName"), align: "center" as const, width: "150px" },
-  { key: "studentAccount", title: t("taskManagement.studentAccount"), align: "center" as const, width: "150px" },
-  { key: "submissionStatus", title: t("taskManagement.submissionStatus"), align: "center" as const, width: "120px" },
-  { key: "duration", title: t("taskManagement.durationMinutes"), align: "center" as const, width: "120px" },
-  { key: "submissionTime", title: t("taskManagement.submissionTime"), align: "center" as const, width: "150px" },
-  { key: "qaStatus", title: t("taskManagement.qaPushStatus"), align: "center" as const, width: "130px" },
-  { key: "action", title: t("common.operation"), align: "center" as const, width: "140px" },
+  {
+    key: "studentName",
+    title: t("taskManagement.studentName"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "studentAccount",
+    title: t("taskManagement.studentAccount"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "submissionStatus",
+    title: t("taskManagement.submissionStatus"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "duration",
+    title: t("taskManagement.durationMinutes"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "submissionTime",
+    title: t("taskManagement.submissionTime"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "qaStatus",
+    title: t("taskManagement.qaPushStatus"),
+    align: "center" as const,
+    width: "130px",
+  },
+  {
+    key: "action",
+    title: t("common.operation"),
+    align: "center" as const,
+    width: "140px",
+  },
 ]);
 
-const aiPracticeStudentColumns = computed(() => studentTaskColumns.value.filter((col: any) => col.key !== "qaStatus"));
-const aiPracticeGroupColumns = computed(() => groupTaskColumns.value.filter((col: any) => col.key !== "qaStatus"));
+const aiPracticeStudentColumns = computed(() =>
+  studentTaskColumns.value.filter((col: any) => col.key !== "qaStatus")
+);
+const aiPracticeGroupColumns = computed(() =>
+  groupTaskColumns.value.filter((col: any) => col.key !== "qaStatus")
+);
 
 const customExerciseColumns = computed(() => [
-  { key: "studentName", title: t("taskManagement.studentName"), align: "center" as const, width: "120px" },
-  { key: "studentAccount", title: t("taskManagement.studentAccount"), align: "center" as const, width: "150px" },
-  { key: "submissionStatus", title: t("taskManagement.submissionStatus"), align: "center" as const, width: "100px" },
-  { key: "scoreTotal", title: t("taskManagement.scoreTotal"), align: "center" as const, width: "100px" },
-  { key: "duration", title: t("taskManagement.durationMinutes"), align: "center" as const, width: "120px" },
-  { key: "submissionTime", title: t("taskManagement.submissionTime"), align: "center" as const, width: "150px" },
-  { key: "grade", title: t("taskManagement.grade"), align: "center" as const, width: "120px" },
-  { key: "action", title: t("common.operation"), align: "center" as const, width: "180px" },
+  {
+    key: "studentName",
+    title: t("taskManagement.studentName"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "studentAccount",
+    title: t("taskManagement.studentAccount"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "submissionStatus",
+    title: t("taskManagement.submissionStatus"),
+    align: "center" as const,
+    width: "100px",
+  },
+  {
+    key: "scoreTotal",
+    title: t("taskManagement.scoreTotal"),
+    align: "center" as const,
+    width: "100px",
+  },
+  {
+    key: "duration",
+    title: t("taskManagement.durationMinutes"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "submissionTime",
+    title: t("taskManagement.submissionTime"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "grade",
+    title: t("taskManagement.grade"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "action",
+    title: t("common.operation"),
+    align: "center" as const,
+    width: "180px",
+  },
 ]);
 
 const uploadTaskStudentColumns = computed(() => [
-  { key: "studentName", title: t("taskManagement.studentName"), align: "center" as const, width: "120px" },
-  { key: "studentAccount", title: t("taskManagement.studentAccount"), align: "center" as const, width: "150px" },
-  { key: "submissionStatus", title: t("taskManagement.submissionStatus"), align: "center" as const, width: "100px" },
-  { key: "duration", title: t("taskManagement.durationMinutes"), align: "center" as const, width: "100px" },
-  { key: "submissionTime", title: t("taskManagement.submissionTime"), align: "center" as const, width: "160px" },
-  { key: "teacherScore", title: t("taskManagement.teacherScore"), align: "center" as const, width: "160px" },
-  { key: "action", title: t("common.operation"), align: "center" as const, width: "120px" },
+  {
+    key: "studentName",
+    title: t("taskManagement.studentName"),
+    align: "center" as const,
+    width: "120px",
+  },
+  {
+    key: "studentAccount",
+    title: t("taskManagement.studentAccount"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "submissionStatus",
+    title: t("taskManagement.submissionStatus"),
+    align: "center" as const,
+    width: "100px",
+  },
+  {
+    key: "duration",
+    title: t("taskManagement.durationMinutes"),
+    align: "center" as const,
+    width: "100px",
+  },
+  {
+    key: "submissionTime",
+    title: t("taskManagement.submissionTime"),
+    align: "center" as const,
+    width: "160px",
+  },
+  {
+    key: "teacherScore",
+    title: t("taskManagement.teacherScore"),
+    align: "center" as const,
+    width: "160px",
+  },
+  {
+    key: "action",
+    title: t("common.operation"),
+    align: "center" as const,
+    width: "120px",
+  },
 ]);
 
 const uploadTaskGroupColumns = computed(() => [
-  { key: "groupName", title: t("taskManagement.groupName"), align: "center" as const, width: "150px" },
-  { key: "submissionStatus", title: t("taskManagement.submissionStatus"), align: "center" as const, width: "100px" },
-  { key: "duration", title: t("taskManagement.durationMinutes"), align: "center" as const, width: "100px" },
-  { key: "submissionTime", title: t("taskManagement.submissionTime"), align: "center" as const, width: "160px" },
-  { key: "teacherScore", title: t("taskManagement.teacherScore"), align: "center" as const, width: "160px" },
-  { key: "action", title: t("common.operation"), align: "center" as const, width: "120px" },
+  {
+    key: "groupName",
+    title: t("taskManagement.groupName"),
+    align: "center" as const,
+    width: "150px",
+  },
+  {
+    key: "submissionStatus",
+    title: t("taskManagement.submissionStatus"),
+    align: "center" as const,
+    width: "100px",
+  },
+  {
+    key: "duration",
+    title: t("taskManagement.durationMinutes"),
+    align: "center" as const,
+    width: "100px",
+  },
+  {
+    key: "submissionTime",
+    title: t("taskManagement.submissionTime"),
+    align: "center" as const,
+    width: "160px",
+  },
+  {
+    key: "teacherScore",
+    title: t("taskManagement.teacherScore"),
+    align: "center" as const,
+    width: "160px",
+  },
+  {
+    key: "action",
+    title: t("common.operation"),
+    align: "center" as const,
+    width: "120px",
+  },
 ]);
 
 const currentColumns = computed(() => {
@@ -1857,10 +2343,14 @@ const currentColumns = computed(() => {
     return customExerciseColumns.value;
   }
   if (isUploadTask.value || isFreeCodingLikeTask.value) {
-    return issueType.value === "group" ? uploadTaskGroupColumns.value : uploadTaskStudentColumns.value;
+    return issueType.value === "group"
+      ? uploadTaskGroupColumns.value
+      : uploadTaskStudentColumns.value;
   }
   if (isAiPracticeTask.value) {
-    return issueType.value === "group" ? aiPracticeGroupColumns.value : aiPracticeStudentColumns.value;
+    return issueType.value === "group"
+      ? aiPracticeGroupColumns.value
+      : aiPracticeStudentColumns.value;
   }
   return issueType.value === "group" ? groupTaskColumns.value : studentTaskColumns.value;
 });
@@ -1913,7 +2403,9 @@ const handleMoreAction = (val: string | number | null) => {
 
 const hasNextSubmission = computed(() => {
   if (!currentTaskScoreRow.value) return false;
-  const currentIndex = groupTaskData.value.findIndex((row) => row.id === currentTaskScoreRow.value?.id);
+  const currentIndex = groupTaskData.value.findIndex(
+    (row) => row.id === currentTaskScoreRow.value?.id
+  );
   return groupTaskData.value
     .slice(currentIndex + 1)
     .some((row) => isSubmittedStatus(row.submissionStatus));
@@ -1925,7 +2417,9 @@ const refreshingTaskList = ref(false);
 const isBatchMode = ref(false);
 const selectedRowKeys = ref<(string | number)[]>([]);
 const batchSelectableFilter = (row: any) => isSubmittedStatus(row.submissionStatus);
-const selectableRows = computed(() => groupTaskData.value.filter((row) => isSubmittedStatus(row.submissionStatus)));
+const selectableRows = computed(() =>
+  groupTaskData.value.filter((row) => isSubmittedStatus(row.submissionStatus))
+);
 
 const enterBatchMode = () => {
   isBatchMode.value = true;
@@ -1946,7 +2440,9 @@ const handleTableSelectAll = (selected: boolean) => {
   selectedRowKeys.value = selected ? selectableRows.value.map((row) => row.id) : [];
 };
 const handleSelectAllCheckbox = () => {
-  selectedRowKeys.value = isAllSelected.value ? [] : selectableRows.value.map((row) => row.id);
+  selectedRowKeys.value = isAllSelected.value
+    ? []
+    : selectableRows.value.map((row) => row.id);
 };
 
 const fetchStudentTaskList = async () => {
@@ -1967,7 +2463,10 @@ const fetchStudentTaskList = async () => {
         leader: item.groupLeader || item.leader || "-",
         members: item.groupMembers || item.members || "-",
         submissionStatus,
-        scoreTotal: item.score !== null && item.score !== undefined ? `${item.score}/${item.totalScore ?? "-"}` : "-",
+        scoreTotal:
+          item.score !== null && item.score !== undefined
+            ? `${item.score}/${item.totalScore ?? "-"}`
+            : "-",
         duration: item.taskDuration || "-",
         submissionTime: item.taskEndTime || "-",
         qaStatus: item.qaStatusText || item.qaStatus || "-",
@@ -2009,7 +2508,11 @@ const TASK_ISSUE_ACTION = "question";
 const TASK_REVOKE_ACTION = "question_revoke";
 const TASK_REDO_ACTION = "question_redo";
 
-const broadcastTaskNotice = (action: string, distributeType?: number, taskName?: string) => {
+const broadcastTaskNotice = (
+  action: string,
+  distributeType?: number,
+  taskName?: string
+) => {
   const classId = String(route.query.classId || "");
   const courseId = String(route.query.courseId || "");
   const chapterId = String(route.params.id || "");
@@ -2027,7 +2530,8 @@ const broadcastTaskNotice = (action: string, distributeType?: number, taskName?:
     chapterId,
     taskId: task?.taskId ?? null,
     resourceId: task?.resourceId ?? task?.id ?? task?.taskId ?? null,
-    taskName: taskName ?? (currentTaskLabel.value || task?.resourceName || task?.fileName || ""),
+    taskName:
+      taskName ?? (currentTaskLabel.value || task?.resourceName || task?.fileName || ""),
     resourceCategory: task?.resourceCategory ?? null,
     distributeType: distributeType ?? task?.distributeType ?? null,
   });
@@ -2199,7 +2703,9 @@ const handleScoreSave = () => {
 };
 
 const handleScoreNext = () => {
-  const currentIndex = groupTaskData.value.findIndex((row) => row.id === currentTaskScoreRow.value?.id);
+  const currentIndex = groupTaskData.value.findIndex(
+    (row) => row.id === currentTaskScoreRow.value?.id
+  );
   const nextRow = groupTaskData.value
     .slice(currentIndex + 1)
     .find((row) => isSubmittedStatus(row.submissionStatus));
@@ -2307,7 +2813,10 @@ const loadTaskList = async () => {
       if (taskChanged) {
         resetTaskPanelState();
       }
-      if (activeSidebarPanel.value === "task" && isIssuedDistributeType(target.task.distributeType)) {
+      if (
+        activeSidebarPanel.value === "task" &&
+        isIssuedDistributeType(target.task.distributeType)
+      ) {
         await fetchStudentTaskList();
       } else {
         groupTaskData.value = [];
@@ -2337,11 +2846,16 @@ const toggleTaskGroup = (groupKey: string) => {
   expandedGroups[groupKey] = !expandedGroups[groupKey];
 };
 
-const selectTask = async (task: TaskResourceItem, group: TaskCategoryGroup, taskIndex: number) => {
+const selectTask = async (
+  task: TaskResourceItem,
+  group: TaskCategoryGroup,
+  taskIndex: number
+) => {
   selectedTaskKey.value = getTaskItemSelectKey(task, group, taskIndex);
   selectedTaskMeta.value = { task, category: Number(group.resourceCategory) };
   resetTaskPanelState();
   activeSidebarPanel.value = "task";
+  activeResourceTab.value = "task";
   if (isTaskIssued.value) {
     await fetchStudentTaskList();
   } else {
@@ -2351,63 +2865,13 @@ const selectTask = async (task: TaskResourceItem, group: TaskCategoryGroup, task
 
 const selectResource = async (item: ResourceItem) => {
   activeSidebarPanel.value = "courseware";
+  activeResourceTab.value = "resource";
   activeResource.value = item.id;
 
   const chapterId = route.params.id as string;
   const classId = route.query.classId as string;
   const storageKey = `classroom_selected_resource_${classId}_${chapterId}`;
   localStorage.setItem(storageKey, item.id);
-
-  // 更新当前选中资源
-  selectedResource.value = {
-    id: item.id,
-    name: item.name,
-    type: item.type,
-    resourceUrl: item.resourceUrl,
-    isSent: item.isSent,
-  };
-
-  previewLoading.value = true;
-  previewType.value = "";
-  iframePreviewUrl.value = "";
-
-  const fileType = getFileType(item.name);
-
-  try {
-    if (
-      (fileType === "word" ||
-        fileType === "ppt" ||
-        fileType === "excel" ||
-        fileType === "pdf" ||
-        fileType === "image") &&
-      item.resourceUrl
-    ) {
-      previewLoading.value = false
-      previewType.value = "iframe";
-      iframePreviewUrl.value = getPptPreviewUrl(item.resourceUrl);
-      previewLoading.value = false;
-    } else if (fileType === "video" && item.resourceUrl) {
-    } else if (fileType === 'mc') {
-      previewType.value = "video";
-      previewLoading.value = false;
-    } else if (fileType === "ucd") {
-      // UCD 文件
-      previewType.value = "ucd";
-      previewLoading.value = false;
-    } else if (fileType === "mc") {
-      // MC 文件
-      previewType.value = "mc";
-      previewLoading.value = false;
-    } else {
-      // 不支持预览
-      previewType.value = "unsupported";
-      previewLoading.value = false;
-    }
-  } catch (error) {
-    console.error('加载预览失败:', error)
-    previewType.value = "unsupported";
-    previewLoading.value = false;
-  }
 };
 
 const getResourceIcon = (type: string) => {
@@ -2523,7 +2987,7 @@ const confirmEndClass = async () => {
     hasClassDurationLimitTriggered = true;
     navigateAfterClassEnd(from, courseId);
   } catch (error: any) {
-    console.error('下课失败:', error)
+    console.error("下课失败:", error);
   }
 };
 
@@ -2696,7 +3160,7 @@ onMounted(async () => {
   const hasStoredQuickLogin = !!getStoredQuickLoginInfo()?.classCode;
   if (hasStoredQuickLogin) {
     applyQuickLoginInfo(getStoredQuickLoginInfo());
-  } else if (route.query.autoQuickLogin === '1') {
+  } else if (route.query.autoQuickLogin === "1") {
     showLoginTip.value = false;
     await autoEnableQuickLogin();
   } else {
@@ -2706,6 +3170,9 @@ onMounted(async () => {
   // 加载课件列表
   loadResourceList();
 
+  await loadClassroomCourseDetail();
+  await renderLessonPlan();
+
   // 加载任务列表
   loadTaskList();
 
@@ -2714,11 +3181,29 @@ onMounted(async () => {
     teacherPeerId.value = peerJS.myPeerId.value;
     // 璋冭瘯鏃ュ織
   } catch (error) {
-    console.error('[教师课堂] PeerJS 初始化失败:', error)
+    console.error("[教师课堂] PeerJS 初始化失败:", error);
   }
 
   // 连接 WebSocket 监听学生加入
   connectNotifyWebSocket(classId);
+});
+
+watch(
+  () => route.params.id,
+  async () => {
+    await loadClassroomCourseDetail();
+    await renderLessonPlan();
+  }
+);
+
+watch(activeResourceTab, (tab) => {
+  if (tab === "resource") {
+    activeSidebarPanel.value = "courseware";
+    void renderLessonPlan();
+    return;
+  }
+
+  activeSidebarPanel.value = "task";
 });
 
 // 连接通知 WebSocket（监听 STUDENT_JOIN）
@@ -2763,13 +3248,13 @@ const connectNotifyWebSocket = (classId: string) => {
         // 璋冭瘯鏃ュ織
         // 如果正在分享屏幕，呼叫学生
         if (peerJS.isScreenSharing.value) {
-          const studentPeerId = `student_${message.classId || classId}`  // 加 student_ 前缀
+          const studentPeerId = `student_${message.classId || classId}`; // 加 student_ 前缀
           // 璋冭瘯鏃ュ織
           try {
             await peerJS.callPeer(studentPeerId);
             // 璋冭瘯鏃ュ織
           } catch (err) {
-            console.error('[教师课堂] 呼叫学生失败:', err)
+            console.error("[教师课堂] 呼叫学生失败:", err);
           }
         } else {
           // 璋冭瘯鏃ュ織
@@ -2785,7 +3270,7 @@ const connectNotifyWebSocket = (classId: string) => {
             await peerJS.callPeer(message.studentPeerId);
             // 璋冭瘯鏃ュ織
           } catch (err) {
-            console.error('[教师课堂] 呼叫学生失败:', err)
+            console.error("[教师课堂] 呼叫学生失败:", err);
           }
         }
       }
@@ -2849,8 +3334,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   overflow-x: auto;
-  overflow-y: hidden;
-  background: #f8f9fa;
+  overflow-y: auto;
+  background: #ffffff;
   color: #2e3335;
   font-family: "Manrope", "PingFang SC", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -2861,7 +3346,11 @@ onUnmounted(() => {
   height: 50px;
   width: 100%;
   min-width: var(--classroom-min-width);
-  background: linear-gradient(135deg, var(--classroom-primary) 0%, var(--classroom-primary-hover) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--classroom-primary) 0%,
+    var(--classroom-primary-hover) 100%
+  );
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3002,14 +3491,13 @@ onUnmounted(() => {
 /* 主体内容 */
 .classroom-body {
   flex: 1;
-  width: min(
-    1920px,
-    max(var(--classroom-min-width), var(--classroom-shell-width))
-  );
+  width: min(1920px, max(var(--classroom-min-width), var(--classroom-shell-width)));
   min-width: var(--classroom-min-width);
   margin: 0 auto;
   display: flex;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
 }
 
 /* 黑板全屏模式 */
@@ -3027,195 +3515,13 @@ onUnmounted(() => {
   padding: 0;
 }
 
-/* 左侧边栏 */
-.sidebar-left {
-  width: 260px;
-  background: white;
-  border-right: 1px solid var(--classroom-border);
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  transition: width 0.3s;
-}
-
-.sidebar-left.collapsed {
-  width: 0;
-}
-
-.sidebar-left.collapsed .sidebar-content {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sidebar-content {
-  flex: 1;
-  overflow-y: auto;
-  transition: opacity 0.2s;
-}
-
-.collapse-btn {
-  position: absolute;
-  top: 50%;
-  right: -12px;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 48px;
-  background: white;
-  border: 1px solid var(--classroom-border);
-  border-radius: 0 4px 4px 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-}
-
-/* 区块样式 */
-.section-block {
-  border-bottom: 1px solid rgba(174, 179, 181, 0.2);
-}
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-  background: #f8f9fa;
-}
-
-.section-title .send-btn {
-  margin-left: auto;
-  padding: 4px 12px;
-  background: var(--classroom-primary);
-  border: none;
-  border-radius: 4px;
-  color: white;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.section-title .send-btn:hover {
-  background: var(--classroom-primary-hover);
-}
-
-/* 资源列表 */
-.resource-list {
-  padding: 8px 12px;
-}
-
-.resource-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 13px;
-  color: #333;
-}
-
-.resource-item:hover {
-  background: var(--classroom-primary-soft);
-}
-
-.resource-item.active {
-  background: var(--classroom-primary-light);
-  color: var(--classroom-primary);
-}
-
-.resource-icon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  object-fit: contain;
-}
-
-.resource-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 任务列表 */
-.task-list {
-  padding: 8px 12px;
-  font-size: 13px;
-}
-
-.task-group {
-  margin-bottom: 4px;
-}
-
-.group-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 8px;
-  cursor: pointer;
-  color: #333;
-  border-radius: 4px;
-  flex-wrap: wrap;
-}
-
-.group-header:hover {
-  background: var(--classroom-primary-soft);
-}
-
-.expand-icon {
-  transition: transform 0.2s;
-  flex-shrink: 0;
-}
-
-.expand-icon.expanded {
-  transform: rotate(90deg);
-}
-
-.group-desc {
-  font-size: 11px;
-  color: #999;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.group-content {
-  padding-left: 18px;
-}
-
-.task-item {
-  padding: 8px 8px;
-  color: #666;
-  cursor: pointer;
-  border-radius: 4px;
-}
-
-.task-item:hover {
-  background: var(--classroom-primary-soft);
-  color: #333;
-}
-
-.task-item.active {
-  background: var(--classroom-primary-light);
-  color: var(--classroom-primary);
-}
-
-.empty-tip {
-  padding: 8px 8px;
-  color: #999;
-  font-size: 12px;
-}
-
 /* 中间预览区 */
 .preview-area {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #eef1f5;
+  background: #ffffff;
   position: relative;
 }
 
@@ -3246,26 +3552,10 @@ onUnmounted(() => {
 .preview-content {
   flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  /* padding: 20px; */
-}
-
-.document-viewer {
-  width: 100%;
-  height: 100%;
-  background: #eef1f5;
-  border-radius: 4px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.preview-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .empty-preview {
@@ -3310,107 +3600,300 @@ onUnmounted(() => {
   }
 }
 
-/* iframe 预览 */
-.iframe-preview-wrapper {
+.classroom-richtext-view {
   width: 100%;
-  height: 100%;
-}
-
-.iframe-preview-wrapper .preview-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-}
-
-/* 视频预览 */
-.video-preview-wrapper {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.preview-video {
-  max-width: 100%;
-  max-height: 100%;
-}
-
-/* UCD/MC 文件预览卡片 */
-.ucd-preview-wrapper {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ucd-preview-card {
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 40px;
-  background: #fafafa;
-  border-radius: 12px;
+  padding: 24px 28px 32px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: #ffffff;
 }
 
-.ucd-icon {
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg, #005bc2 0%, #4b8eff 100%);
-  border-radius: 16px;
+.classroom-richtext-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 20px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.classroom-richtext-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8b97aa;
+  font-size: 13px;
+}
+
+.classroom-richtext-course,
+.classroom-richtext-chapter {
+  color: #4d5b73;
   font-weight: 600;
 }
 
-.ucd-icon.mc-icon {
-  background: linear-gradient(135deg, #3eaeff 0%, #6bc5ff 100%);
+.classroom-richtext-divider {
+  color: #b3bfd1;
 }
 
-.ucd-filename {
-  font-size: 14px;
-  color: #333;
-  max-width: 200px;
+.classroom-lesson-plan-surface {
+  width: 100%;
+  min-height: 0;
+
+  box-shadow: none;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin: 0;
 }
 
-.ucd-btn {
-  padding: 8px 24px;
-  background: var(--classroom-primary);
+.classroom-lesson-plan-content {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.resource-sidebar {
+  position: fixed;
+  top: 74px;
+  right: 24px;
+  bottom: 92px;
+  width: 392px;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #e7edf7;
+  border-radius: 28px;
+  box-shadow: 0 18px 38px rgba(15, 40, 84, 0.08);
+  overflow: hidden;
+  z-index: 40;
+}
+
+.resource-sidebar__inner {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: row-reverse;
+}
+
+.resource-sidebar__nav {
+  width: 88px;
+  flex-shrink: 0;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 1px solid #edf2f8;
+  background: linear-gradient(180deg, #fcfdff 0%, #f4f7fc 100%);
+}
+
+.resource-nav-item {
+  position: relative;
+  min-height: 84px;
+  padding: 12px 6px;
   border: none;
-  border-radius: 20px;
-  color: white;
-  font-size: 14px;
+  border-radius: 18px;
+  background: transparent;
+  color: #66758f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
-.ucd-btn:hover {
-  background: var(--classroom-primary-hover);
+.resource-nav-item:hover {
+  background: rgba(45, 102, 237, 0.06);
+  color: #2d66ed;
+  transform: translateY(-1px);
 }
 
-/* 下载按钮 */
-.download-btn {
-  padding: 8px 24px;
-  background: var(--classroom-primary);
+.resource-nav-item.active {
+  background: linear-gradient(160deg, #4b8eff 0%, #2d66ed 55%, #1a4fd1 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 26px rgba(45, 102, 237, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.resource-nav-item__icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(45, 102, 237, 0.08);
+  transition: background 0.22s ease;
+}
+
+.resource-nav-item.active .resource-nav-item__icon {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.resource-nav-item__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.resource-nav-item__label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.resource-sidebar__panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.resource-sidebar__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.resource-sidebar__resource-card {
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  border: 1px solid #e7edf7;
+}
+
+.resource-sidebar__resource-title {
+  color: #243444;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.resource-sidebar__resource-desc {
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.resource-sidebar__empty {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #97a3b5;
+  font-size: 14px;
+  text-align: center;
+}
+
+.resource-sidebar__empty--inline {
+  min-height: 80px;
+}
+
+.resource-fab {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  width: 56px;
+  height: 56px;
   border: none;
-  border-radius: 20px;
-  color: white;
-  font-size: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d66ed 0%, #1657ea 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18px 34px rgba(45, 102, 237, 0.28);
   cursor: pointer;
-  transition: background 0.2s;
+  z-index: 45;
 }
 
-.download-btn:hover {
-  background: var(--classroom-primary-hover);
+.resource-fab svg {
+  width: 22px;
+  height: 22px;
+}
+
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+  transform: translateX(16px);
+}
+
+.resource-section + .resource-section {
+  margin-top: 16px;
+}
+
+.section-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #223045;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.section-arrow {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+
+.section-arrow.expanded {
+  transform: rotate(180deg);
+}
+
+.section-content {
+  padding-top: 10px;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #edf2f8;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.resource-item + .resource-item {
+  margin-top: 10px;
+}
+
+.resource-item.active {
+  border-color: rgba(45, 102, 237, 0.28);
+  background: #f8fbff;
+  box-shadow: inset 0 0 0 1px rgba(45, 102, 237, 0.06);
+}
+
+.item-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.item-name {
+  display: block;
+  color: #2c3748;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-all;
 }
 
 /* 屏幕分享状态 */
@@ -3857,7 +4340,7 @@ onUnmounted(() => {
 }
 
 .info-card {
-  background: #f8f9fa;
+  background: #ffffff;
   border: 1px solid #e8e8e8;
   border-radius: 8px;
   padding: 14px 16px;

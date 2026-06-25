@@ -360,7 +360,7 @@
       "messageActions": {
         "copy": "Copy",
         "retryOnce": "Try Again",
-        "generatePpt": "Generate PPT",
+        "generatePpt": "Generate Courseware",
         "generateQuiz": "Generate Quiz",
         "generateFile": "Generate File",
         "stopped": "(Stopped)",
@@ -853,7 +853,9 @@
     "gradeExam": "Grade Papers",
     "codingTest": "Coding Test",
     "unGrouped": "Un-grouped",
-    "pleaseSelectCourseFirst": "Please select a course first"
+    "pleaseSelectCourseFirst": "Please select a course first",
+    "curriculumChapters": "Curriculum Chapters",
+    "lessons": "Lessons"
   },
   "growth": {
     "attachments": "Attachments",
@@ -2518,6 +2520,7 @@
     "accountManagement": "Account Management",
     "classManagement": "Class Management",
     "courseCenter": "Course Center",
+    "taskManagement": "Task Management",
     "toolCenter": "Tool Center",
     "aiPracticeCenter": "AI Practice Center",
     "learningCenter": "Learning Analytics",

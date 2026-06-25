@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Welcome &amp; Overview - AI Space</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0056c4',
+              light: '#f2f3fd',
+              dark: '#00439a',
+            },
+            surface: {
+              DEFAULT: '#faf8ff',
+              dim: '#d9d9e3',
+              container: '#ffffff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-layout">
+    body {
+      background-color: #faf8ff;
+      color: #1e293b;
+    }
+    .sidebar-item-active {
+      background-color: #f2f3fd;
+      color: #0056c4;
+      border-radius: 9999px;
+    }
+    .sidebar-item {
+      transition: all 0.2s ease;
+    }
+    .sidebar-item:hover:not(.sidebar-item-active) {
+      background-color: #f1f5f9;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased flex h-screen overflow-hidden">
+<!-- BEGIN: Sidebar -->
+<aside class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0" data-purpose="main-sidebar">
+<!-- Logo Section -->
+<div class="p-6 flex items-center gap-2">
+<div class="w-8 h-8 bg-brand rounded-lg flex items-center justify-center">
+<svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-xl tracking-tight">AI Space</span>
+</div>
+<!-- Navigation Groups -->
+<nav class="flex-1 px-4 overflow-y-auto" data-purpose="sidebar-navigation">
+<div class="mb-6">
+<p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Main</p>
+<ul class="space-y-1">
+<li class="">
+<a class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              Dashboard
+            </a>
+</li>
+<li class="">
+<a class="sidebar-item sidebar-item-active flex items-center gap-3 px-3 py-2.5 text-sm font-medium" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              Course Center
+            </a>
+</li>
+<li class="">
+<a class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              AI Lab
+            </a>
+</li>
+<li class="">
+<a class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              AI Exploration
+            </a>
+</li>
+</ul>
+</div>
+<div>
+<p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Tools</p>
+<ul class="space-y-1">
+<li class="">
+<a class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              Tool Center
+            </a>
+</li>
+<li class="">
+<a class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              Data Center
+            </a>
+</li>
+<li class="">
+<a class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              Competition
+            </a>
+</li>
+<li class="">
+<a class="sidebar-item flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600" href="#">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              Teacher Growth
+            </a>
+</li>
+</ul>
+</div>
+</nav>
+<!-- User Profile Footer -->
+<div class="p-4 border-t border-slate-200" data-purpose="user-profile">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-sm">JD</div>
+<div>
+<p class="text-sm font-semibold text-slate-900 leading-none">John Doe</p>
+<p class="text-xs text-slate-500 mt-1">Teacher</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: Main Content Container -->
+<main class="flex-1 overflow-y-auto relative bg-white" data-purpose="content-area">
+<!-- BEGIN: Top Navigation / Breadcrumbs -->
+<header class="sticky top-0 bg-white px-8 py-4 z-10" data-purpose="breadcrumbs">
+<nav class="flex items-center text-xs font-medium text-slate-400 gap-2">
+<a class="hover:text-brand transition-colors text-brand" href="#">Course Center</a>
+<span class="">›</span>
+<a class="hover:text-brand transition-colors" href="#">Open Robotics Blueprints</a>
+<span class="">›</span>
+<span class="text-slate-500">Welcome &amp; Overview</span>
+</nav>
+</header>
+<!-- END: Top Navigation -->
+<!-- BEGIN: Content Header -->
+<section class="px-10 py-6" data-purpose="lesson-header">
+<h1 class="text-3xl font-bold text-slate-900 mb-6">Welcome &amp; Overview</h1>
+<!-- Meta Information Row -->
+<div class="flex items-center gap-6 text-sm font-medium text-slate-600 mb-8" data-purpose="lesson-meta">
+<div class="flex items-center gap-2">
+<svg class="h-5 w-5 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          45 minutes
+        </div>
+<div class="flex items-center gap-2">
+<svg class="h-5 w-5 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          Beginner
+        </div>
+<div class="flex items-center gap-2">
+<svg class="h-5 w-5 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          Primary School
+        </div>
+<div class="flex items-center gap-1 px-3 py-1 bg-brand-light rounded-full text-brand"><span class="material-symbols-outlined text-sm">print</span> Print</div>
+</div>
+<!-- Introduction Text -->
+<div class="max-w-4xl text-slate-600 leading-relaxed space-y-4" data-purpose="introduction-text">
+<p class="">This lesson introduces the foundational concepts of Artificial Intelligence in an accessible, engaging way.</p>
+<p class="">Students will explore real-world AI examples, participate in interactive classification activities, and reflect on how AI shapes their daily lives.</p>
+</div>
+<hr class="my-12 border-slate-100">
+<!-- BEGIN: Lesson Plan Section -->
+<section data-purpose="lesson-plan">
+<div class="flex items-center gap-3 mb-8">
+<div class="bg-brand-light p-2 rounded-lg">
+<svg class="h-6 w-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<h2 class="text-2xl font-bold text-slate-900">Lesson Plan</h2>
+</div>
+<!-- Timeline / Numbered List -->
+<div class="space-y-12 ml-4 border-l-2 border-slate-50 relative" data-purpose="plan-steps">
+<!-- Step 1 -->
+<div class="relative pl-10 group">
+<div class="absolute left-0 -translate-x-1/2 w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold shadow-sm">1</div>
+<div>
+<h3 class="text-lg font-bold text-slate-800">Preparation (Before Class)</h3>
+<p class="mt-2 text-slate-600">Browse through the courseware and teaching materials. Prepare the introductory video and scenario cards for the 'AI or Not AI?' activity.</p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative pl-10 group">
+<div class="absolute left-0 -translate-x-1/2 w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold shadow-sm">2</div>
+<div>
+<h3 class="text-lg font-bold text-slate-800">Engage (5 minutes)</h3>
+<p class="mt-2 text-slate-600">Open with a thought-provoking question: 'Have you ever talked to Siri or Alexa? How do they understand what you're saying?' Show a 1-minute video clip of a voice assistant in action.</p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative pl-10 group">
+<div class="absolute left-0 -translate-x-1/2 w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold shadow-sm">3</div>
+<div>
+<h3 class="text-lg font-bold text-slate-800">Explore (15 minutes)</h3>
+<p class="mt-2 text-slate-600">Run the 'AI or Not AI?' activity. Display 8 scenario cards and have students vote. Discuss each answer, reinforcing that AI learns and adapts while regular programs follow fixed rules.</p>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="relative pl-10 group">
+<div class="absolute left-0 -translate-x-1/2 w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold shadow-sm">4</div>
+<div>
+<h3 class="text-lg font-bold text-slate-800">Explain (10 minutes)</h3>
+<p class="mt-2 text-slate-600">Introduce the formal definition of AI using simple language. Use the courseware to show visual examples: facial unlock, spelling auto-correct, and music recommendations.</p>
+</div>
+</div>
+<!-- Step 5 -->
+<div class="relative pl-10 group pb-4">
+<div class="absolute left-0 -translate-x-1/2 w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold shadow-sm">5</div>
+<div>
+<h3 class="text-lg font-bold text-slate-800">Elaborate (10 minutes)</h3>
+<p class="mt-2 text-slate-600">Students work in pairs to think of one machine or app they use that might use AI and one that definitely doesn't. Groups share their findings with the class.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Lesson Plan Section -->
+</section>
+<!-- END: Content Header -->
+<!-- BEGIN: Floating Action Button -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-brand hover:bg-brand-dark text-white rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110" data-purpose="floating-action-button">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- END: Floating Action Button -->
+</main>
+<!-- END: Main Content Container -->
+
+
+
+
+</body></html>

@@ -68,7 +68,7 @@
           <div class="district-cards">
             <button type="button" class="district-card" @click="goToDataCenter">
               <div class="district-card__art">
-                <img :src="dataCenterCover" alt="数据中心" />
+                <img :src="dataCenterCover" alt="学情中心" />
                 <span class="district-card__art-mask"></span>
               </div>
               <div class="district-card__content">
@@ -76,7 +76,7 @@
                   <span class="district-card__icon district-card__icon--primary">
                     <span class="district-card__icon-bars"></span>
                   </span>
-                  <h2 class="district-card__title">{{ $t("city.datacenter") }}</h2>
+                  <h2 class="district-card__title">学情中心</h2>
                 </div>
                 <p class="district-card__desc">
                   提供全方位的教学数据监测与深度分析报告，助您实时掌握区域学校学习动态、评估教师教学成果。
@@ -168,7 +168,9 @@ const pageAdaptiveStyle = computed(() => ({
 }));
 
 const manageTitle = computed(() => {
-  return user.value?.role_key === "district_admin"
+  return user.value?.role_key === "school_admin" || user.value?.roleKey === "school_admin"
+    ? t("school.schoolManage")
+    : user.value?.role_key === "district_admin"
     ? t("school.schoolManage")
     : t("city.districtManage");
 });
@@ -187,6 +189,9 @@ const manageDescription = computed(() => {
 
 const roleLabel = computed(() => {
   const roleKey = user.value?.role_key || user.value?.roleKey;
+  if (roleKey === "school_admin") {
+    return "校级管理员";
+  }
   if (roleKey === "district_admin") {
     return "区级管理员";
   }
@@ -234,7 +239,7 @@ const toggleDropdown = () => {
 };
 
 const goToDataCenter = () => {
-  router.push("/datacenter");
+  router.push("/system/study");
 };
 
 const goToSchoolManage = () => {
@@ -593,12 +598,7 @@ onBeforeUnmount(() => {
 .district-card__art-mask {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0) 35%,
-    rgba(255, 255, 255, 0.8) 78%,
-    #ffffff 100%
-  );
+  background: transparent;
   pointer-events: none;
 }
 

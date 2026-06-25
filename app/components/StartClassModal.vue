@@ -47,7 +47,7 @@
           </div>
 
           <!-- 课程和章节选择 -->
-          <div class="selection-area">
+          <div v-if="!classOnly" class="selection-area">
             <!-- 左侧：课程树形列表 -->
             <div class="selection-column">
               <div class="column-header">{{ t('teacher.pleaseSelectCourse') }}</div>
@@ -222,6 +222,7 @@ interface Props {
   courseTree?: MenuGroup[]
   initialCourseId?: string
   initialChapterId?: string
+  classOnly?: boolean
   theme?: 'default' | 'teacher2'
 }
 
@@ -229,6 +230,7 @@ const props = withDefaults(defineProps<Props>(), {
   classList: () => [],
   courseList: () => [],
   courseTree: () => [],
+  classOnly: false,
   theme: 'default'
 })
 
@@ -249,6 +251,7 @@ const confirmData = ref<{ classId: string; courseId: string; chapterId: string }
 const expandedMenus = ref<Set<string>>(new Set())
 const courseListRef = ref<HTMLElement | null>(null)
 const isTeacher2Theme = computed(() => props.theme === 'teacher2')
+const classOnly = computed(() => props.classOnly)
 
 // 扁平化树形结构
 const flattenedTree = computed(() => {
@@ -366,9 +369,28 @@ const handleClose = () => {
 }
 
 const handleConfirm = () => {
-  if (!selectedClass.value || !selectedCourse.value || !selectedChapter.value) {
+  if (!selectedClass.value) {
     return
   }
+
+  if (classOnly.value) {
+    if (!props.initialCourseId || !props.initialChapterId) {
+      return
+    }
+
+    confirmData.value = {
+      classId: selectedClass.value.classId,
+      courseId: props.initialCourseId,
+      chapterId: props.initialChapterId
+    }
+    showTip.value = true
+    return
+  }
+
+  if (!selectedCourse.value || !selectedChapter.value) {
+    return
+  }
+
   confirmData.value = {
     classId: selectedClass.value.classId,
     courseId: selectedCourse.value.courseId,
@@ -458,9 +480,10 @@ watch(() => props.courseList, (list) => {
 
 // 监听章节列表变化，默认选中第一个
 watch(chapterList, (list) => {
-  console.log(list,'*******')
   if (props.visible && list.length > 0 && !selectedChapter.value) {
-    selectedChapter.value = list[0] || null
+    selectedChapter.value = props.initialChapterId
+      ? list.find(item => String(item.chapterId) === String(props.initialChapterId)) || list[0] || null
+      : list[0] || null
   }
 })
 

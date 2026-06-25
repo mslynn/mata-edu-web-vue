@@ -18,7 +18,7 @@
                   {{ t("teacher.homePage.heroDesc") }}
                 </p>
 
-                <div class="teacher2-hero__actions">
+                <div v-if="heroActions.length" class="teacher2-hero__actions">
                   <button
                     v-for="action in heroActions"
                     :key="action.key"
@@ -878,11 +878,7 @@ const loadTeacherStats = async () => {
   }
 };
 
-const heroActions = computed<HeroAction[]>(() => [
-  { key: "teach", label: t("teacher.goToClass"), icon: "play_circle", primary: true },
-  { key: "prepare", label: t("teacher.goToPrepare"), icon: "edit_note" },
-  { key: "task", label: t("teacher.homePage.taskManagement"), icon: "assignment" },
-]);
+const heroActions = computed<HeroAction[]>(() => []);
 
 const statCards = computed<StatCard[]>(() => [
   {

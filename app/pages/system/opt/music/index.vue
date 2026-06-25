@@ -147,16 +147,11 @@ import { useI18n } from "vue-i18n";
 import { aiAdmin } from "~/composables/api/ai";
 import { ElMessage } from "element-plus";
 import MusicGenerationWorkspace from "~/components/music/MusicGenerationWorkspace.vue";
-import musicCover10 from "~/assets/fengmain/screen10.png";
 import musicCover11 from "~/assets/fengmain/screen11.png";
-import musicCover12 from "~/assets/fengmain/screen12.png";
-import musicCover13 from "~/assets/fengmain/screen13.png";
 import musicCover14 from "~/assets/fengmain/screen14.png";
 import musicCover15 from "~/assets/fengmain/screen15.png";
-import musicCover16 from "~/assets/fengmain/screen16.png";
 import musicCover17 from "~/assets/fengmain/screen17.png";
 import musicCover18 from "~/assets/fengmain/screen18.png";
-import musicCover19 from "~/assets/fengmain/screen19.png";
 
 const props = withDefaults(
   defineProps<{
@@ -235,16 +230,11 @@ const selectedStyle = ref("pop");
 const selectedEmotion = ref("happy");
 const selectedScene = ref("fitness");
 const musicCoverPool = [
-  musicCover10,
   musicCover11,
-  musicCover12,
-  musicCover13,
   musicCover14,
   musicCover15,
-  musicCover16,
   musicCover17,
   musicCover18,
-  musicCover19,
 ];
 
 const promptTags = computed(() => [t("music.tagRetroFuturism"), t("music.tagMorningCafe"), t("music.tagDeepSeaDive")]);

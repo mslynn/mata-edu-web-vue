@@ -232,7 +232,9 @@
     "gradeExam": "批改试卷",
     "codingTest": "编程测试",
     "unGrouped": "未分组",
-    "pleaseSelectCourseFirst": "请先选择课程"
+    "pleaseSelectCourseFirst": "请先选择课程",
+    "curriculumChapters": "课程章节",
+    "lessons": "课时"
   },
   "prepare": {
     "title": "备课",
@@ -1309,7 +1311,7 @@
       "messageActions": {
         "copy": "复制",
         "retryOnce": "再试一次",
-        "generatePpt": "生成PPT",
+        "generatePpt": "生成课件",
         "generateQuiz": "生成习题",
         "generateFile": "生成文件",
         "stopped": "(已停止)",
@@ -2553,6 +2555,7 @@
     "accountManagement": "账号管理",
     "classManagement": "班级管理",
     "courseCenter": "课程中心",
+    "taskManagement": "任务管理",
     "toolCenter": "工具中心",
     "aiPracticeCenter": "AI实践中心",
     "learningCenter": "学情中心",

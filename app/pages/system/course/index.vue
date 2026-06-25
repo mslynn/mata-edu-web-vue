@@ -7,34 +7,7 @@
         <DeleteCourseModal v-model:visible="showDeleteModal" @confirm="confirmDeleteCourse" />
 
         <div class="course-page__content">
-            <div class="course-topbar">
-                <div class="course-topbar__tabs">
-                    <button
-                        v-for="cat in mainCategories"
-                        :key="cat.value"
-                        :class="['course-pill', { 'is-active': activeCategory === cat.value }]"
-                        @click="activeCategory = cat.value"
-                    >
-                        {{ cat.label }}
-                    </button>
-                    <div v-if="mainCategories.length > 0" class="course-topbar__divider"></div>
-                    <button
-                        v-for="cat in extraCategories"
-                        :key="cat.value"
-                        :class="['course-pill', { 'is-active': activeCategory === cat.value }]"
-                        @click="activeCategory = cat.value"
-                    >
-                        {{ cat.label }}
-                    </button>
-                </div>
-
-                <button class="course-create-btn" @click="openCreateModal">
-                    <span class="course-create-btn__icon">+</span>
-                    <span>{{ $t('course.createCourse') }}</span>
-                </button>
-            </div>
-
-            <div class="course-tools">
+            <div class="course-header-tools">
                 <MInput
                     v-model="searchKeyword"
                     clearable
@@ -49,178 +22,245 @@
                     </template>
                 </MInput>
 
-                <div
-                    v-if="activeCategory !== 'custom' && activeCategory !== 'shared'"
-                    class="course-status-filter"
-                >
-                    <span class="course-status-filter__label">{{ $t('common.openStatus') }}:</span>
-                    <MSelect
-                        v-model="courseStatus"
-                        :options="statusOptions"
-                        class="course-status-filter__select"
-                        dropdown-class="course-status-filter__dropdown"
-                    />
-                </div>
-
-                <div class="course-status-filter">
-                    <span class="course-status-filter__label">课程学段:</span>
-                    <MSelect
-                        v-model="courseStage"
-                        :options="stageOptions"
-                        class="course-status-filter__select"
-                        dropdown-class="course-status-filter__dropdown"
-                    />
-                </div>
-            </div>
-
-            <div class="course-filter-strip">
-                <span class="course-filter-strip__label">分类</span>
-                <button
-                    v-for="sub in subCategories"
-                    :key="sub.value"
-                    :class="['course-filter-strip__item', { 'is-active': activeSubCategory === sub.value }]"
-                    @click="handleSubCategoryClick(sub)"
-                >
-                    {{ sub.label }}
+                <button class="course-create-btn" @click="openCreateModal">
+                    <span class="course-create-btn__icon">+</span>
+                    <span>{{ $t('course.createCourse') }}</span>
                 </button>
             </div>
 
-            <div v-if="thirdCategories.length > 0" class="course-filter-strip course-filter-strip--secondary">
-                <span class="course-filter-strip__label">子类</span>
-                <button
-                    v-for="third in thirdCategories"
-                    :key="third.value"
-                    :class="['course-filter-strip__item', { 'is-active': activeThirdCategory === third.value }]"
-                    @click="activeThirdCategory = third.value"
-                >
-                    {{ third.label }}
-                </button>
+            <div class="course-topbar">
+                <div class="course-topbar__tabs">
+                    <button
+                        v-for="stage in stageTabs"
+                        :key="stage.value"
+                        :class="['course-pill', { 'is-active': courseStage === stage.value }]"
+                        @click="courseStage = stage.value"
+                    >
+                        <span>{{ stage.label }}</span>
+                        <span class="course-pill__count">{{ getStageCount(stage.value) }}</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="course-board">
-                <div class="course-board__scroll">
-                    <div v-if="loading" class="course-grid course-grid--loading">
-                        <div v-for="i in 10" :key="i" class="course-card course-card--skeleton">
-                            <el-skeleton animated :rows="0">
-                                <template #template>
-                                    <div class="course-cover">
-                                        <el-skeleton-item variant="rect" class="course-card__cover-skeleton" />
-                                    </div>
-                                    <div class="course-card__body">
-                                        <el-skeleton-item variant="text" class="course-card__title-skeleton" />
-                                    </div>
-                                </template>
-                            </el-skeleton>
+            <div class="course-workspace">
+                <aside class="course-sidebar">
+                    <div class="course-sidebar__panel">
+                        <div class="course-sidebar__header">
+                            <div class="course-sidebar__heading">Filters</div>
+                            <button class="course-sidebar__clear" @click="clearCourseFilters">Clear all</button>
                         </div>
-                    </div>
 
-                    <div v-else class="course-grid">
-                        <div
-                            v-for="course in filteredCourseList"
-                            :key="course.id"
-                            class="course-card group"
-                            :class="getCourseCardStateClass(course)"
-                            @click="handleCourseCardClick(course)"
-                        >
-                            <div class="course-cover">
-                                <div v-if="course.category === 'custom'" class="course-card__actions">
-                                    <div class="tooltip-wrapper group relative">
+                        <div class="course-sidebar__group">
+                            <button
+                                type="button"
+                                class="course-sidebar__group-head"
+                                :aria-expanded="isMainCategoryExpanded"
+                                @click="isMainCategoryExpanded = !isMainCategoryExpanded"
+                            >
+                                <span class="course-sidebar__group-title">Main Category</span>
+                                <span :class="['course-sidebar__chevron', { 'is-collapsed': !isMainCategoryExpanded }]"></span>
+                            </button>
+                            <div :class="['course-sidebar__collapse', { 'is-collapsed': !isMainCategoryExpanded }]">
+                                <div class="course-sidebar__collapse-inner">
+                                    <div class="course-sidebar__list">
                                         <button
-                                            class="course-card__action-btn"
-                                            @click.stop.prevent="handleEditCourse(course)"
+                                            v-for="cat in sidebarMainCategories"
+                                            :key="cat.value"
+                                            :class="['course-sidebar__item', { 'is-active': activeCategory === cat.value }]"
+                                            @click="handleMainCategoryClick(cat)"
                                         >
-                                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
+                                            <span class="course-sidebar__bullet"></span>
+                                            <span class="course-sidebar__item-label">{{ cat.label }}</span>
+                                            <span class="course-sidebar__count">{{ getTopCategoryCount(cat.value) }}</span>
                                         </button>
-                                        <div class="tooltip-content">{{ $t('common.edit') }}<span class="tooltip-arrow"></span></div>
-                                    </div>
-                                    <div
-                                        v-if="activeSubCategory !== 'public' && Number(course.coursePermission) !== 1"
-                                        class="tooltip-wrapper group relative"
-                                    >
-                                        <button
-                                            class="course-card__action-btn course-card__action-btn--danger"
-                                            @click.stop.prevent="handleDeleteCourse(course)"
-                                        >
-                                            <svg class="w-4 h-4 text-gray-500 hover:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
-                                        <div class="tooltip-content">{{ $t('common.delete') }}<span class="tooltip-arrow"></span></div>
                                     </div>
                                 </div>
-
-                                <template v-else-if="course.category === 'shared'">
-                                    <div class="course-card__actions">
-                                        <div v-if="course.canAdd" class="tooltip-wrapper group relative">
-                                            <button
-                                                class="course-card__action-btn course-card__action-btn--accent"
-                                                @click.stop.prevent="handleAddToMyCourse(course)"
-                                            >
-                                                <svg class="w-4 h-4 text-[#005BC2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                                                </svg>
-                                            </button>
-                                            <div class="tooltip-content">{{ $t('common.add') }}<span class="tooltip-arrow"></span></div>
-                                        </div>
-                                        <div v-else class="tooltip-wrapper group relative">
-                                            <button
-                                                class="course-card__action-btn"
-                                                @click.stop.prevent="handleEditCourse(course)"
-                                            >
-                                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                </svg>
-                                            </button>
-                                            <div class="tooltip-content">{{ $t('common.edit') }}<span class="tooltip-arrow"></span></div>
-                                        </div>
-                                    </div>
-                                    <span v-if="course.isOwner" class="course-card__tag course-card__tag--mine">我的</span>
-                                    <span v-else-if="course.createByName" class="course-card__tag course-card__tag--shared">{{ course.createByName }}</span>
-                                </template>
-
-                                <span
-                                    v-else
-                                    class="course-card__status"
-                                    :class="getCourseStatusBadgeClass(course.status)"
-                                >
-                                    {{ statusConfig[course.status]?.label }}
-                                </span>
-
-                                <img
-                                    v-if="course.cover"
-                                    :src="course.cover"
-                                    alt="课程封面"
-                                    loading="lazy"
-                                    decoding="async"
-                                    fetchpriority="low"
-                                    class="course-card__image"
-                                />
-                                <template v-else>
-                                    <div class="course-card__cover-empty">
-                                        <span class="text-gray-400 text-sm">{{ $t('common.courseCover') }}</span>
-                                    </div>
-                                    <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
-                                        <line x1="0" y1="0" x2="100%" y2="100%" stroke="#ccc" stroke-width="1" />
-                                        <line x1="100%" y1="0" x2="0" y2="100%" stroke="#ccc" stroke-width="1" />
-                                    </svg>
-                                </template>
                             </div>
+                        </div>
 
-                            <div class="course-card__body">
-                                <div class="course-card__title">{{ course.name }}</div>
+                        <div v-if="sidebarSubCategories.length > 0" class="course-sidebar__group">
+                            <button
+                                type="button"
+                                class="course-sidebar__group-head"
+                                :aria-expanded="isSubCategoryExpanded"
+                                @click="isSubCategoryExpanded = !isSubCategoryExpanded"
+                            >
+                                <span class="course-sidebar__group-title">Subcategory</span>
+                                <span :class="['course-sidebar__chevron', { 'is-collapsed': !isSubCategoryExpanded }]"></span>
+                            </button>
+                            <div :class="['course-sidebar__collapse', { 'is-collapsed': !isSubCategoryExpanded }]">
+                                <div class="course-sidebar__collapse-inner">
+                                    <div class="course-sidebar__list">
+                                        <button
+                                            v-for="sub in sidebarSubCategories"
+                                            :key="sub.value"
+                                            :class="['course-sidebar__item', { 'is-active': activeSubCategory === sub.value }]"
+                                            @click="handleSubCategoryClick(sub)"
+                                        >
+                                            <span class="course-sidebar__bullet"></span>
+                                            <span class="course-sidebar__item-label">{{ sub.label }}</span>
+                                            <span class="course-sidebar__count">{{ getSubCategoryCount(sub.value) }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="activeThirdCategoryOptions.length > 0" class="course-sidebar__group">
+                            <button
+                                type="button"
+                                class="course-sidebar__group-head"
+                                :aria-expanded="isThirdCategoryExpanded"
+                                @click="isThirdCategoryExpanded = !isThirdCategoryExpanded"
+                            >
+                                <span class="course-sidebar__group-title">Topic</span>
+                                <span :class="['course-sidebar__chevron', { 'is-collapsed': !isThirdCategoryExpanded }]"></span>
+                            </button>
+                            <div :class="['course-sidebar__collapse', { 'is-collapsed': !isThirdCategoryExpanded }]">
+                                <div class="course-sidebar__collapse-inner">
+                                    <div class="course-sidebar__list">
+                                        <button
+                                            v-for="third in activeThirdCategoryOptions"
+                                            :key="third.value"
+                                            :class="['course-sidebar__item', {
+                                                'is-active': activeThirdCategory === third.value
+                                            }]"
+                                            @click="handleThirdCategoryClick(activeSubCategory, third.value)"
+                                        >
+                                            <span class="course-sidebar__bullet"></span>
+                                            <span class="course-sidebar__item-label">{{ third.label }}</span>
+                                            <span class="course-sidebar__count">{{ getThirdCategoryCount(activeSubCategory, third.value) }}</span>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
+                </aside>
 
-                    <div v-if="!loading && !filteredCourseList.length" class="course-empty-state">
-                        <p>{{ $t('course.noChapter') }}</p>
+                <section class="course-main">
+                    <div class="course-board">
+                        <div class="course-board__scroll">
+                            <div v-if="loading" class="course-grid course-grid--loading">
+                                <div v-for="i in 10" :key="i" class="course-card course-card--skeleton">
+                                    <el-skeleton animated :rows="0">
+                                        <template #template>
+                                            <div class="course-cover">
+                                                <el-skeleton-item variant="rect" class="course-card__cover-skeleton" />
+                                            </div>
+                                            <div class="course-card__body">
+                                                <el-skeleton-item variant="text" class="course-card__title-skeleton" />
+                                            </div>
+                                        </template>
+                                    </el-skeleton>
+                                </div>
+                            </div>
+
+                            <div v-else class="course-grid">
+                                <div
+                                    v-for="course in filteredCourseList"
+                                    :key="course.id"
+                                    class="course-card group"
+                                    :class="getCourseCardStateClass(course)"
+                                    @click="handleCourseCardClick(course)"
+                                >
+                                    <div class="course-cover">
+                                        <div v-if="course.category === 'custom'" class="course-card__actions">
+                                            <div class="tooltip-wrapper group relative">
+                                                <button
+                                                    class="course-card__action-btn"
+                                                    @click.stop.prevent="handleEditCourse(course)"
+                                                >
+                                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                    </svg>
+                                                </button>
+                                                <div class="tooltip-content">{{ $t('common.edit') }}<span class="tooltip-arrow"></span></div>
+                                            </div>
+                                            <div
+                                                v-if="activeSubCategory !== 'public' && Number(course.coursePermission) !== 1"
+                                                class="tooltip-wrapper group relative"
+                                            >
+                                                <button
+                                                    class="course-card__action-btn course-card__action-btn--danger"
+                                                    @click.stop.prevent="handleDeleteCourse(course)"
+                                                >
+                                                    <svg class="w-4 h-4 text-gray-500 hover:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                                <div class="tooltip-content">{{ $t('common.delete') }}<span class="tooltip-arrow"></span></div>
+                                            </div>
+                                        </div>
+
+                                        <template v-else-if="course.category === 'shared'">
+                                            <div class="course-card__actions">
+                                                <div v-if="course.canAdd" class="tooltip-wrapper group relative">
+                                                    <button
+                                                        class="course-card__action-btn course-card__action-btn--accent"
+                                                        @click.stop.prevent="handleAddToMyCourse(course)"
+                                                    >
+                                                        <svg class="w-4 h-4 text-[#005BC2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                                        </svg>
+                                                    </button>
+                                                    <div class="tooltip-content">{{ $t('common.add') }}<span class="tooltip-arrow"></span></div>
+                                                </div>
+                                                <div v-else class="tooltip-wrapper group relative">
+                                                    <button
+                                                        class="course-card__action-btn"
+                                                        @click.stop.prevent="handleEditCourse(course)"
+                                                    >
+                                                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                        </svg>
+                                                    </button>
+                                                    <div class="tooltip-content">{{ $t('common.edit') }}<span class="tooltip-arrow"></span></div>
+                                                </div>
+                                            </div>
+                                            <span v-if="course.isOwner" class="course-card__tag course-card__tag--mine">我的</span>
+                                            <span v-else-if="course.createByName" class="course-card__tag course-card__tag--shared">{{ course.createByName }}</span>
+                                        </template>
+
+                                        <img
+                                            v-if="course.cover"
+                                            :src="course.cover"
+                                            alt="课程封面"
+                                            loading="lazy"
+                                            decoding="async"
+                                            fetchpriority="low"
+                                            class="course-card__image"
+                                        />
+                                        <template v-else>
+                                            <div class="course-card__cover-empty">
+                                                <span class="text-gray-400 text-sm">{{ $t('common.courseCover') }}</span>
+                                            </div>
+                                            <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+                                                <line x1="0" y1="0" x2="100%" y2="100%" stroke="#ccc" stroke-width="1" />
+                                                <line x1="100%" y1="0" x2="0" y2="100%" stroke="#ccc" stroke-width="1" />
+                                            </svg>
+                                        </template>
+                                    </div>
+
+                                    <div class="course-card__body">
+                                        <div class="course-card__title">{{ course.name }}</div>
+                                        <div class="course-card__desc">{{ getCourseDescription(course) }}</div>
+                                        <div class="course-card__meta">
+                                            <span>{{ getCourseLessonText(course) }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div v-if="!loading && !filteredCourseList.length" class="course-empty-state">
+                                <p>{{ $t('course.noChapter') }}</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </section>
             </div>
         </div>
     </div>
@@ -258,28 +298,38 @@ const initUserInfo = () => {
 const courseMenuStore = useCourseMenuStore()
 
 // 一级分类 - 主分类（从接口获取，不含自定义和共享）
-const mainCategories = shallowRef<{ label: string; value: string }[]>([])
+const mainCategories = shallowRef<{ label: string; value: string; count?: number }[]>([])
 
 // 一级分类 - 特殊分类（自定义和共享，从接口获取但单独处理）
-const extraCategories = shallowRef<{ label: string; value: string }[]>([])
+const extraCategories = shallowRef<{ label: string; value: string; count?: number }[]>([])
 
 const activeCategory = ref('')
 
 // 二级分类映射表：一级分类 -> 对应的二级分类列表（从接口获取）
-const subCategoryMap = shallowRef<Record<string, { label: string; value: string; hasChildren?: boolean }[]>>({})
+const subCategoryMap = shallowRef<Record<string, { label: string; value: string; hasChildren?: boolean; count?: number }[]>>({})
 
 // 三级分类映射表：二级分类 -> 对应的三级分类列表
-const thirdCategoryMap = shallowRef<Record<string, { label: string; value: string }[]>>({})
+const thirdCategoryMap = shallowRef<Record<string, { label: string; value: string; count?: number }[]>>({})
 
 // 当前选中的三级分类
 const activeThirdCategory = ref('')
 
+const getMenuLeafCount = (node?: CourseMenuNode): number => {
+    if (!node) {
+        return 0
+    }
+    if (!node.children || node.children.length === 0) {
+        return 1
+    }
+    return node.children.reduce((sum, child) => sum + getMenuLeafCount(child), 0)
+}
+
 // 加载菜单数据
 const applyMenuData = (data: CourseMenuNode[]) => {
-    const mainList: { label: string; value: string }[] = []
-    const extraList: { label: string; value: string }[] = []
-    const nextSubCategoryMap: Record<string, { label: string; value: string; hasChildren?: boolean }[]> = {}
-    const nextThirdCategoryMap: Record<string, { label: string; value: string }[]> = {}
+    const mainList: { label: string; value: string; count?: number }[] = []
+    const extraList: { label: string; value: string; count?: number }[] = []
+    const nextSubCategoryMap: Record<string, { label: string; value: string; hasChildren?: boolean; count?: number }[]> = {}
+    const nextThirdCategoryMap: Record<string, { label: string; value: string; count?: number }[]> = {}
 
     data.forEach((item: CourseMenuNode) => {
         const isCustomCourse = item.menuId === null && (item.menuName === '自定义课程' || item.menuName === 'Custom Course')
@@ -288,28 +338,29 @@ const applyMenuData = (data: CourseMenuNode[]) => {
         const menuItem = {
             label: item.menuName,
             value: menuValue,
+            count: getMenuLeafCount(item),
         }
 
         if (item.menuId === null) {
             extraList.push(menuItem)
             if (isCustomCourse) {
                 nextSubCategoryMap[menuValue] = [
-                    { label: t('common.privateVisible'), value: 'private' },
-                    { label: t('common.schoolVisible'), value: 'public' },
+                    { label: t('common.privateVisible'), value: 'private', count: 1 },
+                    { label: t('common.schoolVisible'), value: 'public', count: 1 },
                 ]
             } else if (isSharedCourse) {
                 nextSubCategoryMap[menuValue] = [
-                    { label: t('common.all'), value: 'all' },
+                    { label: t('common.all'), value: 'all', count: 1 },
                 ]
             }
         } else {
             mainList.push(menuItem)
             const children = item.children || []
             const hasAll = children.some((c) => c.menuName === '全部')
-            const subList: { label: string; value: string; hasChildren?: boolean }[] = []
+            const subList: { label: string; value: string; hasChildren?: boolean; count?: number }[] = []
 
             if (!hasAll) {
-                subList.push({ label: t('common.all'), value: 'all' })
+                subList.push({ label: t('common.all'), value: 'all', count: getMenuLeafCount(item) })
             }
 
             children.forEach((child: CourseMenuNode) => {
@@ -320,20 +371,22 @@ const applyMenuData = (data: CourseMenuNode[]) => {
                     label: child.menuName,
                     value: childValue,
                     hasChildren: hasGrandChildren,
+                    count: getMenuLeafCount(child),
                 })
 
                 if (hasGrandChildren && child.children) {
                     const hasThirdAll = child.children.some((c) => c.menuName === '全部')
-                    const thirdList: { label: string; value: string }[] = []
+                    const thirdList: { label: string; value: string; count?: number }[] = []
 
                     if (!hasThirdAll) {
-                        thirdList.push({ label: t('common.all'), value: 'all' })
+                        thirdList.push({ label: t('common.all'), value: 'all', count: getMenuLeafCount(child) })
                     }
 
                     child.children.forEach((grandChild: CourseMenuNode) => {
                         thirdList.push({
                             label: grandChild.menuName,
                             value: grandChild.menuId !== null ? String(grandChild.menuId) : 'all',
+                            count: getMenuLeafCount(grandChild),
                         })
                     })
                     nextThirdCategoryMap[childValue] = thirdList
@@ -364,8 +417,9 @@ const loadMenuData = async () => {
                 const firstCategoryValue = mainCategories.value[0].value
                 activeCategory.value = firstCategoryValue
                 const subList = subCategoryMap.value[firstCategoryValue]
-                if (subList && subList.length > 0 && subList[0]) {
-                    activeSubCategory.value = subList[0].value
+                const firstSelectableSub = subList?.find((sub) => sub.value !== 'all')
+                if (firstSelectableSub) {
+                    activeSubCategory.value = firstSelectableSub.value
                 }
                 await loadCourseList()
             }
@@ -382,21 +436,53 @@ const subCategories = computed(() => {
 })
 
 const activeSubCategory = ref('all')
+const isMainCategoryExpanded = ref(true)
+const isSubCategoryExpanded = ref(true)
+const isThirdCategoryExpanded = ref(true)
 
-// 根据当前二级分类计算三级分类列表
-const thirdCategories = computed(() => {
-    return thirdCategoryMap.value[activeSubCategory.value] || []
+const sidebarMainCategories = computed(() => {
+    return [...mainCategories.value, ...extraCategories.value]
 })
+
+const sidebarSubCategories = computed(() => {
+    return subCategories.value.filter((sub) => sub.value !== 'all')
+})
+
+const activeThirdCategoryOptions = computed(() => {
+    return (thirdCategoryMap.value[activeSubCategory.value] || []).filter((third) => third.value !== 'all')
+})
+
+const handleMainCategoryClick = (category: { label: string; value: string }) => {
+    activeCategory.value = category.value
+}
 
 // 点击二级分类
 const handleSubCategoryClick = (sub: { label: string; value: string; hasChildren?: boolean }) => {
+    if (activeSubCategory.value === sub.value) {
+        activeSubCategory.value = 'all'
+        activeThirdCategory.value = ''
+        return
+    }
     activeSubCategory.value = sub.value
     // 如果有三级分类，默认选中第一个
     const thirdList = thirdCategoryMap.value[sub.value]
-    if (thirdList && thirdList.length > 0 && thirdList[0]) {
-        activeThirdCategory.value = thirdList[0].value
-    } else {
+    const firstSelectableThird = thirdList?.find((item) => item.value !== 'all')
+    activeThirdCategory.value = firstSelectableThird ? firstSelectableThird.value : ''
+}
+
+const handleThirdCategoryClick = (subValue: string, thirdValue: string) => {
+    if (activeSubCategory.value === subValue && activeThirdCategory.value === thirdValue) {
         activeThirdCategory.value = ''
+        return
+    }
+    activeSubCategory.value = subValue
+    activeThirdCategory.value = thirdValue
+}
+
+const resetActiveSubCategory = () => {
+    const fallbackSub = sidebarSubCategories.value[0]
+    if (fallbackSub) {
+        handleSubCategoryClick(fallbackSub)
     }
 }
 
@@ -404,15 +490,11 @@ const handleSubCategoryClick = (sub: { label: string; value: string; hasChildren
 watch(activeCategory, (newVal) => {
     // 自定义课程默认选中"个人可见"
     if (newVal === 'custom') {
-        activeSubCategory.value = 'private'
+        activeSubCategory.value = 'all'
+        activeThirdCategory.value = ''
     } else {
-        // 获取该分类的二级分类，默认选中第一个
-        const subList = subCategoryMap.value[newVal]
-        if (subList && subList.length > 0 && subList[0]) {
-            activeSubCategory.value = subList[0].value
-        } else {
-            activeSubCategory.value = 'all'
-        }
+        activeSubCategory.value = 'all'
+        activeThirdCategory.value = ''
     }
 })
 
@@ -421,12 +503,12 @@ const courseStatus = ref('')
 const courseStage = ref('')
 const searchKeyword = ref('')
 
-const stageOptions = [
-    { label: '全部', value: '' },
-    { label: '幼儿园', value: '幼儿园' },
-    { label: '小学', value: '小学' },
-    { label: '初中', value: '初中' },
-    { label: '高中', value: '高中' },
+const stageTabs = [
+    { label: 'All Courses', value: '' },
+    { label: 'Kindergarten', value: '幼儿园' },
+    { label: 'Primary School', value: '小学' },
+    { label: 'Middle School', value: '初中' },
+    { label: 'High School', value: '高中' },
 ]
 
 // 创建课程弹窗
@@ -572,6 +654,72 @@ const statusOptions = computed(() => [
     { label: t('common.trial'), value: 'trial' },
 ])
 
+const stripHtmlTags = (content?: string) => {
+    return String(content || '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/p>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+}
+
+const getCourseDescription = (course: Course) => {
+    const plainText = stripHtmlTags(course.description)
+    if (plainText) {
+        return plainText
+    }
+
+    return t('course.noChapter')
+}
+
+const getCourseLessonText = (course: Course) => {
+    if (course.hours && Number(course.hours) > 0) {
+        return `${course.hours} Lessons`
+    }
+
+    return course.courseStageLabels || statusConfig.value[course.status]?.label || '--'
+}
+
+const getTopCategoryCount = (categoryValue: string) => {
+    return mainCategories.value.find((item) => item.value === categoryValue)?.count || extraCategories.value.find((item) => item.value === categoryValue)?.count || ''
+}
+
+const getSubCategoryCount = (subValue: string) => {
+    return subCategories.value.find((item) => item.value === subValue)?.count || ''
+}
+
+const getThirdCategoryCount = (subValue: string, thirdValue: string) => {
+    return thirdCategoryMap.value[subValue]?.find((item) => item.value === thirdValue)?.count || ''
+}
+
+const getStageCount = (stageValue: string) => {
+    if (!stageValue) {
+        return courseList.value.length
+    }
+
+    return courseList.value.filter((course) =>
+        String(course.courseStageLabels || '')
+            .split(',')
+            .map((s) => s.trim())
+            .includes(stageValue)
+    ).length
+}
+
+const clearCourseFilters = () => {
+    courseStatus.value = ''
+    const defaultMain = sidebarMainCategories.value[0]
+    if (defaultMain) {
+        activeCategory.value = defaultMain.value
+        return
+    }
+
+    const defaultSub = sidebarSubCategories.value.find((item) => item.value !== 'all') || sidebarSubCategories.value[0]
+    if (defaultSub) {
+        handleSubCategoryClick(defaultSub)
+    }
+}
+
 onMounted(() => {
     syncCourseLayoutWidth()
     initUserInfo()
@@ -661,29 +809,14 @@ const filteredCourseList = computed(() => {
 })
 
 const canEnterCourse = (course: Course) => {
-    if (course.category === 'custom' || course.category === 'shared') {
-        return true
-    }
-    return course.status === 'opened' || course.status === 'trial'
+    // 海外版课程中心默认全部开放，统一允许进入
+    return true
 }
 
 const getCourseCardStateClass = (course: Course) => {
     return canEnterCourse(course)
         ? 'cursor-pointer'
         : 'cursor-not-allowed opacity-80'
-}
-
-const getCourseStatusBadgeClass = (status: string) => {
-    switch (status) {
-    case 'opened':
-        return 'course-card__status--opened'
-    case 'expired':
-        return 'course-card__status--expired'
-    case 'trial':
-        return 'course-card__status--trial'
-    default:
-        return 'course-card__status--default'
-    }
 }
 
 const handleCourseCardClick = (course: Course) => {
@@ -710,7 +843,7 @@ const loadCourseList = async () => {
             // 自定义课程的二级分类：0仅自己可见（个人可见）/1全校老师可见（学校可见）
             if (activeSubCategory.value === 'public') {
                 params.coursePermission = 1 // 学校可见
-            } else {
+            } else if (activeSubCategory.value === 'private') {
                 params.coursePermission = 0 // 个人可见（默认）
             }
         } else if (activeCategory.value === 'shared') {
@@ -809,26 +942,39 @@ watch(searchKeyword, () => {
     --course-min-width: 1280px;
     --course-max-width: 1920px;
     --course-shell-width: var(--course-min-width);
-    height: auto;
-    min-height: 100%;
+    position: relative;
     min-width: 0;
+    min-height: 100%;
     overflow: visible;
-    /* background:
-        radial-gradient(circle at top left, rgba(164, 193, 255, 0.14), transparent 28%),
-        linear-gradient(180deg, #f8f9fa 0%, #f4f8ff 100%); */
-    color: #191b23;
+    color: #18212f;
     font-family: 'Manrope', 'PingFang SC', sans-serif;
+    background: #f7f9fc;
+}
+
+.course-page::before,
+.course-page::after {
+    display: none;
 }
 
 .course-page__content {
-    width: 100%;
+    position: relative;
+    z-index: 1;
+    width: min(100%, var(--course-shell-width));
     min-width: 0;
     min-height: 100%;
-    margin: 0;
-    padding: 14px clamp(20px, 0vw, 40px) 40px;
+    margin: 0 auto;
+    padding: 10px 12px 36px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+}
+
+.course-header-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
 }
 
 .course-topbar {
@@ -837,84 +983,123 @@ watch(searchKeyword, () => {
     justify-content: space-between;
     gap: 20px;
     margin-bottom: 24px;
+    padding: 0 0 10px;
+    border-bottom: 1px solid #e6ebf2;
 }
 
 .course-topbar__tabs {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 44px;
 }
 
 .course-topbar__divider {
-    width: 1px;
-    height: 24px;
-    background: rgba(194, 198, 215, 0.5);
-    margin: 0 4px;
+    display: none;
 }
 
 .course-pill {
     min-width: 0;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     border: 0;
-    border-radius: 999px;
-    background: #f2f4f5;
-    color: #5a606f;
-    padding: 10px 24px;
+    border-radius: 0;
+    background: transparent;
+    color: #111827;
+    padding: 8px 0 12px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    transition: color 0.2s ease;
 }
 
 .course-pill:hover {
-    background: #e6e7f3;
     color: #005bc2;
 }
 
 .course-pill.is-active {
-    background: #096ef3;
-    color: #ffffff;
-    box-shadow: 0 10px 24px rgba(9, 110, 243, 0.18);
+    color: #005bc2;
+    font-weight: 700;
+}
+
+.course-pill.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -11px;
+    height: 3px;
+    border-radius: 999px;
+    background: #005bc2;
+}
+
+.course-pill__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 14px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #eef2fb;
+    color: #8792a6;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
 }
 
 .course-create-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     border: 0;
-    border-radius: 12px;
-    background: #0056c4;
+    border-radius: 999px;
+    background: #005bc2;
     color: #ffffff;
-    padding: 12px 24px;
-    font-size: 14px;
+    min-width: 132px;
+    height: 34px;
+    padding: 0 18px;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1;
-    box-shadow: 0 14px 28px rgba(0, 86, 196, 0.22);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    box-shadow: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .course-create-btn:hover {
-    transform: translateY(-1px);
-    background: #004cad;
-    box-shadow: 0 18px 30px rgba(0, 86, 196, 0.26);
+    filter: brightness(1.03);
 }
 
 .course-create-btn__icon {
-    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 15px;
     line-height: 1;
 }
 
 .course-tools {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 18px;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
     padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
 }
 
 .course-search {
-    width: 420px;
+    width: 340px;
     max-width: 100%;
 }
 
@@ -929,74 +1114,250 @@ watch(searchKeyword, () => {
     align-items: center;
     gap: 10px;
     min-height: 48px;
-    padding: 0 16px;
-    border: 1px solid rgba(212, 221, 236, 0.92);
-    border-radius: 16px;
-    background: rgba(248, 250, 253, 0.96);
-    box-shadow: 0 4px 12px rgba(80, 103, 136, 0.05);
+    padding: 0 14px 0 16px;
+    border: 1px solid rgba(210, 220, 236, 0.9);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+    box-shadow: 0 6px 16px rgba(80, 103, 136, 0.06);
+}
+
+.course-status-filter--sidebar {
+    width: 100%;
+    min-height: 42px;
+    padding-right: 12px;
 }
 
 .course-status-filter__label {
     color: #5c6880;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
     white-space: nowrap;
 }
 
 .course-status-filter__select {
-    width: 90px;
+    width: 96px;
 }
 
-.course-filter-strip {
+.course-status-filter__select--wide {
+    width: 100%;
+}
+
+.course-workspace {
+    display: grid;
+    grid-template-columns: 226px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.course-sidebar {
+    position: sticky;
+    top: 12px;
+}
+
+.course-sidebar__panel {
+    padding: 18px 18px 20px;
+    border: 1px solid #dfe5f2;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: none;
+}
+
+.course-sidebar__header {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
-    border-radius: 18px;
-    background: #f2f4f5;
-    padding: 8px 12px;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #edf1f6;
 }
 
-.course-filter-strip--secondary {
-    margin-top: -6px;
+.course-sidebar__heading {
+    color: #101828;
+    font-size: 16px;
+    font-weight: 700;
 }
 
-.course-filter-strip__label {
-    padding: 0 8px 0 4px;
-    color: #8b90a0;
+.course-sidebar__clear {
+    border: 0;
+    background: transparent;
+    color: #005bc2;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    padding: 0;
 }
 
-.course-filter-strip__item {
+.course-sidebar__group + .course-sidebar__group {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #edf1f6;
+}
+
+.course-sidebar__group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 0;
     border: 0;
-    border-radius: 12px;
     background: transparent;
-    color: #5a606f;
-    padding: 8px 18px;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.2;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    text-align: left;
+    cursor: pointer;
 }
 
-.course-filter-strip__item:hover {
-    background: rgba(255, 255, 255, 0.72);
-    color: #0056c4;
+.course-sidebar__group-head--stack {
+    margin-bottom: 8px;
 }
 
-.course-filter-strip__item.is-active {
+.course-sidebar__group-title {
+    color: #101828;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.course-sidebar__group-caption {
+    margin: 10px 0 8px 24px;
+    color: #b1b9c9;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.course-sidebar__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.course-sidebar__collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows 0.24s ease, opacity 0.18s ease;
+}
+
+.course-sidebar__collapse.is-collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+
+.course-sidebar__collapse-inner {
+    overflow: hidden;
+}
+
+.course-sidebar__subcategory-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.course-sidebar__subcategory-group + .course-sidebar__subcategory-group {
+    padding-top: 2px;
+}
+
+.course-sidebar__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #334155;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    border-radius: 6px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.course-sidebar__item:hover {
+    color: #005bc2;
+    background: rgba(239, 244, 255, 0.55);
+}
+
+.course-sidebar__item.is-active {
+    color: #005bc2;
+    font-weight: 500;
+}
+
+.course-sidebar__bullet {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #8f99ab;
+    border-radius: 2px;
     background: #ffffff;
-    color: #0056c4;
-    box-shadow: 0 4px 12px rgba(25, 27, 35, 0.06);
+    flex-shrink: 0;
+    position: relative;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.course-sidebar__item.is-active .course-sidebar__bullet {
+    border-color: #2f5ee5;
+    background: #2f5ee5;
+}
+
+.course-sidebar__item.is-active .course-sidebar__bullet::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 4px;
+    height: 8px;
+    border-right: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+    transform: rotate(45deg);
+}
+
+.course-sidebar__item-label {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.course-sidebar__count {
+    min-width: 14px;
+    color: #9aa4b6;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1;
+    text-align: right;
+}
+
+.course-sidebar__chevron {
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid #98a2b3;
+    border-bottom: 1.5px solid #98a2b3;
+    transform: rotate(45deg);
+    margin-right: 2px;
+    margin-top: -3px;
+    flex-shrink: 0;
+    transition: transform 0.22s ease, border-color 0.2s ease;
+}
+
+.course-sidebar__group-head:hover .course-sidebar__chevron {
+    border-color: #005bc2;
+}
+
+.course-sidebar__chevron.is-collapsed {
+    transform: rotate(-45deg);
+    margin-top: 0;
+}
+
+.course-main {
+    min-width: 0;
 }
 
 .course-board {
     flex: 1;
     min-height: 0;
-    padding-top: 8px;
+    padding-top: 0;
 }
 
 .course-board__scroll {
@@ -1004,45 +1365,45 @@ watch(searchKeyword, () => {
     min-height: 0;
     max-height: none;
     overflow: visible;
-    padding: 0 0 40px;
+    padding: 0 0 28px;
 }
 
 .course-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     justify-content: stretch;
     align-content: start;
-    gap: clamp(18px, 1.35vw, 24px);
+    gap: 14px;
 }
 
 .course-card {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid rgba(224, 226, 237, 0.95);
-    border-radius: 6px;
+    border: 1px solid #edf1f6;
+    border-radius: 12px;
     background: #ffffff;
-    box-shadow: 0 9px 24px rgba(46, 51, 53, 0.06);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .course-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(176, 198, 255, 0.8);
-    box-shadow: 0 18px 32px rgba(46, 51, 53, 0.1);
+    transform: translateY(-2px);
+    border-color: #dce6f5;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
 .course-card.cursor-not-allowed:hover {
     transform: none;
-    border-color: rgba(224, 226, 237, 0.95);
-    box-shadow: 0 9px 24px rgba(46, 51, 53, 0.06);
+    border-color: #edf1f6;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 .course-cover {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 1 / 1;
-    background: linear-gradient(180deg, #dce7f7 0%, #edf2fb 100%);
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(180deg, rgba(0, 91, 194, 0.06) 0%, rgba(243, 247, 255, 0.96) 100%);
 }
 
 .course-card__image {
@@ -1051,11 +1412,12 @@ watch(searchKeyword, () => {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center center;
     transition: transform 0.45s ease;
 }
 
 .course-card:hover .course-card__image {
-    transform: scale(1.06);
+    transform: scale(1.03);
 }
 
 .course-card.cursor-not-allowed:hover .course-card__image {
@@ -1064,8 +1426,8 @@ watch(searchKeyword, () => {
 
 .course-card__actions {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 8px;
+    right: 8px;
     z-index: 10;
     display: flex;
     gap: 6px;
@@ -1075,12 +1437,12 @@ watch(searchKeyword, () => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border: 0;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 8px 16px rgba(25, 27, 35, 0.12);
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 10px 18px rgba(25, 27, 35, 0.12);
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -1097,63 +1459,25 @@ watch(searchKeyword, () => {
     background: #eef4ff;
 }
 
-.course-card__status {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 10;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 54px;
-    height: 22px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1;
-    backdrop-filter: blur(10px);
-}
-
-.course-card__status--opened {
-    background: rgba(0, 86, 196, 0.9);
-    color: #ffffff;
-}
-
-.course-card__status--trial {
-    background: rgba(68, 93, 149, 0.9);
-    color: #ffffff;
-}
-
-.course-card__status--expired {
-    background: rgba(186, 26, 26, 0.88);
-    color: #ffffff;
-}
-
-.course-card__status--default {
-    background: rgba(114, 119, 134, 0.85);
-    color: #ffffff;
-}
-
 .course-card__tag {
     position: absolute;
     right: 0;
     bottom: 0;
     z-index: 10;
-    border-top-left-radius: 10px;
-    padding: 6px 12px;
+    border-top-left-radius: 14px;
+    padding: 7px 12px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1;
 }
 
 .course-card__tag--mine {
-    background: #0056c4;
+    background: rgba(0, 91, 194, 0.94);
     color: #ffffff;
 }
 
 .course-card__tag--shared {
-    background: #52c41a;
+    background: rgba(52, 199, 89, 0.95);
     color: #ffffff;
 }
 
@@ -1167,28 +1491,50 @@ watch(searchKeyword, () => {
 
 .course-card__body {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 52px;
-    padding: 15px 14px 13px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 96px;
+    padding: 12px 12px 14px;
     background: #ffffff;
 }
 
 .course-card__title {
-    color: #191b23;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.25;
-    text-align: center;
+    color: #18212f;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: left;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
     transition: color 0.22s ease;
 }
 
+.course-card__desc {
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 30px;
+}
+
+.course-card__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #98a2b3;
+    font-size: 10px;
+    line-height: 1;
+}
+
 .course-card:hover .course-card__title {
-    color: #0056c4;
+    color: #005bc2;
 }
 
 .course-card--skeleton {
@@ -1220,7 +1566,7 @@ watch(searchKeyword, () => {
     align-items: center;
     justify-content: center;
     min-height: 100%;
-    color: #8b90a0;
+    color: #788196;
     font-size: 14px;
 }
 
@@ -1249,10 +1595,10 @@ watch(searchKeyword, () => {
     left: 50%;
     transform: translateX(-50%);
     padding: 6px 12px;
-    background: #333;
+    background: #18212f;
     color: #ffffff;
     font-size: 12px;
-    border-radius: 4px;
+    border-radius: 6px;
     white-space: nowrap;
     opacity: 0;
     visibility: hidden;
@@ -1266,7 +1612,7 @@ watch(searchKeyword, () => {
     left: 50%;
     transform: translateX(-50%);
     border: 5px solid transparent;
-    border-bottom-color: #333;
+    border-bottom-color: #18212f;
 }
 
 .tooltip-wrapper:hover .tooltip-content {
@@ -1275,16 +1621,14 @@ watch(searchKeyword, () => {
 }
 
 :deep(.course-search__input > input) {
-    height: 48px !important;
+    height: 34px !important;
     border: 0 !important;
-    border-radius: 14px !important;
-    background: rgba(248, 250, 253, 0.96) !important;
-    padding: 0 40px 0 42px !important;
-    color: #191b23 !important;
-    font-size: 14px !important;
-    box-shadow:
-        0 4px 12px rgba(80, 103, 136, 0.05),
-        inset 0 0 0 1px rgba(212, 221, 236, 0.95) !important;
+    border-radius: 999px !important;
+    background: #f2f4f7 !important;
+    padding: 0 34px 0 34px !important;
+    color: #18212f !important;
+    font-size: 11px !important;
+    box-shadow: none !important;
 }
 
 :deep(.course-search__input > input::placeholder) {
@@ -1292,21 +1636,19 @@ watch(searchKeyword, () => {
 }
 
 :deep(.course-search__input > input:focus) {
-    border: 0 !important;
+    border-color: #cfe0f8 !important;
     background: #ffffff !important;
     box-shadow:
-        0 0 0 2px rgba(0, 86, 196, 0.12),
-        0 10px 24px rgba(79, 117, 255, 0.1),
-        inset 0 0 0 1px rgba(0, 86, 196, 0.42) !important;
+        0 0 0 2px rgba(0, 91, 194, 0.08) !important;
 }
 
 :deep(.course-search__input > .absolute:first-child) {
-    left: 14px !important;
+    left: 12px !important;
     color: #6f7b90 !important;
 }
 
 :deep(.course-search__input > button) {
-    right: 14px !important;
+    right: 12px !important;
 }
 
 :deep(.course-status-filter__select > div) {
@@ -1319,9 +1661,9 @@ watch(searchKeyword, () => {
 }
 
 :deep(.course-status-filter__select > div > span:first-child) {
-    color: #0056c4 !important;
+    color: #005bc2 !important;
     font-size: 14px !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
 }
 
 :deep(.course-status-filter__select > div > svg) {
@@ -1337,7 +1679,7 @@ watch(searchKeyword, () => {
     max-height: none !important;
     overflow: visible !important;
     border: 1px solid rgba(194, 198, 215, 0.7) !important;
-    border-radius: 12px !important;
+    border-radius: 14px !important;
     box-shadow: 0 18px 36px rgba(25, 27, 35, 0.12) !important;
     padding: 6px 0 !important;
 }
@@ -1362,13 +1704,13 @@ watch(searchKeyword, () => {
 
 :global(.course-status-filter__dropdown > div.py-1 > div:not(.text-gray-700)) {
     background: #eef4ff !important;
-    color: #0056c4 !important;
-    font-weight: 700 !important;
+    color: #005bc2 !important;
+    font-weight: 800 !important;
 }
 
 :global(.course-status-filter__dropdown > div.py-1 > div.text-gray-700:hover) {
     background: #f5f8ff !important;
-    color: #0056c4 !important;
+    color: #005bc2 !important;
 }
 
 .course-page::-webkit-scrollbar,
@@ -1390,17 +1732,17 @@ watch(searchKeyword, () => {
 
 @media (max-width: 1780px) {
     .course-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 1580px) {
     .course-search {
-        width: 360px;
+        width: 100%;
     }
 
     .course-topbar {
-        margin-bottom: 20px;
+        margin-bottom: 16px;
     }
 }
 
@@ -1409,16 +1751,23 @@ watch(searchKeyword, () => {
         flex-wrap: wrap;
     }
 
-    .course-tools {
-        gap: 14px;
+    .course-workspace {
+        grid-template-columns: 1fr;
     }
 
-    .course-create-btn {
-        margin-left: auto;
+    .course-sidebar {
+        position: static;
     }
 
-    .course-status-filter__select {
-        width: 156px;
+    .course-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 900px) {
+    .course-grid {
+        grid-template-columns: 1fr;
     }
 }
 </style>
