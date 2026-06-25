@@ -87,7 +87,6 @@
                   <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item-wrapper">
                     <div class="resource-item" :class="{ active: selectedResource?.resourceId === item.resourceId }"
                       @click="selectResource(item)">
-                      <img class="item-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                       <div class="item-info">
                         <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                       </div>
@@ -138,7 +137,6 @@
                 <div v-if="expandedSections[group.resourceName]" class="section-content">
                   <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item"
                     :class="{ active: selectedResource?.resourceId === item.resourceId }" @click="selectResource(item)">
-                    <img class="item-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                     <div class="item-info">
                       <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                     </div>
@@ -188,7 +186,6 @@
                     <div v-for="item in group.resourceList" :key="item.resourceId" class="resource-item"
                       :class="{ active: selectedResource?.resourceId === item.resourceId }"
                       @click="selectResource(item)">
-                      <img class="item-icon-img" :src="getFileIconSrc(getFileType(item.fileName))" :alt="getFileType(item.fileName)" />
                       <div class="item-info">
                         <span class="item-name" :title="item.fileName">{{ item.fileName }}</span>
                       </div>

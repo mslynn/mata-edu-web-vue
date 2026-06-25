@@ -8,12 +8,12 @@ const apiBaseUrl = process.env.NUXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV
 // 预览服务地址
 
 const previewBaseUrl = process.env.NUXT_PUBLIC_PREVIEW_BASE_URL || (process.env.NODE_ENV === 'production'
-  ? 'https://edu-view.matatastudio.com'
-  : 'https://edu-view.matatastudio.com')
+  ? 'https://edu-view.matatastudio.cn'
+  : 'https://edu-view.matatastudio.cn')
 
 // VinciBot / Nous 编程平台入口 https://vinci.matatastudio.com/   https://nous.matatastudio.com/' http://192.168.0.253:8601/
-const vincibotCreateUrl = 'https://vinci.matatastudio.com/'
-const nousCreateUrl = 'https://nous.matatastudio.com/'
+const vincibotCreateUrl = 'https://vinci.matatastudio.cn/'
+const nousCreateUrl = 'https://nous.matatastudio.cn/'
 
 //websocket通信
 const signalingUrl = process.env.NUXT_PUBLIC_SIGNALING_URL || (process.env.NODE_ENV === 'production'

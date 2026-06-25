@@ -30,7 +30,7 @@ export function usePeerJS() {
       console.log('[PeerJS] 初始化, peerId:', peerId)
 
       peer.value = new Peer(peerId, {
-        host: 'peerjs.matatastudio.com',
+        host: 'peerjs.matatastudio.cn',
         port: 443,
         path: '/peerjs',
         key: 'KDlNH3JzGu6Ybk9iVjGhHe8Xb4zsxOeqNW31pQY4dG6gfZcMvg9k0EQP4hCiOWu',

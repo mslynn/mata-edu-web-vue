@@ -1,21 +1,19 @@
 import storyCover1 from "~/assets/fengmain/screen1.png";
-import storyCover2 from "~/assets/fengmain/screen2.png";
 import storyCover3 from "~/assets/fengmain/screen3.png";
-import storyCover4 from "~/assets/fengmain/screen4.png";
-import storyCover5 from "~/assets/fengmain/screen5.png";
-import storyCover6 from "~/assets/fengmain/screen6.png";
-import storyCover7 from "~/assets/fengmain/screen7.png";
-import storyCover8 from "~/assets/fengmain/screen8.png";
+import storyCover11 from "~/assets/fengmain/screen11.png";
+import storyCover14 from "~/assets/fengmain/screen14.png";
+import storyCover15 from "~/assets/fengmain/screen15.png";
+import storyCover17 from "~/assets/fengmain/screen17.png";
+import storyCover18 from "~/assets/fengmain/screen18.png";
 
 const STORY_BOOKSHELF_COVER_POOL = [
   storyCover1,
-  storyCover2,
   storyCover3,
-  storyCover4,
-  storyCover5,
-  storyCover6,
-  storyCover7,
-  storyCover8,
+  storyCover11,
+  storyCover14,
+  storyCover15,
+  storyCover17,
+  storyCover18,
 ];
 
 const resolveExistingCover = (record: Record<string, unknown>) => {
