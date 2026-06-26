@@ -6,9 +6,13 @@
     <!-- 面包屑导航 - 已隐藏 -->
     <div v-if="false" class="study-page-breadcrumb">
       <div class="study-page-breadcrumb__trail">
-        <span class="study-page-breadcrumb__link" @click="goStudentHome">{{ t("nav.home") }}</span>
+        <span class="study-page-breadcrumb__link" @click="goStudentHome">{{
+          t("nav.home")
+        }}</span>
         <span class="study-page-breadcrumb__separator">/</span>
-        <span class="study-page-breadcrumb__current">{{ isStudentSelfView ? t("studentHome.studyCenterTitle") : "学情中心" }}</span>
+        <span class="study-page-breadcrumb__current">{{
+          isStudentSelfView ? t("studentHome.studyCenterTitle") : "学情中心"
+        }}</span>
       </div>
     </div>
 
@@ -415,10 +419,9 @@
                     />
                   </svg>
                 </button>
-      </div>
-    </div>
-
-  </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="filter-group filter-group-date">
@@ -535,7 +538,11 @@
           <div
             v-if="activeTab === 'data' && shouldShowAILiteracyChart"
             class="school-ai-radar-panel"
-            :title="t('study.homePage.totalScore', { score: formatSchoolAILiteracyValue(displayAILiteracyFinalScore) })"
+            :title="
+              t('study.homePage.totalScore', {
+                score: formatSchoolAILiteracyValue(displayAILiteracyFinalScore),
+              })
+            "
           >
             <VChart
               class="school-ai-radar-chart"
@@ -568,14 +575,18 @@
               <div class="school-teaching-summary">
                 <div class="school-teaching-grid">
                   <div class="school-teaching-metric school-teaching-metric-prepare">
-                    <span class="school-teaching-metric-label">{{ t("study.homePage.prepareCount") }}</span>
+                    <span class="school-teaching-metric-label">{{
+                      t("study.homePage.prepareCount")
+                    }}</span>
                     <strong class="school-teaching-metric-value">
                       {{ displayTeachingStats.prepareCount }}
                     </strong>
                   </div>
 
                   <div class="school-teaching-metric school-teaching-metric-teach">
-                    <span class="school-teaching-metric-label">{{ t("study.homePage.teachCount") }}</span>
+                    <span class="school-teaching-metric-label">{{
+                      t("study.homePage.teachCount")
+                    }}</span>
                     <strong class="school-teaching-metric-value">
                       {{ displayTeachingStats.teachCount }}
                     </strong>
@@ -584,9 +595,12 @@
 
                 <div class="school-teaching-duration-card">
                   <div class="school-teaching-duration-head">
-                    <span class="school-teaching-duration-label">{{ t("study.homePage.totalTeachDuration") }}</span>
+                    <span class="school-teaching-duration-label">{{
+                      t("study.homePage.totalTeachDuration")
+                    }}</span>
                     <span class="school-teaching-duration-minutes">
-                      {{ displayTeachingStats.teachDurationMinutes }} {{ t("study.homePage.minutes") }}
+                      {{ displayTeachingStats.teachDurationMinutes }}
+                      {{ t("study.homePage.minutes") }}
                     </span>
                   </div>
                   <div class="school-teaching-duration-value">
@@ -650,15 +664,15 @@
 
             <div v-else class="empty-state">
               <img :src="emptyStateImage" alt="" class="empty-state-image" />
-            <span>{{ t('study.homePage.empty') }}</span>
-          </div>
-        </template>
+              <span>{{ t("study.homePage.empty") }}</span>
+            </div>
+          </template>
 
           <template v-else-if="activeTab === 'data' && isStudentPage">
             <div v-if="hasStudentCourseListData" class="school-course-table">
               <div class="school-course-table-head">
-                <span>{{ t('study.homePage.course') }}</span>
-                <span>{{ t('study.homePage.classTime') }}</span>
+                <span>{{ t("study.homePage.course") }}</span>
+                <span>{{ t("study.homePage.classTime") }}</span>
               </div>
 
               <div class="school-course-list school-course-list-table">
@@ -675,14 +689,14 @@
 
             <div v-else class="empty-state">
               <img :src="emptyStateImage" alt="" class="empty-state-image" />
-              <span>{{ t('study.homePage.empty') }}</span>
+              <span>{{ t("study.homePage.empty") }}</span>
             </div>
           </template>
 
           <div v-else class="table-wrapper">
             <div class="table-head">
-              <span>{{ t('study.homePage.course') }}</span>
-              <span>{{ t('study.homePage.classTime') }}</span>
+              <span>{{ t("study.homePage.course") }}</span>
+              <span>{{ t("study.homePage.classTime") }}</span>
             </div>
 
             <div class="table-body">
@@ -712,10 +726,7 @@
             <div class="panel-title">{{ displayProgressTitle }}</div>
           </div>
 
-          <div
-            v-if="activeTab === 'data' && isClassPage"
-            class="panel-toolbar"
-          >
+          <div v-if="activeTab === 'data' && isClassPage" class="panel-toolbar">
             <div class="toolbar-select-mselect school-task-select">
               <MSelect
                 v-model="selectedClassProgressCourseId"
@@ -750,11 +761,7 @@
           </div>
 
           <div
-            v-if="
-              activeTab === 'data' &&
-              isStudentPage &&
-              hasStudentLessonStatsData
-            "
+            v-if="activeTab === 'data' && isStudentPage && hasStudentLessonStatsData"
             class="student-lesson-stats-content"
           >
             <article
@@ -767,10 +774,7 @@
                 <div class="student-lesson-stat-label">{{ card.label }}</div>
                 <div class="student-lesson-stat-value-row">
                   <strong class="student-lesson-stat-value">{{ card.value }}</strong>
-                  <span
-                    v-if="card.suffix"
-                    class="student-lesson-stat-suffix"
-                  >
+                  <span v-if="card.suffix" class="student-lesson-stat-suffix">
                     {{ card.suffix }}
                   </span>
                 </div>
@@ -783,12 +787,49 @@
                   fill="none"
                   aria-hidden="true"
                 >
-                  <rect x="12" y="16" width="40" height="34" rx="10" fill="currentColor" opacity="0.18" />
-                  <rect x="18" y="22" width="28" height="22" rx="6" fill="currentColor" opacity="0.92" />
-                  <path d="M22 28H42" stroke="#fff" stroke-width="3" stroke-linecap="round" />
-                  <path d="M25 16V23" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                  <path d="M39 16V23" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                  <path d="M25 36L30 40L39 31" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect
+                    x="12"
+                    y="16"
+                    width="40"
+                    height="34"
+                    rx="10"
+                    fill="currentColor"
+                    opacity="0.18"
+                  />
+                  <rect
+                    x="18"
+                    y="22"
+                    width="28"
+                    height="22"
+                    rx="6"
+                    fill="currentColor"
+                    opacity="0.92"
+                  />
+                  <path
+                    d="M22 28H42"
+                    stroke="#fff"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M25 16V23"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M39 16V23"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M25 36L30 40L39 31"
+                    stroke="#fff"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
                 <svg
                   v-else-if="card.icon === 'attendance'"
@@ -797,20 +838,54 @@
                   aria-hidden="true"
                 >
                   <circle cx="32" cy="32" r="20" fill="currentColor" opacity="0.18" />
-                  <path d="M32 18C39.732 18 46 24.268 46 32" stroke="currentColor" stroke-width="10" stroke-linecap="round" />
-                  <path d="M32 18C24.268 18 18 24.268 18 32C18 39.732 24.268 46 32 46C36.28 46 40.111 44.08 42.68 41.06" stroke="currentColor" stroke-width="10" stroke-linecap="round" opacity="0.45" />
-                  <path d="M32 26V33L37 36" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <path
+                    d="M32 18C39.732 18 46 24.268 46 32"
+                    stroke="currentColor"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M32 18C24.268 18 18 24.268 18 32C18 39.732 24.268 46 32 46C36.28 46 40.111 44.08 42.68 41.06"
+                    stroke="currentColor"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                    opacity="0.45"
+                  />
+                  <path
+                    d="M32 26V33L37 36"
+                    stroke="#fff"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
-                <svg
-                  v-else
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <rect x="10" y="18" width="30" height="22" rx="6" fill="currentColor" opacity="0.22" />
-                  <rect x="14" y="22" width="22" height="14" rx="3" fill="currentColor" opacity="0.9" />
+                <svg v-else viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <rect
+                    x="10"
+                    y="18"
+                    width="30"
+                    height="22"
+                    rx="6"
+                    fill="currentColor"
+                    opacity="0.22"
+                  />
+                  <rect
+                    x="14"
+                    y="22"
+                    width="22"
+                    height="14"
+                    rx="3"
+                    fill="currentColor"
+                    opacity="0.9"
+                  />
                   <circle cx="44" cy="40" r="12" fill="currentColor" opacity="0.82" />
-                  <path d="M44 34V40L48 43" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <path
+                    d="M44 34V40L48 43"
+                    stroke="#fff"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
                 </svg>
               </div>
             </article>
@@ -840,17 +915,16 @@
           </div>
 
           <div
-            v-else-if="activeTab === 'data' && isClassPage && !hasClassTeachingProgressData"
+            v-else-if="
+              activeTab === 'data' && isClassPage && !hasClassTeachingProgressData
+            "
             class="empty-state"
           >
             <img :src="emptyStateImage" alt="" class="empty-state-image" />
             <span>{{ t("study.homePage.empty") }}</span>
           </div>
 
-          <div
-            v-else-if="activeTab === 'data' && isStudentPage"
-            class="empty-state"
-          >
+          <div v-else-if="activeTab === 'data' && isStudentPage" class="empty-state">
             <img :src="emptyStateImage" alt="" class="empty-state-image" />
             <span>{{ t("study.homePage.empty") }}</span>
           </div>
@@ -1042,9 +1116,7 @@
 
           <div
             v-else-if="
-              activeTab === 'data' &&
-              isStudentPage &&
-              hasStudentExerciseAccuracyData
+              activeTab === 'data' && isStudentPage && hasStudentExerciseAccuracyData
             "
             class="school-attendance-content"
           >
@@ -1056,17 +1128,16 @@
           </div>
 
           <div
-            v-else-if="activeTab === 'data' && (isSchoolPage || isGradePage || isClassPage)"
+            v-else-if="
+              activeTab === 'data' && (isSchoolPage || isGradePage || isClassPage)
+            "
             class="empty-state"
           >
             <img :src="emptyStateImage" alt="" class="empty-state-image" />
             <span>{{ t("study.homePage.empty") }}</span>
           </div>
 
-          <div
-            v-else-if="activeTab === 'data' && isStudentPage"
-            class="empty-state"
-          >
+          <div v-else-if="activeTab === 'data' && isStudentPage" class="empty-state">
             <img :src="emptyStateImage" alt="" class="empty-state-image" />
             <span>{{ t("study.homePage.empty") }}</span>
           </div>
@@ -1147,10 +1218,7 @@
             </div>
           </div>
 
-          <div
-            v-if="hasSchoolTaskCompletionData"
-            class="school-task-completion-content"
-          >
+          <div v-if="hasSchoolTaskCompletionData" class="school-task-completion-content">
             <VChart
               class="school-task-completion-chart"
               :option="schoolTaskCompletionOption"
@@ -1249,10 +1317,7 @@
             </div>
           </div>
 
-          <div
-            v-if="hasGradeTaskCompletionData"
-            class="school-task-completion-content"
-          >
+          <div v-if="hasGradeTaskCompletionData" class="school-task-completion-content">
             <VChart
               class="school-task-completion-chart"
               :option="gradeTaskCompletionOption"
@@ -1312,10 +1377,7 @@
             </div>
           </div>
 
-          <div
-            v-if="hasClassTaskCompletionData"
-            class="school-task-completion-content"
-          >
+          <div v-if="hasClassTaskCompletionData" class="school-task-completion-content">
             <VChart
               class="school-task-completion-chart"
               :option="classTaskCompletionOption"
@@ -1419,8 +1481,12 @@
           <div class="study-report-modal__body">
             <p>{{ t("study.homePage.reportPage.modal.desc1") }}</p>
             <p>{{ t("study.homePage.reportPage.modal.desc2") }}</p>
-            <p class="study-report-modal__tip">{{ t("study.homePage.reportPage.modal.tip1") }}</p>
-            <p class="study-report-modal__tip">{{ t("study.homePage.reportPage.modal.tip2") }}</p>
+            <p class="study-report-modal__tip">
+              {{ t("study.homePage.reportPage.modal.tip1") }}
+            </p>
+            <p class="study-report-modal__tip">
+              {{ t("study.homePage.reportPage.modal.tip2") }}
+            </p>
 
             <div class="study-report-modal__form">
               <MSelect
@@ -1437,7 +1503,9 @@
                 :options="generateStudyReportCourseOptions"
                 value-key="value"
                 label-key="label"
-                :placeholder="t('study.homePage.reportPage.modal.selectCoursePlaceholder')"
+                :placeholder="
+                  t('study.homePage.reportPage.modal.selectCoursePlaceholder')
+                "
                 class="study-filter-select study-report-modal__select"
               />
 
@@ -1900,10 +1968,10 @@ const availableStudyPageOptions = computed<OptionItem[]>(() =>
   isStudentSelfView.value
     ? studyPageOptions.value.filter((item) => item.value === "student")
     : isTeacherAccount.value
-      ? studyPageOptions.value.filter(
-          (item) => item.value === "class" || item.value === "student"
-        )
-      : studyPageOptions.value
+    ? studyPageOptions.value.filter(
+        (item) => item.value === "class" || item.value === "student"
+      )
+    : studyPageOptions.value
 );
 
 if (import.meta.client) {
@@ -2189,9 +2257,7 @@ const gradeAILiteracyDimensions = ref<StudyAILiteracyDimensionItem[]>([]);
 const studentAILiteracyGradeValue = ref("-");
 const studentAILiteracyFinalScore = ref(0);
 const studentAILiteracyDimensions = ref<StudyAILiteracyDimensionItem[]>([]);
-const studentLessonCompletion = ref<StudentLessonCompletionSummaryViewModel | null>(
-  null
-);
+const studentLessonCompletion = ref<StudentLessonCompletionSummaryViewModel | null>(null);
 const studentExerciseAccuracy = ref<StudentExerciseAccuracyChartItem[]>([]);
 const schoolGradeDistribution = ref<StudyGradeDistributionItem[]>([]);
 const gradeClassDistribution = ref<StudyGradeDistributionItem[]>([]);
@@ -2522,10 +2588,14 @@ const formatStudentOverviewScoreValue = (payload?: StudySchoolOverviewData) => {
 const formatStudentOverviewRateValue = (value: unknown) => {
   const numericValue = Number(value ?? 0);
   if (!Number.isFinite(numericValue)) return "0%";
-  return `${Number.isInteger(numericValue) ? numericValue : Number(numericValue.toFixed(1))}%`;
+  return `${
+    Number.isInteger(numericValue) ? numericValue : Number(numericValue.toFixed(1))
+  }%`;
 };
 
-const createStudentOverviewMetrics = (payload?: StudySchoolOverviewData): MetricItem[] => [
+const createStudentOverviewMetrics = (
+  payload?: StudySchoolOverviewData
+): MetricItem[] => [
   {
     label: t("study.homePage.metrics.courseScore"),
     value: formatStudentOverviewScoreValue(payload),
@@ -2612,7 +2682,7 @@ const normalizeSchoolWorksCount = (
           item?.platformName ??
             item?.platformLabel ??
             item?.platformType ??
-          item?.gradeName ??
+            item?.gradeName ??
             item?.className ??
             item?.name ??
             item?.label ??
@@ -2627,7 +2697,9 @@ const normalizeSchoolWorksCount = (
     .filter((item) => Number.isFinite(item.worksCount));
 
 const normalizeStudentWorksPlatformKey = (item: StudySchoolWorksCountItem) => {
-  const platformType = String(item?.platformType ?? "").trim().toLowerCase();
+  const platformType = String(item?.platformType ?? "")
+    .trim()
+    .toLowerCase();
   if (platformType === "1") return "nous";
   if (platformType === "2") return "vincibot";
 
@@ -2732,7 +2804,10 @@ const normalizeClassTeachingProgress = (
       payload?.doneCount
   );
   const totalCount = normalizeClassTeachingProgressCount(
-    payload?.totalChapters ?? payload?.totalCount ?? payload?.courseCount ?? payload?.chapterCount
+    payload?.totalChapters ??
+      payload?.totalCount ??
+      payload?.courseCount ??
+      payload?.chapterCount
   );
   const pendingCount = normalizeClassTeachingProgressCount(
     payload?.uncompleted ??
@@ -2781,13 +2856,13 @@ const normalizeStudentLessonStats = (
   );
   const attendanceRate = Math.min(
     normalizeSchoolAttendanceValue(
-    payload?.attendanceRate ??
-      payload?.courseAttendanceRate ??
-      payload?.lessonAttendanceRate ??
-      payload?.completionRate ??
-      payload?.progressRate ??
-      payload?.rate ??
-      payload?.percent
+      payload?.attendanceRate ??
+        payload?.courseAttendanceRate ??
+        payload?.lessonAttendanceRate ??
+        payload?.completionRate ??
+        payload?.progressRate ??
+        payload?.rate ??
+        payload?.percent
     ),
     100
   );
@@ -2920,18 +2995,15 @@ const normalizeStudentLessonCompletionSummary = (
   const chapters = normalizeSchoolTaskCompletion(payload);
   const taskRates = chapters.flatMap((chapter) =>
     chapter.tasks.map((task) =>
-      Math.min(
-        Math.max(normalizeSchoolAttendanceValue(task.completionRate ?? 0), 0),
-        100
-      )
+      Math.min(Math.max(normalizeSchoolAttendanceValue(task.completionRate ?? 0), 0), 100)
     )
   );
   const legacyTaskCount = taskRates.length;
   const legacyCompletionRate = legacyTaskCount
     ? Number(
-        (
-          taskRates.reduce((total, value) => total + value, 0) / legacyTaskCount
-        ).toFixed(2)
+        (taskRates.reduce((total, value) => total + value, 0) / legacyTaskCount).toFixed(
+          2
+        )
       )
     : 0;
 
@@ -2990,7 +3062,7 @@ const normalizeStudentExerciseAccuracy = (
         ).trim() || `课程${index + 1}`,
       value: normalizeSchoolAttendanceValue(
         item?.accuracy ??
-        item?.accuracyRate ??
+          item?.accuracyRate ??
           item?.correctRate ??
           item?.rate ??
           item?.percent ??
@@ -3291,8 +3363,7 @@ const syncGradeCourseList = async (
     const [startDate, endDate] = selectedDateRange.value || [];
     const data = await getGradeCourses({
       grade: normalizedGrade,
-      courseId:
-        courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
+      courseId: courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
     });
@@ -3428,8 +3499,7 @@ const syncStudentCourseOptions = async (studentId = selectedTarget.value) => {
         options[0]?.value || SCHOOL_ALL_COURSE_VALUE;
     }
     if (!options.some((item) => item.value === selectedStudentTaskCourseId.value)) {
-      selectedStudentTaskCourseId.value =
-        options[0]?.value || SCHOOL_ALL_COURSE_VALUE;
+      selectedStudentTaskCourseId.value = options[0]?.value || SCHOOL_ALL_COURSE_VALUE;
     }
   } catch (error) {
     if (requestId !== studentCourseOptionsRequestId) return;
@@ -3687,15 +3757,11 @@ const syncClassCourseOptions = async (classId = selectedTarget.value) => {
       selectedClassCourseId.value = options[0]?.value || SCHOOL_ALL_COURSE_VALUE;
     }
     if (
-      !progressOptions.some(
-        (item) => item.value === selectedClassProgressCourseId.value
-      )
+      !progressOptions.some((item) => item.value === selectedClassProgressCourseId.value)
     ) {
       selectedClassProgressCourseId.value = progressOptions[0]?.value || "";
     }
-    if (
-      !options.some((item) => item.value === selectedClassAttendanceCourseId.value)
-    ) {
+    if (!options.some((item) => item.value === selectedClassAttendanceCourseId.value)) {
       selectedClassAttendanceCourseId.value =
         options[0]?.value || SCHOOL_ALL_COURSE_VALUE;
     }
@@ -4010,8 +4076,7 @@ const syncGradeAttendance = async (
     const [startDate, endDate] = selectedDateRange.value || [];
     const data = await getGradeAttendance({
       grade: normalizedGrade,
-      courseId:
-        courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
+      courseId: courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
     });
@@ -4115,8 +4180,7 @@ const syncGradeTaskCompletion = async (
     const [startDate, endDate] = selectedDateRange.value || [];
     const data = await getGradeTaskCompletion({
       grade: normalizedGrade,
-      courseId:
-        courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
+      courseId: courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
     });
@@ -4148,8 +4212,7 @@ const syncGradeTaskGrading = async (
     const [startDate, endDate] = selectedDateRange.value || [];
     const data = await getGradeTaskGrading({
       grade: normalizedGrade,
-      courseId:
-        courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
+      courseId: courseId && courseId !== SCHOOL_ALL_COURSE_VALUE ? courseId : undefined,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
     });
@@ -4386,9 +4449,18 @@ const currentDashboard = computed<DashboardConfig>(() => {
     return {
       ...dashboard,
       metrics: [
-        translateMetric(dashboard.metrics[0], t("study.homePage.dashboardData.studentCount")),
-        translateMetric(dashboard.metrics[1], t("study.homePage.dashboardData.worksCount")),
-        translateMetric(dashboard.metrics[2], t("study.homePage.dashboardData.teachCountLabel")),
+        translateMetric(
+          dashboard.metrics[0],
+          t("study.homePage.dashboardData.studentCount")
+        ),
+        translateMetric(
+          dashboard.metrics[1],
+          t("study.homePage.dashboardData.worksCount")
+        ),
+        translateMetric(
+          dashboard.metrics[2],
+          t("study.homePage.dashboardData.teachCountLabel")
+        ),
       ],
       evaluationTitle: t("study.homePage.dashboardData.evaluationTitle"),
       emptyText: t("study.homePage.dashboardData.emptyText"),
@@ -4406,9 +4478,18 @@ const currentDashboard = computed<DashboardConfig>(() => {
     return {
       ...dashboard,
       metrics: [
-        translateMetric(dashboard.metrics[0], t("study.homePage.dashboardReport.generatedReport")),
-        translateMetric(dashboard.metrics[1], t("study.homePage.dashboardReport.pendingReport")),
-        translateMetric(dashboard.metrics[2], t("study.homePage.dashboardReport.focusStudents")),
+        translateMetric(
+          dashboard.metrics[0],
+          t("study.homePage.dashboardReport.generatedReport")
+        ),
+        translateMetric(
+          dashboard.metrics[1],
+          t("study.homePage.dashboardReport.pendingReport")
+        ),
+        translateMetric(
+          dashboard.metrics[2],
+          t("study.homePage.dashboardReport.focusStudents")
+        ),
       ],
       evaluationTitle: t("study.homePage.dashboardReport.evaluationTitle"),
       emptyText: t("study.homePage.dashboardReport.emptyText"),
@@ -4425,9 +4506,18 @@ const currentDashboard = computed<DashboardConfig>(() => {
   return {
     ...dashboard,
     metrics: [
-      translateMetric(dashboard.metrics[0], t("study.homePage.dashboardAiReport.testedStudents")),
-      translateMetric(dashboard.metrics[1], t("study.homePage.dashboardAiReport.averageLevel")),
-      translateMetric(dashboard.metrics[2], t("study.homePage.dashboardAiReport.excellentCount")),
+      translateMetric(
+        dashboard.metrics[0],
+        t("study.homePage.dashboardAiReport.testedStudents")
+      ),
+      translateMetric(
+        dashboard.metrics[1],
+        t("study.homePage.dashboardAiReport.averageLevel")
+      ),
+      translateMetric(
+        dashboard.metrics[2],
+        t("study.homePage.dashboardAiReport.excellentCount")
+      ),
     ],
     evaluationTitle: t("study.homePage.dashboardAiReport.evaluationTitle"),
     emptyText: t("study.homePage.dashboardAiReport.emptyText"),
@@ -4550,15 +4640,18 @@ const classProgressCourseOptions = computed(() =>
 const hasClassAILiteracyData = computed(() => classAILiteracyDimensions.value.length > 0);
 const hasClassTeachingProgressData = computed(() => classTeachingProgress.value !== null);
 const hasGradeAILiteracyData = computed(() => gradeAILiteracyDimensions.value.length > 0);
-const hasStudentAILiteracyData = computed(() => studentAILiteracyDimensions.value.length > 0);
+const hasStudentAILiteracyData = computed(
+  () => studentAILiteracyDimensions.value.length > 0
+);
 const hasStudentLessonStatsData = computed(() => studentLessonStats.value !== null);
-const displayStudentLessonStats = computed<StudentLessonStatsViewModel>(() =>
-  studentLessonStats.value || {
-    lessonCount: 0,
-    attendanceRate: 0,
-    platformDuration: "-",
-    platformDurationMinutes: 0,
-  }
+const displayStudentLessonStats = computed<StudentLessonStatsViewModel>(
+  () =>
+    studentLessonStats.value || {
+      lessonCount: 0,
+      attendanceRate: 0,
+      platformDuration: "-",
+      platformDurationMinutes: 0,
+    }
 );
 const formatStudentLessonStatNumber = (value: number) => String(Math.max(0, value || 0));
 const formatStudentLessonStatRate = (value: number) =>
@@ -4805,12 +4898,9 @@ const hasGradeWorksCountData = computed(
     gradeWorksCount.value.length > 0 &&
     gradeWorksCount.value.some((item) => Number(item.worksCount ?? 0) > 0)
 );
-const hasClassWorksCountData = computed(
-  () => classWorksCount.value.length > 0
-);
-const hasStudentWorksCountData = computed(
-  () =>
-    studentWorksCountChartData.value.some((item) => Number(item.value ?? 0) > 0)
+const hasClassWorksCountData = computed(() => classWorksCount.value.length > 0);
+const hasStudentWorksCountData = computed(() =>
+  studentWorksCountChartData.value.some((item) => Number(item.value ?? 0) > 0)
 );
 const displayWorksCountData = computed(() => {
   if (isStudentPage.value) {
@@ -5028,9 +5118,8 @@ const createSchoolTaskStatusOption = (
       barMaxWidth: 28,
       barMinHeight: 6,
       itemStyle: {
-        color: SCHOOL_TASK_COMPLETION_COLORS[
-          taskIndex % SCHOOL_TASK_COMPLETION_COLORS.length
-        ],
+        color:
+          SCHOOL_TASK_COMPLETION_COLORS[taskIndex % SCHOOL_TASK_COMPLETION_COLORS.length],
         borderRadius: [6, 6, 0, 0],
       },
       data: chapters.map((chapter) => {
@@ -5038,8 +5127,7 @@ const createSchoolTaskStatusOption = (
         if (!matchedTask) return null;
 
         return {
-          value:
-            matchedTask.completionRate > 0 ? matchedTask.completionRate : 0.0001,
+          value: matchedTask.completionRate > 0 ? matchedTask.completionRate : 0.0001,
           rawValue: matchedTask.completionRate,
           taskName: matchedTask.taskName,
           chapterName: chapter.chapterName,
@@ -5206,9 +5294,7 @@ const schoolAttendanceOption = computed(() => {
   const labels = displayAttendanceData.value.map((item) => item.name);
   const values = displayAttendanceData.value.map((item) => Number(item.value ?? 0));
   const shouldEnableZoom = labels.length > 6;
-  const defaultEndIndex = labels.length
-    ? Math.min(labels.length - 1, 5)
-    : 0;
+  const defaultEndIndex = labels.length ? Math.min(labels.length - 1, 5) : 0;
 
   return {
     backgroundColor: "transparent",
@@ -5523,8 +5609,7 @@ const studentWorksCountChartData = computed<SchoolWorksCountChartItem[]>(() => {
 
     platformCountMap.set(
       platformKey,
-      Number(platformCountMap.get(platformKey) ?? 0) +
-        Number(item.worksCount ?? 0)
+      Number(platformCountMap.get(platformKey) ?? 0) + Number(item.worksCount ?? 0)
     );
   });
 
@@ -6012,9 +6097,7 @@ const syncReportStudentTargetByClassId = async (classId: string) => {
   const grade = studentTargetGrades.value.find((gradeItem) =>
     gradeItem.children.some((classItem) => classItem.value === normalizedClassId)
   );
-  const classItem = grade?.children.find(
-    (item) => item.value === normalizedClassId
-  );
+  const classItem = grade?.children.find((item) => item.value === normalizedClassId);
   const firstStudentId = classItem?.children[0]?.value || "";
 
   if (grade) {
@@ -6042,7 +6125,8 @@ const studyReportCoursePlaceholder = computed(() =>
 
 const filteredStudyReportCards = computed(() => {
   return studyReportCards.value.filter((item) => {
-    const matchesClass = !selectedTarget.value || item.classValue === selectedTarget.value;
+    const matchesClass =
+      !selectedTarget.value || item.classValue === selectedTarget.value;
     const matchesCourse =
       !selectedReportCourseId.value ||
       selectedReportCourseId.value === SCHOOL_ALL_COURSE_VALUE ||
@@ -6061,8 +6145,9 @@ const selectedStudyReportCard = computed(() => {
     return firstItem;
   }
   return (
-    filteredStudyReportCards.value.find((item) => item.id === selectedStudyReportId.value) ||
-    firstItem
+    filteredStudyReportCards.value.find(
+      (item) => item.id === selectedStudyReportId.value
+    ) || firstItem
   );
 });
 
@@ -6096,9 +6181,7 @@ const loadGenerateStudyReportClassOptions = async () => {
         const classLabel = String(
           item?.className ?? item?.name ?? item?.label ?? ""
         ).trim();
-        const classValue = String(
-          item?.classId ?? item?.id ?? item?.value ?? ""
-        ).trim();
+        const classValue = String(item?.classId ?? item?.id ?? item?.value ?? "").trim();
         if (!classValue) continue;
         normalized.push({
           label: gradeLabel ? `${gradeLabel} / ${classLabel}` : classLabel,
@@ -6125,12 +6208,8 @@ const loadGenerateStudyReportCourseOptions = async (classId: string) => {
     const list = Array.isArray(data) ? data : data?.courseList || data?.list || [];
     generateStudyReportCourseOptions.value = list
       .map((item: any) => {
-        const value = String(
-          item?.courseId ?? item?.id ?? item?.value ?? ""
-        ).trim();
-        const label = String(
-          item?.courseName ?? item?.name ?? item?.label ?? ""
-        ).trim();
+        const value = String(item?.courseId ?? item?.id ?? item?.value ?? "").trim();
+        const label = String(item?.courseName ?? item?.name ?? item?.label ?? "").trim();
         return value ? { value, label } : null;
       })
       .filter(Boolean) as OptionItem[];
@@ -6178,7 +6257,8 @@ const openGenerateStudyReportModal = async () => {
     )
       ? selectedReportCourseId.value
       : generateStudyReportCourseOptions.value[0]?.value || "";
-  generateStudyReportForm.stageValue = generateStudyReportStageOptions.value[0]?.value || "";
+  generateStudyReportForm.stageValue =
+    generateStudyReportStageOptions.value[0]?.value || "";
   showGenerateStudyReportModal.value = true;
 };
 
@@ -6212,7 +6292,9 @@ const handleSearchStudyReport = async () => {
   reportLoading.value = true;
   try {
     const studentId = normalizePlainText(
-      isStudentSelfView.value ? currentStudentStudyId.value : resolveReportStudentTargetId()
+      isStudentSelfView.value
+        ? currentStudentStudyId.value
+        : resolveReportStudentTargetId()
     );
     if (!studentId) {
       ElMessage.warning("请选择学生");
@@ -6298,7 +6380,9 @@ const handleGenerateStudyReport = async () => {
 
   const newReport: StudyReportCardItem = {
     id: `report-${Date.now()}`,
-    title: `${classOption?.label || "班级"}${stageOption?.label || ""}${t("study.homePage.reportPage.generatedSuffix")}`,
+    title: `${classOption?.label || "班级"}${stageOption?.label || ""}${t(
+      "study.homePage.reportPage.generatedSuffix"
+    )}`,
     summary: t("study.homePage.reportPage.generatedSummary"),
     date: new Date().toISOString().slice(0, 10),
     classValue: generateStudyReportForm.classValue,
@@ -6426,9 +6510,10 @@ const syncTargetByPage = (page: string) => {
     const classItem = findStudentClassByClassValue(prevClassId);
     const nextSelection = classItem?.children?.length
       ? {
-          gradeValue: studentTargetGrades.value.find((g) =>
-            g.children.some((c) => c.value === classItem.value)
-          )?.value || "",
+          gradeValue:
+            studentTargetGrades.value.find((g) =>
+              g.children.some((c) => c.value === classItem.value)
+            )?.value || "",
           classValue: classItem.value,
           targetValue: classItem.children[0]!.value,
         }
@@ -6452,9 +6537,9 @@ const handleDocumentClick = (event: MouseEvent) => {
 const getStudyScrollElements = () => {
   if (typeof document === "undefined") return [] as HTMLElement[];
 
-  return [
-    document.querySelector(".sidebar-shell-content"),
-  ].filter((item): item is HTMLElement => !!item);
+  return [document.querySelector(".sidebar-shell-content")].filter(
+    (item): item is HTMLElement => !!item
+  );
 };
 
 const clearLegacyStudyOuterScroll = () => {
@@ -6477,8 +6562,7 @@ const getStudyPageScrollTop = () => {
 
 const updateBackToTopVisible = () => {
   if (typeof window === "undefined") return;
-  showBackToTop.value =
-    getStudyPageScrollTop() > STUDY_BACK_TOP_VISIBLE_THRESHOLD;
+  showBackToTop.value = getStudyPageScrollTop() > STUDY_BACK_TOP_VISIBLE_THRESHOLD;
 };
 
 const scrollStudyPageToTop = () => {
@@ -6746,10 +6830,7 @@ watch(
           selectedStudentExerciseCourseId.value,
           effectiveTarget
         ),
-        syncStudentLessonCompletion(
-          selectedStudentTaskCourseId.value,
-          effectiveTarget
-        ),
+        syncStudentLessonCompletion(selectedStudentTaskCourseId.value, effectiveTarget),
       ]);
     } finally {
       isRefreshingStudentCardContext = false;
@@ -6960,10 +7041,7 @@ onUnmounted(() => {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    transform 0.22s ease,
-    box-shadow 0.22s ease,
-    opacity 0.22s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
 }
 
 .study-back-top-button:hover {
@@ -6983,9 +7061,7 @@ onUnmounted(() => {
 
 .study-back-top-enter-active,
 .study-back-top-leave-active {
-  transition:
-    opacity 0.22s ease,
-    transform 0.22s ease;
+  transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
 .study-back-top-enter-from,
@@ -7110,7 +7186,9 @@ onUnmounted(() => {
 }
 
 @keyframes study-report-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .study-report-search-btn:hover,
@@ -7855,7 +7933,7 @@ onUnmounted(() => {
 
 .bottom-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -7965,7 +8043,7 @@ onUnmounted(() => {
   padding: 24px;
   color: #7a8aa1;
   font-size: 15px;
-  background: linear-gradient(180deg, #fbfdff 0%, #f4f7fb 100%);
+  /* background: linear-gradient(180deg, #fbfdff 0%, #f4f7fb 100%); */
 }
 
 .empty-state-image {
@@ -8286,8 +8364,11 @@ onUnmounted(() => {
   padding: 14px 14px 14px;
   border: 1px solid #e4ecf7;
   border-radius: 20px;
-  background:
-    radial-gradient(circle at top right, rgba(107, 151, 255, 0.1), transparent 34%),
+  background: radial-gradient(
+      circle at top right,
+      rgba(107, 151, 255, 0.1),
+      transparent 34%
+    ),
     linear-gradient(180deg, #fbfdff 0%, #f4f8fd 100%);
 }
 

@@ -70,7 +70,7 @@
             
             <!-- 无数据 -->
             <div v-if="!filteredOptions.length" class="px-4 py-3 text-sm text-gray-400 text-center">
-              暂无数据
+              No data available
             </div>
           </div>
         </div>
