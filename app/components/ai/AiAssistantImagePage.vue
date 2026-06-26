@@ -2219,7 +2219,9 @@
               </button>
             </article>
 
+            <!-- AI Immersive Interactive Classroom 卡片 - 已隐藏 -->
             <article
+              v-if="false"
               class="ai-assistant-card ai-assistant-card--highlight"
               @click="handleFeatureClick(highlightCard)"
             >

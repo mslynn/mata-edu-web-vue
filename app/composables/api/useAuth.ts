@@ -566,11 +566,52 @@ export const useAuth = () => {
     }
   };
   //地区数据
-    const getareaList = async (data: { keyword: string,limit:string }) => {
+  const getareaList = async (data: { keyword: string; limit: string }) => {
     try {
       const response = await http.get("/auth/area/list", data);
       if (response.code !== 200) {
         throw new Error(response.msg || "获取地区数据失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  //查询可关联到当前学校的教师账号
+  const getLinkTeacherList = async (data: { keyword?: string }) => {
+    try {
+      const response = await http.get("/system/user/link-teacher/page", data);
+      if (response.code !== 200) {
+        throw new Error(response.msg || "查询可关联到当前学校的教师账号失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  //发送关联教师账号验证码
+  const startTeacherLinkCode = async (userId: string) => {
+    try {
+      const response = await http.post(
+        `/system/user/link-teacher/code/${userId}`,
+      );
+      if (response.code !== 200) {
+        throw new Error(response.msg || "发送关联教师账号验证码失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+  //关联教师账号到当前学校
+  const startTeacherLink = async (userId: string, emailCode: string) => {
+    try {
+      const response = await http.post(`/system/user/link-teacher`, {
+        userId,
+        emailCode,
+      });
+      if (response.code !== 200) {
+        throw new Error(response.msg || "关联教师账号到当前学校失败");
       }
       return response.data;
     } catch (error: any) {
@@ -599,5 +640,8 @@ export const useAuth = () => {
     HaiWaiResetPassword,
     getBinding,
     getareaList,
+    getLinkTeacherList,
+    startTeacherLinkCode,
+    startTeacherLink,
   };
 };

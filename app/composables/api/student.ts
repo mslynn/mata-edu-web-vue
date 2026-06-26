@@ -61,6 +61,11 @@ export interface SubmitProgramTaskPayload {
   picOssIds?: string;
 }
 
+export interface UpdateStudentParentalConsentPayload {
+  studentId: StudentIdLike;
+  parentalConsent: "Yes" | "No";
+}
+
 export const student = () => {
   const http = useHttp();
 
@@ -330,6 +335,29 @@ export const student = () => {
     }
   };
 
+  //更新学生家长同意状态
+  const updateStudentParentalConsent = async (
+    payload: UpdateStudentParentalConsentPayload,
+  ) => {
+    try {
+      const response = await http.request(
+        `/system/student/${payload.studentId}/parental-consent`,
+        {
+          method: "PUT",
+          params: {
+            parentalConsent: payload.parentalConsent,
+          },
+        },
+      );
+      if (response.code !== 200) {
+        throw new Error(response.msg || "更新学生家长同意状态失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+
   return {
     getStudentList,
     getStudentCourseTest,
@@ -343,5 +371,6 @@ export const student = () => {
     studentSubmitTask,
     getStudentTaskChapterDetail,
     getLessonEnter,
+    updateStudentParentalConsent,
   };
 };

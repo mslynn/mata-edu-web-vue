@@ -3,7 +3,8 @@
     class="study-center-page"
     :class="{ 'study-center-page--student': isStudentSelfView }"
   >
-    <div class="study-page-breadcrumb">
+    <!-- 面包屑导航 - 已隐藏 -->
+    <div v-if="false" class="study-page-breadcrumb">
       <div class="study-page-breadcrumb__trail">
         <span class="study-page-breadcrumb__link" @click="goStudentHome">{{ t("nav.home") }}</span>
         <span class="study-page-breadcrumb__separator">/</span>
@@ -12,7 +13,8 @@
     </div>
 
     <div class="dashboard-shell">
-      <div class="top-tabs">
+      <!-- 标签页 - 已隐藏 -->
+      <div v-if="false" class="top-tabs">
         <button
           v-for="(tab, index) in tabs"
           :key="tab.key"

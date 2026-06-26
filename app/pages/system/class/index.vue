@@ -458,6 +458,20 @@
                   </div>
                 </div>
               </template>
+              <template #parentalConsent="{ row }">
+                <button
+                  type="button"
+                  :class="[
+                    'parental-consent-toggle',
+                    row.parentalConsent === 'Yes' ? 'is-active' : ''
+                  ]"
+                  @click="handleParentalConsentChange(row, row.parentalConsent !== 'Yes')"
+                >
+                  <span class="toggle-track">
+                    <span class="toggle-thumb"></span>
+                  </span>
+                </button>
+              </template>
               <template #loginStatus="{ row }">
                 <span
                   :class="
@@ -900,7 +914,7 @@
         <!-- 关闭按钮 -->
         <button
           class="class-theme-modal__close absolute top-5 right-5"
-          @click="createForm.name = ''; showCreateModal = false"
+          @click="createForm.name = ''; createForm.age = ''; showCreateModal = false"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -974,6 +988,14 @@
               class="class-theme-modal__field class-theme-modal__input"
               maxlength="10"
             />
+            <MInput
+              v-model="createForm.age"
+              type="number"
+              placeholder="Age"
+              class="class-theme-modal__field class-theme-modal__input mt-4"
+              min="1"
+              max="150"
+            />
             <p class="class-theme-modal__tip class-theme-modal__tip--center">
               {{ $t("class.studentDefaultPasswordIs") }}{{ studentPassword }}
             </p>
@@ -984,7 +1006,7 @@
         <div class="class-theme-modal__actions mt-auto">
           <button
             class="class-theme-modal__btn class-theme-modal__btn--ghost"
-            @click="createForm.name = ''; showCreateModal = false"
+            @click="createForm.name = ''; createForm.age = ''; showCreateModal = false"
           >
             {{ $t("common.cancel") }}
           </button>
@@ -2181,6 +2203,7 @@ import { useI18n } from "vue-i18n";
 import { ElMessage } from "~/components/ui";
 import { useTeacher } from "@/composables/api/useTeacher";
 import { useAuth } from "@/composables/api/useAuth";
+import { student } from "~/composables/api/student";
 import { title } from "process";
 import { _minWidth } from "#tailwind-config/theme";
 
@@ -2237,6 +2260,7 @@ const {
   updateGroup,
   getGroupMemberList,
 } = useTeacher();
+const { updateStudentParentalConsent } = student();
 
 // Tab 数据
 const tabList = computed(() => [
@@ -2281,6 +2305,12 @@ const tableColumns = computed(() => [
   { key: "studentName", title: t("class.studentName"), minWidth: "148px" },
   { key: "studentNumber", title: t("class.studentAccount"), minWidth: "120px" },
   { key: "createTime", title: t("class.createTime"), minWidth: "130px" },
+  {
+    key: "parentalConsent",
+    title: "Parental Consent",
+    width: "140px",
+    align: "center" as const
+  },
   ...(isCurrentClassQuickLogin.value
     ? [
         {
@@ -2467,6 +2497,7 @@ const createForm = reactive({
   name: "",
   account: "",
   classId: null as number | null,
+  age: "", // 学生年龄
 });
 
 // 创建/编辑班级弹窗
@@ -3341,6 +3372,29 @@ const handleResetPassword = (row: any) => {
   showResetPasswordModal.value = true;
 };
 
+// 处理家长状态变化
+const handleParentalConsentChange = async (row: any, newValue: boolean) => {
+  const previousValue = row.parentalConsent;
+  const newParentalConsent = newValue ? "Yes" : "No";
+
+  // 乐观更新UI
+  row.parentalConsent = newParentalConsent;
+
+  try {
+    await updateStudentParentalConsent({
+      studentId: row.id,
+      parentalConsent: newParentalConsent,
+    });
+
+    ElMessage.success("Parental consent status updated successfully");
+  } catch (error) {
+    console.error("更新家长状态失败:", error);
+    ElMessage.error("Failed to update parental consent status");
+    // 失败时恢复原值
+    row.parentalConsent = previousValue;
+  }
+};
+
 // 确认重置密码
 const handleConfirmResetPassword = async () => {
   console.log(resettingStudent.value);
@@ -3590,10 +3644,15 @@ const handleCreateStudent = async () => {
       return;
     }
     try {
-      await addStudent({
+      const payload: any = {
         classId: selectedClass.value.id,
         studentName,
-      });
+      };
+      // 如果填写了年龄，则包含在请求中
+      if (createForm.age) {
+        payload.age = Number(createForm.age);
+      }
+      await addStudent(payload);
       ElMessage.success("创建学生成功");
       // 刷新学生列表
       loadStudentList();
@@ -3603,6 +3662,7 @@ const handleCreateStudent = async () => {
     }
   } else {
     createForm.name = "";
+    createForm.age = "";
     addStudentMode.value = "batch";
     showCreateModal.value = false;
     return;
@@ -3610,6 +3670,7 @@ const handleCreateStudent = async () => {
   showCreateModal.value = false;
   // 重置表单
   createForm.name = "";
+  createForm.age = "";
   addStudentMode.value = "batch";
 };
 
@@ -5436,5 +5497,56 @@ const handleTabChange = (newTab: string) => {
   .class-theme-modal__btn {
     width: 100%;
   }
+}
+
+/* 家长状态开关样式 */
+.parental-consent-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  outline: none;
+}
+
+.toggle-track {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  background-color: #d1d5db;
+  border-radius: 12px;
+  transition: background-color 0.3s ease;
+}
+
+.parental-consent-toggle.is-active .toggle-track {
+  background-color: #005bc2;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.parental-consent-toggle.is-active .toggle-thumb {
+  transform: translateX(20px);
+}
+
+.parental-consent-toggle:hover .toggle-track {
+  opacity: 0.9;
+}
+
+.parental-consent-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 </style>

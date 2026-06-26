@@ -2,7 +2,7 @@
 
 // 根据环境设置默认地址，并允许通过 .env 覆盖 http://192.168.0.107:8001
 const apiBaseUrl = process.env.NUXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === 'production'
-  ? 'https://test-gateway.matatastudio.com'
+  ? 'https://gateway.matatastudio.com'
   : 'http://192.168.50.86:8001')
 
 // 预览服务地址
