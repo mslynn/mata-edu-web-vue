@@ -3693,18 +3693,18 @@ const normalCards = computed<AssistantCard[]>(() => [
     icon: "terminal",
   },
   {
-    key: "analysis",
-    title: t("ai.homePage.cards.analysis.title"),
-    desc: t("ai.homePage.cards.analysis.desc"),
-    action: t("ai.homePage.cards.analysis.action"),
-    icon: "analytics",
-  },
-  {
     key: "image",
     title: t("ai.homePage.cards.image.title"),
     desc: t("ai.homePage.cards.image.desc"),
     action: t("ai.homePage.cards.image.action"),
     icon: "image",
+  },
+  {
+    key: "analysis",
+    title: t("ai.homePage.cards.analysis.title"),
+    desc: t("ai.homePage.cards.analysis.desc"),
+    action: t("ai.homePage.cards.analysis.action"),
+    icon: "analytics",
   },
 ]);
 
@@ -13453,7 +13453,7 @@ onBeforeUnmount(() => {
 
 .ai-assistant-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 1.2vw, 20px);
 }
 

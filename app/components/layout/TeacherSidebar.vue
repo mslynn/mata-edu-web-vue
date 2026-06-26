@@ -22,7 +22,7 @@
       </button>
     </nav>
 
-    <div ref="langDropdownRef" class="teacher2-lang-switch">
+    <div v-if="false" ref="langDropdownRef" class="teacher2-lang-switch">
       <button
         type="button"
         class="teacher2-lang-trigger"

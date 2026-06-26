@@ -866,6 +866,23 @@ const handleClassCodeBack = () => {
   }
   loginType.value = "campus";
 };
+const normalizeSocialBindingUrl = (bindingUrl: string) => {
+  try {
+    const url = new URL(bindingUrl);
+    const scope = url.searchParams.get("scope");
+
+    if (scope) {
+      const normalizedScope = scope.replace(/"/g, "").replace(/\s+/g, " ").trim();
+      if (normalizedScope && normalizedScope !== scope) {
+        url.searchParams.set("scope", normalizedScope);
+      }
+    }
+
+    return url.toString();
+  } catch (error) {
+    return bindingUrl;
+  }
+};
 const handleThirdPartyBinding = async (source: "google" | "microsoft") => {
   try {
     const role = selectedRole.value || "teacher";
@@ -874,8 +891,25 @@ const handleThirdPartyBinding = async (source: "google" | "microsoft") => {
       localStorage.setItem("social_login_source", source);
     }
     const domain = import.meta.client ? window.location.origin : "";
-    const response = await getBinding(source, domain);
-    console.log(`[binding] ${source} response:`, response);
+    const bindingUrl = normalizeSocialBindingUrl(await getBinding(source, domain));
+    const resolvedClientId = import.meta.client
+      ? new URL(String(bindingUrl)).searchParams.get("client_id") || ""
+      : "";
+
+    if (!bindingUrl) {
+      throw new Error("未获取到第三方登录地址");
+    }
+
+    if (import.meta.client) {
+      if (resolvedClientId) {
+        localStorage.setItem("social_login_client_id", resolvedClientId);
+      } else {
+        localStorage.removeItem("social_login_client_id");
+      }
+    }
+
+    allowNavigation();
+    window.location.href = String(bindingUrl);
   } catch (error) {
     console.error(`[binding] ${source} login failed`, error);
   }

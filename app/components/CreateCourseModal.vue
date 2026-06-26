@@ -280,7 +280,7 @@ const formData = ref({
 })
 
 // 学段多选
-const stageOptionsList = ['幼儿园', '小学', '初中', '高中']
+const stageOptionsList = ['Kindergarten', 'Elementary School', 'Middle School', 'High School']
 const stageDropdownOpen = ref(false)
 
 const toggleStage = (stage: string) => {

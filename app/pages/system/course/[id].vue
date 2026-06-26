@@ -1,17 +1,29 @@
 <template>
-  <div ref="pageRef" class="course-detail-page" :style="{ '--course-shell-width': courseShellWidth }">
+  <div
+    ref="pageRef"
+    class="course-detail-page"
+    :style="{ '--course-shell-width': courseShellWidth }"
+  >
     <div class="course-detail-shell">
       <div class="course-detail-breadcrumb">
         <button type="button" class="course-detail-breadcrumb__back" @click="goBack">
-          <svg class="course-detail-breadcrumb__back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+            class="course-detail-breadcrumb__back-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
         <button type="button" class="course-detail-breadcrumb__link" @click="goBack">
-          {{ $t('course.courseResource') }}
+          {{ $t("course.courseResource") }}
         </button>
         <span class="course-detail-breadcrumb__separator">/</span>
-        <span class="course-detail-breadcrumb__current">{{ courseInfo.name || '--' }}</span>
+        <span class="course-detail-breadcrumb__current">{{
+          courseInfo.name || "--"
+        }}</span>
       </div>
 
       <section class="course-hero-card">
@@ -23,24 +35,24 @@
             class="course-hero-card__image"
           />
           <div v-else class="course-hero-card__placeholder">
-            <span>{{ courseInfo.name?.slice(0, 2) || '课程' }}</span>
+            <span>{{ courseInfo.name?.slice(0, 2) || "Course" }}</span>
           </div>
         </div>
 
         <div class="course-hero-card__content">
           <div class="course-hero-card__badges">
             <span class="course-hero-card__badge course-hero-card__badge--primary">
-              {{ courseLabelList[0] || $t('course.courseResource') }}
+              {{ courseLabelList[0] || $t("course.courseResource") }}
             </span>
-            <span class="course-hero-card__badge">{{ chapters.length }} Chapters</span>
-            <span class="course-hero-card__badge">{{ evaluationList.length }} Lessons</span>
+            <!-- <span class="course-hero-card__badge">{{ chapters.length }} Chapters</span>
+            <span class="course-hero-card__badge">{{ evaluationList.length }} Lessons</span> -->
           </div>
 
           <div class="course-hero-card__heading">
             <div class="course-hero-card__title-block">
-              <h1 class="course-hero-card__title">{{ courseInfo.name || '--' }}</h1>
+              <h1 class="course-hero-card__title">{{ courseInfo.name || "--" }}</h1>
               <p class="course-hero-card__desc">
-                {{ courseInfo.description || $t('common.noData') }}
+                {{ courseInfo.description || $t("common.noData") }}
               </p>
             </div>
           </div>
@@ -50,19 +62,29 @@
       <section class="course-section-card">
         <div class="course-section-card__header">
           <div class="course-section-card__header-main">
-            <button type="button" class="course-section-card__toggle" @click="chaptersExpanded = !chaptersExpanded">
+            <button
+              type="button"
+              class="course-section-card__toggle"
+              @click="chaptersExpanded = !chaptersExpanded"
+            >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
-                :style="{ transform: chaptersExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }"
+                :style="{
+                  transform: chaptersExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+                }"
               >
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
-            <h2 class="course-section-card__title">{{ $t('course.curriculumChapters') }}</h2>
-            <span class="course-section-card__count">{{ chapters.length }} {{ $t('course.lessons') }}</span>
+            <h2 class="course-section-card__title">
+              {{ $t("course.curriculumChapters") }}
+            </h2>
+            <span class="course-section-card__count"
+              >{{ chapters.length }} {{ $t("course.lessons") }}</span
+            >
           </div>
         </div>
 
@@ -76,9 +98,16 @@
           >
             <div class="chapter-row__main">
               <div class="chapter-row__icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  <path
+                    d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                  />
                 </svg>
               </div>
               <div class="chapter-row__copy">
@@ -87,28 +116,45 @@
             </div>
 
             <div class="chapter-row__actions">
-              <button class="chapter-row__btn chapter-row__btn--ghost" @click.stop="handlePrepare(chapter)">
+              <button
+                class="chapter-row__btn chapter-row__btn--ghost"
+                @click.stop="handlePrepare(chapter)"
+              >
                 Continue Prep
               </button>
-              <button class="chapter-row__btn chapter-row__btn--primary" @click.stop="handleStartClass(chapter)">
+              <button
+                class="chapter-row__btn chapter-row__btn--primary"
+                @click.stop="handleStartClass(chapter)"
+              >
                 Start Class
               </button>
             </div>
           </article>
         </div>
-        <div v-else-if="chaptersExpanded && chapters.length === 0" class="course-empty-state">{{ $t('common.noData') }}</div>
+        <div
+          v-else-if="chaptersExpanded && chapters.length === 0"
+          class="course-empty-state"
+        >
+          {{ $t("common.noData") }}
+        </div>
       </section>
 
       <section class="course-section-card">
         <div class="course-section-card__header">
           <div class="course-section-card__header-main">
-            <button type="button" class="course-section-card__toggle" @click="evaluationExpanded = !evaluationExpanded">
+            <button
+              type="button"
+              class="course-section-card__toggle"
+              @click="evaluationExpanded = !evaluationExpanded"
+            >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
-                :style="{ transform: evaluationExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }"
+                :style="{
+                  transform: evaluationExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+                }"
               >
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
@@ -117,18 +163,39 @@
           </div>
         </div>
 
-        <div v-if="evaluationExpanded && evaluationLoading" class="course-empty-state">加载中...</div>
-        <div v-else-if="evaluationExpanded && evaluationLoadError" class="course-empty-state">{{ evaluationLoadError }}</div>
-        <div v-else-if="evaluationExpanded && evaluationList.length === 0" class="course-empty-state">暂无课程测评</div>
+        <div v-if="evaluationExpanded && evaluationLoading" class="course-empty-state">
+          Loading...
+        </div>
+        <div
+          v-else-if="evaluationExpanded && evaluationLoadError"
+          class="course-empty-state"
+        >
+          {{ evaluationLoadError }}
+        </div>
+        <div
+          v-else-if="evaluationExpanded && evaluationList.length === 0"
+          class="course-empty-state"
+        >
+          No course evaluations available
+        </div>
         <div v-else-if="evaluationExpanded" class="evaluation-list">
-          <article v-for="item in evaluationList" :key="item.exerciseId" class="evaluation-row">
+          <article
+            v-for="item in evaluationList"
+            :key="item.exerciseId"
+            class="evaluation-row"
+          >
             <div class="evaluation-row__copy">
               <h3 class="evaluation-row__title">{{ item.exerciseName }}</h3>
-              <p class="evaluation-row__desc">{{ getEvaluationStatusText(item.status) }}</p>
+              <p class="evaluation-row__desc">
+                {{ getEvaluationStatusText(item.status) }}
+              </p>
             </div>
 
             <div class="evaluation-row__actions">
-              <button class="evaluation-row__btn evaluation-row__btn--primary" @click="handleStartEvaluation">
+              <button
+                class="evaluation-row__btn evaluation-row__btn--primary"
+                @click="handleStartEvaluation"
+              >
                 Start Test
               </button>
             </div>
@@ -174,361 +241,381 @@
       ref="startClassModalRef"
       @confirm="handleStartClassConfirm"
     />
-
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { cursorAdmin } from '~/composables/api/curosr'
-import { useTeacher } from '~/composables/api/useTeacher'
-import { ElMessage } from '~/components/ui'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { cursorAdmin } from "~/composables/api/curosr";
+import { useTeacher } from "~/composables/api/useTeacher";
+import { ElMessage } from "~/components/ui";
 
-type ChapterId = string | number
+type ChapterId = string | number;
 
 interface ChapterItem {
-  id: ChapterId
-  name: string
-  isPrepare: number
+  id: ChapterId;
+  name: string;
+  isPrepare: number;
 }
 
 interface CourseEvaluationItem {
-  courseId: number | string
-  exerciseId: string
-  exerciseName: string
-  status: number
+  courseId: number | string;
+  exerciseId: string;
+  exerciseName: string;
+  status: number;
 }
 
-const { locale } = useI18n()
+const { locale } = useI18n();
 
-definePageMeta({ layout: 'sidebar' })
+definePageMeta({ layout: "sidebar" });
 
-const route = useRoute()
-const router = useRouter()
-const pageRef = ref<HTMLElement | null>(null)
-const courseLayoutWidth = ref(1360)
+const route = useRoute();
+const router = useRouter();
+const pageRef = ref<HTMLElement | null>(null);
+const courseLayoutWidth = ref(1360);
 const {
   getCursorDetail,
   startPrepare,
   getCourseEvaluationList,
   startDistribute,
-  withdrawExam
-} = cursorAdmin()
-const {
-  getClassListNoPage,
-  getTeacherStatus
-} = useTeacher()
+  withdrawExam,
+} = cursorAdmin();
+const { getClassListNoPage, getTeacherStatus } = useTeacher();
 
 const courseInfo = ref({
   id: route.params.id,
-  name: '',
-  description: '',
-  courseCoverUrl: '',
-  courseLabels: ''
-})
+  name: "",
+  description: "",
+  courseCoverUrl: "",
+  courseLabels: "",
+});
 
-const chapters = ref<ChapterItem[]>([])
-const activeChapter = ref<ChapterId | null>(null)
-const evaluationList = ref<CourseEvaluationItem[]>([])
-const evaluationLoading = ref(false)
-const evaluationLoadError = ref('')
+const chapters = ref<ChapterItem[]>([]);
+const activeChapter = ref<ChapterId | null>(null);
+const evaluationList = ref<CourseEvaluationItem[]>([]);
+const evaluationLoading = ref(false);
+const evaluationLoadError = ref("");
 
-const chaptersExpanded = ref(true)
-const evaluationExpanded = ref(true)
+const chaptersExpanded = ref(true);
+const evaluationExpanded = ref(true);
 
-const showEvaluationModal = ref(false)
-const showSetExamModal = ref(false)
-const currentSetExamExerciseId = ref<string | null>(null)
-const showStartClassModal = ref(false)
+const showEvaluationModal = ref(false);
+const showSetExamModal = ref(false);
+const currentSetExamExerciseId = ref<string | null>(null);
+const showStartClassModal = ref(false);
 const startClassData = reactive({
   classList: [] as { classId: string; className: string }[],
-  initialCourseId: '',
-  initialChapterId: ''
-})
+  initialCourseId: "",
+  initialChapterId: "",
+});
 
-const ongoingClassroomBlockedMessage = '需先结束当前课程才能开始新的课程'
+const ongoingClassroomBlockedMessage = "Please end the current course before starting a new one";
 
 const goBack = () => {
-  router.push('/system/course')
-}
+  router.push("/system/course");
+};
 
 const getCourseLayoutWidth = () => {
-  if (typeof window === 'undefined') {
-    return 1360
+  if (typeof window === "undefined") {
+    return 1360;
   }
 
-  const clientWidth = document.documentElement?.clientWidth || 0
-  const pageClientWidth = pageRef.value?.clientWidth || 0
-  const outerWidth = window.outerWidth || 0
-  const innerWidth = window.innerWidth || 0
-  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360
-  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(width => width > 0)
-  const visibleWidth = visibleWidthCandidates.length ? Math.min(...visibleWidthCandidates) : referenceWidth
-  const boundedWidth = Math.min(referenceWidth, visibleWidth)
+  const clientWidth = document.documentElement?.clientWidth || 0;
+  const pageClientWidth = pageRef.value?.clientWidth || 0;
+  const outerWidth = window.outerWidth || 0;
+  const innerWidth = window.innerWidth || 0;
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360;
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(
+    (width) => width > 0
+  );
+  const visibleWidth = visibleWidthCandidates.length
+    ? Math.min(...visibleWidthCandidates)
+    : referenceWidth;
+  const boundedWidth = Math.min(referenceWidth, visibleWidth);
 
-  return Math.max(1280, Math.round(boundedWidth))
-}
+  return Math.max(1280, Math.round(boundedWidth));
+};
 
 const syncCourseLayoutWidth = () => {
-  courseLayoutWidth.value = getCourseLayoutWidth()
-}
+  courseLayoutWidth.value = getCourseLayoutWidth();
+};
 
 const courseShellWidth = computed(() => {
   if (courseLayoutWidth.value <= 1700) {
-    return `${Math.max(1280, Math.round(courseLayoutWidth.value))}px`
+    return `${Math.max(1280, Math.round(courseLayoutWidth.value))}px`;
   }
 
-  return `${Math.min(1920, Math.max(1280, Math.round(courseLayoutWidth.value * 0.9)))}px`
-})
+  return `${Math.min(1920, Math.max(1280, Math.round(courseLayoutWidth.value * 0.9)))}px`;
+});
 
 const courseLabelList = computed(() => {
-  if (!courseInfo.value.courseLabels) return []
-  return courseInfo.value.courseLabels.split(',').map(item => item.trim()).filter(item => item !== '')
-})
+  if (!courseInfo.value.courseLabels) return [];
+  return courseInfo.value.courseLabels
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item !== "");
+});
 
 const decodeHtmlEntities = (content: string) => {
-  if (!content) return ''
+  if (!content) return "";
   if (import.meta.client) {
-    const textarea = document.createElement('textarea')
-    textarea.innerHTML = content
-    return textarea.value
+    const textarea = document.createElement("textarea");
+    textarea.innerHTML = content;
+    return textarea.value;
   }
 
   return content
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-}
+    .replace(/&#39;/gi, "'");
+};
 
 const formatRichTextToPlainText = (content: string) => {
-  if (!content) return ''
+  if (!content) return "";
 
   const normalizedContent = content
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|h1|h2|h3|h4|h5|h6|li|blockquote)>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '• ')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|h1|h2|h3|h4|h5|h6|li|blockquote)>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "• ")
+    .replace(/<[^>]+>/g, "");
 
   return decodeHtmlEntities(normalizedContent)
-    .replace(/\r\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-}
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+};
 
 const loadCourseDetail = async () => {
   try {
-    const data = await getCursorDetail(String(route.params.id))
+    const data = await getCursorDetail(String(route.params.id));
     if (data) {
-      courseInfo.value.name = data.courseName || courseInfo.value.name
-      courseInfo.value.description = formatRichTextToPlainText(data.courseDesc || courseInfo.value.description)
-      courseInfo.value.courseCoverUrl = data.courseCoverUrl || ''
-      courseInfo.value.courseLabels = data.courseLabels || ''
+      courseInfo.value.name = data.courseName || courseInfo.value.name;
+      courseInfo.value.description = formatRichTextToPlainText(
+        data.courseDesc || courseInfo.value.description
+      );
+      courseInfo.value.courseCoverUrl = data.courseCoverUrl || "";
+      courseInfo.value.courseLabels = data.courseLabels || "";
       chapters.value = (data.chapterList || []).map((chapter: any, idx: number) => ({
         id: chapter.chapterId || idx + 1,
-        name: chapter.chapterName || `章节${idx + 1}`,
-        isPrepare: chapter.isPrepare || 0
-      }))
+        name: chapter.chapterName || `Chapter ${idx + 1}`,
+        isPrepare: chapter.isPrepare || 0,
+      }));
 
       if (!activeChapter.value && chapters.value.length > 0) {
-        activeChapter.value = chapters.value[0]?.id || null
+        activeChapter.value = chapters.value[0]?.id || null;
       }
     }
   } catch (error) {
-    console.error('加载课程详情失败:', error)
+    console.error("Failed to load course details:", error);
   }
-}
+};
 
 const loadEvaluations = async () => {
-  evaluationLoading.value = true
-  evaluationLoadError.value = ''
+  evaluationLoading.value = true;
+  evaluationLoadError.value = "";
 
   try {
-    const data = await getCourseEvaluationList(String(route.params.id))
-    evaluationList.value = Array.isArray(data) ? data : []
+    const data = await getCourseEvaluationList(String(route.params.id));
+    evaluationList.value = Array.isArray(data) ? data : [];
   } catch (error) {
-    console.error('获取课程测评列表失败:', error)
-    evaluationLoadError.value = '加载课程测评列表失败'
-    evaluationList.value = []
+    console.error("Failed to get course evaluation list:", error);
+    evaluationLoadError.value = "Failed to load course evaluation list";
+    evaluationList.value = [];
   } finally {
-    evaluationLoading.value = false
+    evaluationLoading.value = false;
   }
-}
+};
 
 const getEvaluationStatusText = (status: number) => {
-  if (status === 2) return '全部下发'
-  if (status === 1) return '部分下发'
-  return '未下发'
-}
+  if (status === 2) return "全部下发";
+  if (status === 1) return "部分下发";
+  return "未下发";
+};
 
 const handleDistribute = (item: any) => {
-  console.log('下发测评:', item)
-}
+  console.log("Distribute evaluation:", item);
+};
 
 const handleExamSubmit = async (data: any) => {
   try {
-    await startDistribute(data)
-    ElMessage.success('下发测评成功')
-    showSetExamModal.value = false
-    await loadEvaluations()
+    await startDistribute(data);
+    ElMessage.success("Evaluation distributed successfully");
+    showSetExamModal.value = false;
+    await loadEvaluations();
   } catch (error) {
-    console.error('下发测评失败:', error)
-    ElMessage.error('下发测评失败')
+    console.error("Failed to distribute evaluation:", error);
+    ElMessage.error("Failed to distribute evaluation");
   }
-}
+};
 
 const handleExamWithdraw = async (data: any) => {
   try {
-    await withdrawExam(data)
-    ElMessage.success('撤回测评成功')
-    showSetExamModal.value = false
-    await loadEvaluations()
+    await withdrawExam(data);
+    ElMessage.success("Evaluation withdrawn successfully");
+    showSetExamModal.value = false;
+    await loadEvaluations();
   } catch (error) {
-    console.error('撤回测评失败:', error)
-    ElMessage.error('撤回测评失败')
+    console.error("Failed to withdraw evaluation:", error);
+    ElMessage.error("Failed to withdraw evaluation");
   }
-}
+};
 
 const handleGradingClassSelect = async (option: { value: string; label: string }) => {
   await router.push({
-    path: '/taskmanagement',
+    path: "/taskmanagement",
     query: {
-      tab: 'assessment',
+      tab: "assessment",
       classId: option.value,
       courseId: String(route.params.id),
-      exerciseId: String(currentGradingExerciseId.value || '')
-    }
-  })
-}
+      exerciseId: String(currentGradingExerciseId.value || ""),
+    },
+  });
+};
 
 const handleStartEvaluation = () => {
-  showEvaluationModal.value = true
-}
+  showEvaluationModal.value = true;
+};
 
 const ensureNoOngoingClassroomBeforeStart = async () => {
   try {
-    const status = await getTeacherStatus()
+    const status = await getTeacherStatus();
     if (status?.isTeach) {
-      ElMessage.error(ongoingClassroomBlockedMessage)
-      return false
+      ElMessage.error(ongoingClassroomBlockedMessage);
+      return false;
     }
   } catch (error) {
-    console.error('校验进行中课堂失败:', error)
+    console.error("校验进行中课堂失败:", error);
   }
 
-  return true
-}
+  return true;
+};
 
-const beginClassDirectly = async (data: { classId: string; courseId: string; chapterId: string; className: string }) => {
-  const { beginClass } = useTeacher()
+const beginClassDirectly = async (data: {
+  classId: string;
+  courseId: string;
+  chapterId: string;
+  className: string;
+}) => {
+  const { beginClass } = useTeacher();
 
   try {
     await beginClass({
       classId: data.classId,
       courseId: data.courseId,
       chapterId: data.chapterId,
-      peerId: data.classId
-    })
-    navigateTo(`/system/classroom/${data.chapterId}?classId=${data.classId}&className=${encodeURIComponent(data.className)}&courseId=${data.courseId}&from=course&autoQuickLogin=1`)
+      peerId: data.classId,
+    });
+    navigateTo(
+      `/system/classroom/${data.chapterId}?classId=${
+        data.classId
+      }&className=${encodeURIComponent(data.className)}&courseId=${
+        data.courseId
+      }&from=course&autoQuickLogin=1`
+    );
   } catch (error: any) {
-    console.error('开始上课失败:', error)
-    ElMessage.error('开始上课失败')
+    console.error("Failed to start class:", error);
+    ElMessage.error("Failed to start class");
   }
-}
+};
 
 const handleStartClassConfirm = async (data: {
-  classId: string
-  courseId: string
-  chapterId: string
+  classId: string;
+  courseId: string;
+  chapterId: string;
 }) => {
   const className =
-    startClassData.classList.find(item => item.classId === data.classId)?.className || ''
+    startClassData.classList.find((item) => item.classId === data.classId)?.className ||
+    "";
 
   if (!(await ensureNoOngoingClassroomBeforeStart())) {
-    return
+    return;
   }
 
   await beginClassDirectly({
     classId: data.classId,
     className,
     courseId: data.courseId,
-    chapterId: data.chapterId
-  })
-}
+    chapterId: data.chapterId,
+  });
+};
 
 const handlePrepare = async (chapter: ChapterItem) => {
   if (chapter.isPrepare === 0) {
     try {
-      await startPrepare(String(chapter.id), String(route.params.id))
-      chapter.isPrepare = 1
+      await startPrepare(String(chapter.id), String(route.params.id));
+      chapter.isPrepare = 1;
     } catch (error) {
-      console.error('开始备课失败:', error)
-      return
+      console.error("Failed to start preparation:", error);
+      return;
     }
   }
 
-  navigateTo(`/system/course/prepare/${route.params.id}?chapterId=${chapter.id}`)
-}
+  navigateTo(`/system/course/prepare/${route.params.id}?chapterId=${chapter.id}`);
+};
 
 const handleStartClass = async (chapter: ChapterItem) => {
   if (!(await ensureNoOngoingClassroomBeforeStart())) {
-    return
+    return;
   }
 
   try {
-    startClassData.initialCourseId = String(route.params.id)
-    startClassData.initialChapterId = String(chapter.id)
+    startClassData.initialCourseId = String(route.params.id);
+    startClassData.initialChapterId = String(chapter.id);
 
-    const classListRes = await getClassListNoPage()
+    const classListRes = await getClassListNoPage();
 
     startClassData.classList = Array.isArray(classListRes)
       ? classListRes.map((item: any) => ({
           classId: String(item.classId || item.id),
-          className: item.className
+          className: item.className,
         }))
-      : []
+      : [];
 
     if (startClassData.classList.length === 0) {
-      ElMessage.warning('暂无可用班级，无法开始上课')
-      return
+      ElMessage.warning("No classes available, unable to start class");
+      return;
     }
 
-    showStartClassModal.value = true
+    showStartClassModal.value = true;
   } catch (error) {
-    console.error('获取开课设置失败:', error)
-    ElMessage.error('开始上课失败')
+    console.error("Failed to get class setup:", error);
+    ElMessage.error("Failed to start class");
   }
-}
+};
 
 watch(locale, () => {
-  loadCourseDetail()
-  loadEvaluations()
-})
+  loadCourseDetail();
+  loadEvaluations();
+});
 
 onMounted(async () => {
-  await Promise.allSettled([loadCourseDetail(), loadEvaluations()])
-  syncCourseLayoutWidth()
-  window.addEventListener('resize', syncCourseLayoutWidth)
-  window.visualViewport?.addEventListener('resize', syncCourseLayoutWidth)
-})
+  await Promise.allSettled([loadCourseDetail(), loadEvaluations()]);
+  syncCourseLayoutWidth();
+  window.addEventListener("resize", syncCourseLayoutWidth);
+  window.visualViewport?.addEventListener("resize", syncCourseLayoutWidth);
+});
 
 onBeforeUnmount(() => {
-  if (typeof window === 'undefined') return
+  if (typeof window === "undefined") return;
 
-  window.removeEventListener('resize', syncCourseLayoutWidth)
-  window.visualViewport?.removeEventListener('resize', syncCourseLayoutWidth)
-})
+  window.removeEventListener("resize", syncCourseLayoutWidth);
+  window.visualViewport?.removeEventListener("resize", syncCourseLayoutWidth);
+});
 </script>
 
 <style scoped>
 .course-detail-page {
   --course-shell-width: 1360px;
   min-height: 100%;
-  background:
-    radial-gradient(circle at top left, rgba(120, 166, 255, 0.18), transparent 22%),
+  background: radial-gradient(
+      circle at top left,
+      rgba(120, 166, 255, 0.18),
+      transparent 22%
+    ),
     linear-gradient(180deg, #f8faff 0%, #f4f7fb 100%);
 }
 

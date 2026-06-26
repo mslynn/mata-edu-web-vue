@@ -163,86 +163,6 @@
               </div>
 
               <div class="class-toolbar-actions class-toolbar-actions--top flex items-center gap-1.5 xl:gap-3">
-                <div class="relative group">
-                  <button
-                    :class="[
-                      'class-action-btn class-action-btn--ghost',
-                      activeAction === 'batch' || isOtherClassQuickLogin
-                        ? 'is-disabled'
-                        : isCurrentClassQuickLogin
-                        ? 'is-active'
-                        : '',
-                    ]"
-                    :disabled="activeAction === 'batch' || isOtherClassQuickLogin"
-                    @click="handleQuickLogin"
-                  >
-                    <span class="class-action-btn__icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M4 12.5C5.8 8.83333 8.46667 7 12 7C15.5333 7 18.2 8.83333 20 12.5C18.2 16.1667 15.5333 18 12 18C8.46667 18 5.8 16.1667 4 12.5Z"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                        <circle cx="12" cy="12.5" r="2.5" stroke="currentColor" stroke-width="1.8" />
-                      </svg>
-                    </span>
-                    {{ isCurrentClassQuickLogin ? $t("class.disableQuickLogin") : $t("class.enableQuickLogin") }}
-                  </button>
-                  <div
-                    v-if="isOtherClassQuickLogin"
-                    class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50"
-                  >
-                    {{ $t("class.quickLoginTip") }}
-                    <div
-                      class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"
-                    ></div>
-                  </div>
-                </div>
-                <button
-                  :class="[
-                    'class-action-btn class-action-btn--ghost',
-                    isCurrentClassQuickLogin
-                      ? 'is-disabled'
-                      : activeAction === 'batch'
-                      ? 'is-active'
-                      : '',
-                  ]"
-                  :disabled="isCurrentClassQuickLogin"
-                  @click="handleBatchAction"
-                >
-                  <span class="class-action-btn__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M7 6H19"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M7 12H19"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M7 18H19"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                      />
-                      <circle cx="5" cy="6" r="1" fill="currentColor" />
-                      <circle cx="5" cy="12" r="1" fill="currentColor" />
-                      <circle cx="5" cy="18" r="1" fill="currentColor" />
-                    </svg>
-                  </span>
-                  {{
-                    activeAction === "batch"
-                      ? $t("class.cancelBatch")
-                      : $t("class.batchOperation")
-                  }}
-                </button>
                 <button
                   :class="[
                     'class-action-btn class-action-btn--primary',
@@ -277,39 +197,93 @@
                   </span>
                   {{ $t("class.createStudent") }}
                 </button>
-                <button
-                  :class="[
-                    'class-action-btn class-action-btn--ghost',
-                    activeAction === 'batch' ? 'is-disabled' : '',
-                  ]"
-                  :disabled="activeAction === 'batch'"
-                  @click="handleExport"
-                >
-                  <span class="class-action-btn__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M12 4V14"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M8.5 10.5L12 14L15.5 10.5"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M5 18H19"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                      />
-                    </svg>
-                  </span>
-                  {{ $t("class.exportStudentInfo") }}
-                </button>
+
+                <!-- 更多操作下拉菜单 -->
+                <div class="relative">
+                  <button
+                    class="class-action-btn class-action-btn--ghost"
+                    @click="showMoreActions = !showMoreActions"
+                  >
+                    <span class="class-action-btn__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="6" r="1.5" fill="currentColor" />
+                        <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                        <circle cx="12" cy="18" r="1.5" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </button>
+
+                  <!-- 下拉菜单 -->
+                  <div
+                    v-if="showMoreActions"
+                    class="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50"
+                    @click="showMoreActions = false"
+                  >
+                    <div class="relative group">
+                      <button
+                        :class="[
+                          'w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 flex items-center gap-3',
+                          (activeAction === 'batch' || isOtherClassQuickLogin) ? 'opacity-50 cursor-not-allowed' : ''
+                        ]"
+                        :disabled="activeAction === 'batch' || isOtherClassQuickLogin"
+                        @click.stop="!isOtherClassQuickLogin && handleQuickLogin()"
+                      >
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M4 12.5C5.8 8.83333 8.46667 7 12 7C15.5333 7 18.2 8.83333 20 12.5C18.2 16.1667 15.5333 18 12 18C8.46667 18 5.8 16.1667 4 12.5Z"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <circle cx="12" cy="12.5" r="2.5" stroke="currentColor" stroke-width="1.8" />
+                        </svg>
+                        {{ isCurrentClassQuickLogin ? $t("class.disableQuickLogin") : $t("class.enableQuickLogin") }}
+                      </button>
+                      <div
+                        v-if="isOtherClassQuickLogin"
+                        class="absolute left-full top-0 ml-2 px-3 py-2 bg-gray-800 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50"
+                      >
+                        {{ $t("class.quickLoginTip") }}
+                      </div>
+                    </div>
+
+                    <button
+                      :class="[
+                        'w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 flex items-center gap-3',
+                        isCurrentClassQuickLogin ? 'opacity-50 cursor-not-allowed' : ''
+                      ]"
+                      :disabled="isCurrentClassQuickLogin"
+                      @click.stop="!isCurrentClassQuickLogin && handleBatchAction()"
+                    >
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <path d="M7 6H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M7 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M7 18H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <circle cx="5" cy="6" r="1" fill="currentColor" />
+                        <circle cx="5" cy="12" r="1" fill="currentColor" />
+                        <circle cx="5" cy="18" r="1" fill="currentColor" />
+                      </svg>
+                      {{ activeAction === "batch" ? $t("class.cancelBatch") : $t("class.batchOperation") }}
+                    </button>
+
+                    <button
+                      :class="[
+                        'w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 flex items-center gap-3',
+                        activeAction === 'batch' ? 'opacity-50 cursor-not-allowed' : ''
+                      ]"
+                      :disabled="activeAction === 'batch'"
+                      @click.stop="activeAction !== 'batch' && handleExport()"
+                    >
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M8.5 10.5L12 14L15.5 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M5 18H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                      </svg>
+                      {{ $t("class.exportStudentInfo") }}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -459,18 +433,17 @@
                 </div>
               </template>
               <template #parentalConsent="{ row }">
-                <button
-                  type="button"
-                  :class="[
-                    'parental-consent-toggle',
-                    row.parentalConsent === 'Yes' ? 'is-active' : ''
-                  ]"
-                  @click="handleParentalConsentChange(row, row.parentalConsent !== 'Yes')"
+                <span v-if="row.age > 13" class="parental-consent-text">--</span>
+                <select
+                  v-else
+                  :value="row.parentalConsent"
+                  class="parental-consent-select"
+                  @change="handleParentalConsentChange(row, ($event.target as HTMLSelectElement).value)"
                 >
-                  <span class="toggle-track">
-                    <span class="toggle-thumb"></span>
-                  </span>
-                </button>
+                  <option value="">--</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
               </template>
               <template #loginStatus="{ row }">
                 <span
@@ -2197,7 +2170,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch } from "vue";
+import { ref, reactive, computed, onMounted, watch, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "~/components/ui";
@@ -2615,6 +2588,7 @@ const isAllSelected = computed(() => {
 // 按钮状态 - 互斥选择
 type ActionType = "create" | "quickLogin" | "export" | "batch" | null;
 const activeAction = ref<ActionType>(null);
+const showMoreActions = ref(false);
 
 const exitStudentBatchMode = () => {
   activeAction.value = null;
@@ -2761,7 +2735,23 @@ onMounted(async () => {
     loadStudentPassword(),
   ]);
   pageInitialized.value = true;
+
+  // 点击外部关闭下拉菜单
+  document.addEventListener('click', handleClickOutside);
 });
+
+// 清理事件监听
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
+
+// 点击外部关闭下拉菜单
+const handleClickOutside = (event: MouseEvent) => {
+  const target = event.target as HTMLElement;
+  if (showMoreActions.value && !target.closest('.class-toolbar-actions')) {
+    showMoreActions.value = false;
+  }
+};
 
 // 加载学生统一密码
 const loadStudentPassword = async () => {
@@ -3373,9 +3363,9 @@ const handleResetPassword = (row: any) => {
 };
 
 // 处理家长状态变化
-const handleParentalConsentChange = async (row: any, newValue: boolean) => {
+const handleParentalConsentChange = async (row: any, newValue: string) => {
   const previousValue = row.parentalConsent;
-  const newParentalConsent = newValue ? "Yes" : "No";
+  const newParentalConsent = newValue;
 
   // 乐观更新UI
   row.parentalConsent = newParentalConsent;
@@ -3385,8 +3375,6 @@ const handleParentalConsentChange = async (row: any, newValue: boolean) => {
       studentId: row.id,
       parentalConsent: newParentalConsent,
     });
-
-    ElMessage.success("Parental consent status updated successfully");
   } catch (error) {
     console.error("更新家长状态失败:", error);
     ElMessage.error("Failed to update parental consent status");
@@ -3636,22 +3624,29 @@ const handleCreateStudent = async () => {
     }
     const studentName = createForm.name.trim();
     if (!studentName) {
-      ElMessage.warning("请填写学生姓名");
+      ElMessage.warning("Please enter student name");
       return;
     }
     if (studentName.length > 10) {
       ElMessage.warning(t("auth.nameLengthLimit"));
       return;
     }
+    // 年龄必填验证
+    if (!createForm.age || !createForm.age.trim()) {
+      ElMessage.warning("Please enter age");
+      return;
+    }
+    const age = Number(createForm.age);
+    if (isNaN(age) || age < 1 || age > 150) {
+      ElMessage.warning("Please enter a valid age (1-150)");
+      return;
+    }
     try {
       const payload: any = {
         classId: selectedClass.value.id,
         studentName,
+        age,
       };
-      // 如果填写了年龄，则包含在请求中
-      if (createForm.age) {
-        payload.age = Number(createForm.age);
-      }
       await addStudent(payload);
       ElMessage.success("创建学生成功");
       // 刷新学生列表
@@ -5499,54 +5494,57 @@ const handleTabChange = (newTab: string) => {
   }
 }
 
-/* 家长状态开关样式 */
-.parental-consent-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
-  outline: none;
-}
-
-.toggle-track {
-  position: relative;
+/* 家长状态文本样式 */
+.parental-consent-text {
   display: inline-block;
-  width: 44px;
-  height: 24px;
-  background-color: #d1d5db;
-  border-radius: 12px;
-  transition: background-color 0.3s ease;
+  font-size: 13px;
+  font-weight: 500;
+  color: #10B981;
 }
 
-.parental-consent-toggle.is-active .toggle-track {
-  background-color: #005bc2;
-}
-
-.toggle-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
+/* 家长状态下拉框样式 */
+.parental-consent-select {
+  min-width: 90px;
+  height: 32px;
+  padding: 0 28px 0 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
   background-color: #ffffff;
-  border-radius: 50%;
-  transition: transform 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23999999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px;
+  font-size: 13px;
+  color: #333333;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  font-weight: 500;
 }
 
-.parental-consent-toggle.is-active .toggle-thumb {
-  transform: translateX(20px);
+.parental-consent-select:hover {
+  border-color: #3B82F6;
+  background-color: #F9FAFB;
 }
 
-.parental-consent-toggle:hover .toggle-track {
-  opacity: 0.9;
+.parental-consent-select:focus {
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.parental-consent-toggle:disabled {
+.parental-consent-select option {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.parental-consent-select:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+  background-color: #F5F5F5;
 }
+
 </style>

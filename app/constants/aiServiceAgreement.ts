@@ -1,4 +1,4 @@
-export const AI_SERVICE_AGREEMENT_TITLE = "《生成式人工智能服务协议》";
+export const AI_SERVICE_AGREEMENT_TITLE = "Generative AI Service Agreement";
 
 type AgreementParagraph = {
   text: string;
@@ -12,92 +12,92 @@ type AgreementSection = {
 
 export const AI_SERVICE_AGREEMENT_SECTIONS: AgreementSection[] = [
   {
-    title: "特别提示",
+    title: "Special Notice",
     paragraphs: [
       {
         text:
-          "《生成式人工智能服务协议》，是深圳市玛塔创想科技有限公司及其关联公司（以下简称为“我们”或“玛塔”）就您使用我们提供的生成式人工智能服务（以下简称为“本服务”）所约定的规范双方权利和义务的具有法律效力的电子协议。在使用我们的产品和/或服务之前，请您仔细阅读并充分理解本协议。我们特别提请您注意，本协议中与您权益（可能）存在重大关系的条款，已使用加粗字体予以区别，请您重点查阅。",
+          "This Generative AI Service Agreement is a legally binding electronic agreement between Shenzhen Matatalab Technology Co., Ltd. and its affiliates (hereinafter referred to as 'we' or 'Matatalab') and you regarding your use of the generative AI services provided by us (hereinafter referred to as 'the Service'). Before using our products and/or services, please read and fully understand this Agreement. We especially draw your attention to the clauses that are (or may be) significantly related to your rights and interests, which are distinguished by bold font. Please review them carefully.",
         strong: true,
       },
       {
         text:
-          "您确认同意本协议以及《隐私政策》《用户协议》或则已经发布或可能发布的关于生成式人工智能服务的政策乃不可分割的整体，具有同等法律效力，共同构成用户使用本服务的整体协议，以下合称“本协议”）所有条款或者您使用了我们根据本协议提供的生成式人工智能服务时，即表示您已经仔细阅读、充分理解并完全接受本协议的所有条款，本协议在您与我们之间成立并发生法律效力。",
+          "You confirm and agree that this Agreement, together with the Privacy Policy, User Agreement, or any other policies regarding generative AI services that have been or may be published, constitute an inseparable whole with equal legal effect, collectively forming the overall agreement for users to use the Service (hereinafter collectively referred to as 'this Agreement'). When you use the generative AI services we provide under this Agreement, it means that you have carefully read, fully understood, and completely accepted all terms of this Agreement, and this Agreement is established and becomes legally effective between you and us.",
         strong: true,
       },
     ],
   },
   {
-    title: "服务内容",
+    title: "Service Content",
     paragraphs: [
       {
         text:
-          "生成式人工智能服务：是指我们利用生成式人工智能技术向用户提供的生成文本、图片、音频、视频等内容的服务。本服务可能以不同形式向您提供，如 AI 对话、文字生成图片、图片生成图片等。",
+          "Generative AI Service: refers to the service we provide to users using generative AI technology to generate content such as text, images, audio, and video. This Service may be provided to you in different forms, such as AI dialogue, text-to-image generation, image-to-image generation, etc.",
       },
       {
         text:
-          "AI 生成的内容由于技术特性，在尽到合理努力的前提下，我们无法完全保证您通过本服务获得的输出的合法性、真实性、准确性以及完整性。您应对本服务中的输出自行加以判断，并承担因使用内容引起的所有风险。我们提示您，除法律有明确规定外，我们无法也不会对前述风险而导致的任何损失或损害承担责任。您亦确认我们已在产品页面（包括测试产品）中通过相应文字或符号向您提供了显著标识。",
+          "Due to the technical characteristics of AI-generated content, despite our reasonable efforts, we cannot fully guarantee the legality, authenticity, accuracy, and completeness of the output you obtain through this Service. You should make your own judgment on the output of this Service and bear all risks arising from the use of the content. We remind you that, unless otherwise expressly provided by law, we cannot and will not be liable for any loss or damage caused by the aforementioned risks. You also confirm that we have provided you with prominent identification through corresponding text or symbols on the product page (including test products).",
         strong: true,
       },
     ],
   },
   {
-    title: "适用人群、场合、用途",
+    title: "Applicable Users, Scenarios, and Uses",
     paragraphs: [
       {
         text:
-          "本服务仅用于在人工智能课堂教学中使用。未成年人请在教师的授权与监督指导下进行使用。如您未满 18 周岁，或存在其他不具备与用户行为相适应的民事行为能力的情形，请在监护人的陪同、指导下阅读本协议，并在确保监护人同意本协议内容后使用我们的生成式人工智能服务。",
+          "This Service is only for use in AI classroom teaching. Minors should use it under the authorization and supervision of teachers. If you are under 18 years old, or have other circumstances where you do not have the civil capacity corresponding to user behavior, please read this Agreement under the accompaniment and guidance of your guardian, and use our generative AI service only after ensuring that your guardian agrees to the content of this Agreement.",
         strong: true,
       },
       {
         text:
-          "本服务下的输出不代表专业意见，不能代替如法律、医疗、金融等专业领域从业人员向您解答对应疑问。相关观点也仅限于算法所触达有限数据呈现的供您参考的结果，并不代表我们的立场。由于机器学习特性，就相同的输入可能产生不同的输出结果，请您注意甄别。您根据输出的内容所作出的任何判断或者据此作出的后续相关操作行为，以及由此带来的后果和责任均由您自行承担，请科学理性认识和依法使用本服务。",
+          "The output under this Service does not represent professional opinions and cannot replace professionals in fields such as law, medicine, and finance in answering your corresponding questions. The relevant viewpoints are only results presented for your reference based on the limited data reached by the algorithm, and do not represent our position. Due to machine learning characteristics, the same input may produce different output results, please pay attention to identification. Any judgment you make based on the output content or subsequent related operational behaviors based on it, as well as the consequences and responsibilities brought about by it, shall be borne by yourself. Please understand and use this Service scientifically, rationally, and in accordance with the law.",
         strong: true,
       },
     ],
   },
   {
-    title: "服务使用规范",
+    title: "Service Usage Guidelines",
     paragraphs: [
       {
         text:
-          "您应遵守中华人民共和国相关法律法规或其他适用的法律法规（如有），不得将本服务用于任何非法目的，也不得以任何非法方式使用本服务。在使用过程中，请严格履行信息安全责任，确保您输入的内容符合社会主义核心价值观，不得含有颠覆国家政权、推翻社会主义制度、煽动分裂国家、破坏国家统一、宣扬恐怖主义、极端主义、宣扬民族仇恨、民族歧视、暴力、淫色情、虚假内容等信息，也不得合有扰乱经济秩序和社会秩序、侵害他人合法利益的内容。",
+          "You should comply with the relevant laws and regulations of the People's Republic of China or other applicable laws and regulations (if any), and shall not use this Service for any illegal purpose, nor use this Service in any illegal manner. During the use process, please strictly fulfill information security responsibilities, ensure that the content you input conforms to the core socialist values, and shall not contain information that subverts state power, overthrows the socialist system, incites national separatism, undermines national unity, promotes terrorism, extremism, promotes ethnic hatred, ethnic discrimination, violence, pornography, false content, etc., nor shall it contain content that disrupts economic and social order or infringes on the legitimate rights and interests of others.",
       },
       {
         text:
-          "如我们发现您利用本服务从事上述行为，我们有权视情况对您采取相应的处置措施，包括但不限于预先警示、限制您的服务使用权限、删除违规内容、封禁或注销、回收您的账号等。我们还将依法保存前述事项的相关记录，并依法向有关主管部门报告。",
+          "If we find that you are using this Service to engage in the above behaviors, we have the right to take corresponding disposal measures against you according to the situation, including but not limited to advance warning, restricting your service usage rights, deleting illegal content, banning or deregistering, and recovering your account. We will also legally preserve relevant records of the aforementioned matters and report to relevant competent authorities in accordance with the law.",
         strong: true,
       },
       {
         text:
-          "您同意并接受，尽管我们不会非法或非经授权地访问、使用、改变或披露您在本服务中的用户文件数据，我们有权按照法律法规和有关监管部门的要求对您通过本服务输入、上传、制作、复制、发布、传播、储存的文件数据，进行主动或依举报地审查、监督。",
+          "You agree and accept that, although we will not illegally or without authorization access, use, change, or disclose your user file data in this Service, we have the right to actively or upon report review and supervise the file data you input, upload, create, copy, publish, disseminate, and store through this Service in accordance with laws and regulations and the requirements of relevant regulatory authorities.",
         strong: true,
       },
       {
         text:
-          "您知悉并同意，我们将按照法律要求对于您使用本服务生成的内容进行标识，您应当遵循相关法律法规要求使用基于本服务产生的生成内容，不得使用技术手段擅自删除、篡改、隐匿相关标识。如用户或任何其他第三方擅自删除、篡改、隐匿本服务产生的生成内容标识而引发任何引发他人混淆、误认，我们对此不承担任何责任。",
+          "You acknowledge and agree that we will identify the content you generate using this Service in accordance with legal requirements. You should use the generated content based on this Service in accordance with relevant laws and regulations, and shall not use technical means to delete, tamper with, or conceal relevant identification without authorization. If users or any other third parties delete, tamper with, or conceal the generated content identification produced by this Service without authorization, causing any confusion or misidentification by others, we shall not bear any responsibility for this.",
       },
     ],
   },
   {
-    title: "个人信息保护",
+    title: "Personal Information Protection",
     paragraphs: [
       {
         text:
-          "我们尊重并保护所有使用本服务的用户个人隐私权和个人信息权益，并将依法处理您在使用本服务中涉及的个人信息，包括但不限于您输入的信息、使用记录、AI 输出的内容等，并采取充分的数据安全措施保护您的个人信息。我们非常重视并尽全力保障您对自己个人信息的相关权利。您在使用本服务的过程中，有权对您的个人信息行使查阅、复制、更正、补充、删除等权利。若您需行使上述权利，可通过《隐私政策》中披露的联系方式与我们联系。",
+          "We respect and protect the personal privacy rights and personal information rights and interests of all users of this Service, and will handle the personal information involved in your use of this Service in accordance with the law, including but not limited to the information you input, usage records, AI output content, etc., and take sufficient data security measures to protect your personal information. We attach great importance to and do our best to protect your relevant rights to your personal information. During the use of this Service, you have the right to exercise rights such as viewing, copying, correcting, supplementing, and deleting your personal information. If you need to exercise the above rights, you can contact us through the contact information disclosed in the Privacy Policy.",
       },
       {
         text:
-          "您确认使用本服务时输入的内容不包含他人的个人信息，或虽然包含他人的个人信息但已依法取得他人的同意或具备其他的合法性基础，授权范围应包含您将其个人信息传输给我们并我们基于向您提供本服务的目的进行处理。如您向本服务输入他人的个人信息，即视为您已取得他人的同意或具备其他的合法性基础。",
+          "You confirm that the content you input when using this Service does not contain the personal information of others, or although it contains the personal information of others, you have obtained the consent of others in accordance with the law or have other legal basis. The scope of authorization should include that you transmit their personal information to us and we process it for the purpose of providing you with this Service. If you input the personal information of others into this Service, it is deemed that you have obtained the consent of others or have other legal basis.",
         strong: true,
       },
     ],
   },
   {
-    title: "知识产权",
+    title: "Intellectual Property",
     paragraphs: [
       {
         text:
-          "您承诺，您使用本服务时应保证您输入、上传、制作、复制、发布、传播、储存的任何数据拥有充分、完整、无瑕疵的知识产权或已获得权利人做出的包含输入、上传、制作、复制、发布、传播、储存该数据的明确授权，且未侵犯任何第三方的合法权益。您对使用本服务生成的内容仅保留在人工智能课堂上的使用权。",
+          "You promise that when using this Service, you should ensure that you have sufficient, complete, and flawless intellectual property rights to any data you input, upload, create, copy, publish, disseminate, and store, or have obtained clear authorization from the rights holder to input, upload, create, copy, publish, disseminate, and store such data, and have not infringed upon the legitimate rights and interests of any third party. You only retain the right to use the content generated using this Service in AI classrooms.",
         strong: true,
       },
     ],
@@ -105,6 +105,6 @@ export const AI_SERVICE_AGREEMENT_SECTIONS: AgreementSection[] = [
 ];
 
 export const AI_SERVICE_AGREEMENT_DATES = {
-  updatedAt: "2026年5月20日",
-  effectiveAt: "2026年5月20日",
+  updatedAt: "May 20, 2026",
+  effectiveAt: "May 20, 2026",
 };

@@ -11,8 +11,12 @@
             <article class="teacher2-hero" :style="heroBackgroundStyle">
               <div class="teacher2-hero__copy">
                 <h1 class="teacher2-hero__title">
-                  <span class="teacher2-hero__title-line">{{ t("teacher.homePage.heroTitleLine1") }}</span>
-                  <span class="teacher2-hero__title-line">{{ t("teacher.homePage.heroTitleLine2") }}</span>
+                  <span class="teacher2-hero__title-line">{{
+                    t("teacher.homePage.heroTitleLine1")
+                  }}</span>
+                  <span class="teacher2-hero__title-line">{{
+                    t("teacher.homePage.heroTitleLine2")
+                  }}</span>
                 </h1>
                 <p class="teacher2-hero__desc">
                   {{ t("teacher.homePage.heroDesc") }}
@@ -68,7 +72,9 @@
             <div class="teacher2-section__header">
               <div>
                 <h2 class="teacher2-section__title">{{ t("teacher.mataToolCenter") }}</h2>
-                <p class="teacher2-section__subtitle">{{ t("teacher.homePage.toolSectionSubtitle") }}</p>
+                <p class="teacher2-section__subtitle">
+                  {{ t("teacher.homePage.toolSectionSubtitle") }}
+                </p>
               </div>
 
               <button
@@ -110,8 +116,12 @@
           <section class="teacher2-section">
             <div class="teacher2-section__header">
               <div>
-                <h2 class="teacher2-section__title">{{ t("teacher.aiPracticeCenter") }}</h2>
-                <p class="teacher2-section__subtitle">{{ t("teacher.homePage.aiSectionSubtitle") }}</p>
+                <h2 class="teacher2-section__title">
+                  {{ t("teacher.aiPracticeCenter") }}
+                </h2>
+                <p class="teacher2-section__subtitle">
+                  {{ t("teacher.homePage.aiSectionSubtitle") }}
+                </p>
               </div>
 
               <button type="button" class="teacher2-section__link" @click="goToAICenter">
@@ -290,7 +300,9 @@
             <div class="teacher2-ai-modal__section">
               <div class="teacher2-ai-modal__section-head">
                 <div>
-                  <div class="teacher2-ai-modal__section-title">{{ t("teacher.homePage.newModel") }}</div>
+                  <div class="teacher2-ai-modal__section-title">
+                    {{ t("teacher.homePage.newModel") }}
+                  </div>
                   <div class="teacher2-ai-modal__section-desc">
                     {{ t("teacher.homePage.newModelDesc") }}
                   </div>
@@ -306,11 +318,13 @@
             </div>
 
             <div class="teacher2-ai-modal__section">
-                <div
-                  class="teacher2-ai-modal__section-head teacher2-ai-modal__section-head--stack"
-                >
-                  <div class="teacher2-ai-modal__section-title-row">
-                  <div class="teacher2-ai-modal__section-title">{{ t("teacher.homePage.myModels") }}</div>
+              <div
+                class="teacher2-ai-modal__section-head teacher2-ai-modal__section-head--stack"
+              >
+                <div class="teacher2-ai-modal__section-title-row">
+                  <div class="teacher2-ai-modal__section-title">
+                    {{ t("teacher.homePage.myModels") }}
+                  </div>
                   <span v-if="savedAIModels.length" class="teacher2-ai-modal__count">
                     {{ savedAIModels.length }}
                   </span>
@@ -370,7 +384,11 @@
         <div class="teacher2-ai-modal__panel" @click.stop>
           <div class="teacher2-ai-modal__header">
             <span class="teacher2-ai-modal__title">
-              {{ t("teacher.homePage.newModelWithName", { name: currentAIModel?.title || t("teacher.homePage.aiModel") }) }}
+              {{
+                t("teacher.homePage.newModelWithName", {
+                  name: currentAIModel?.title || t("teacher.homePage.aiModel"),
+                })
+              }}
             </span>
             <button
               type="button"
@@ -383,7 +401,9 @@
 
           <div class="teacher2-ai-modal__body">
             <label class="teacher2-ai-modal__field">
-              <span class="teacher2-ai-modal__label">{{ t("teacher.homePage.modelName") }}</span>
+              <span class="teacher2-ai-modal__label">{{
+                t("teacher.homePage.modelName")
+              }}</span>
               <input
                 v-model="aiModelName"
                 type="text"
@@ -420,7 +440,9 @@
       >
         <div class="teacher2-quick-modal__panel" @click.stop>
           <div class="teacher2-quick-modal__header">
-            <span class="teacher2-quick-modal__title">{{ t("teacher.homePage.classCodeLogin") }}</span>
+            <span class="teacher2-quick-modal__title">{{
+              t("teacher.homePage.classCodeLogin")
+            }}</span>
             <button
               type="button"
               class="teacher2-quick-modal__close"
@@ -431,7 +453,9 @@
           </div>
 
           <div class="teacher2-quick-modal__body">
-            <p class="teacher2-quick-modal__tip">{{ t("teacher.homePage.quickLoginTip") }}</p>
+            <p class="teacher2-quick-modal__tip">
+              {{ t("teacher.homePage.quickLoginTip") }}
+            </p>
 
             <div v-if="quickLoginLoading" class="teacher2-quick-modal__empty">
               {{ t("teacher.homePage.loading") }}
@@ -489,7 +513,9 @@
           @click.stop
         >
           <div class="teacher2-quick-modal__header">
-            <span class="teacher2-quick-modal__title">{{ t("teacher.homePage.classCodeLogin") }}</span>
+            <span class="teacher2-quick-modal__title">{{
+              t("teacher.homePage.classCodeLogin")
+            }}</span>
             <button
               type="button"
               class="teacher2-quick-modal__close"
@@ -500,12 +526,15 @@
           </div>
 
           <div class="teacher2-quick-modal__body teacher2-quick-modal__body--result">
-            <div class="teacher2-quick-modal__result-title">{{ t("teacher.homePage.quickLoginGenerated") }}</div>
+            <div class="teacher2-quick-modal__result-title">
+              {{ t("teacher.homePage.quickLoginGenerated") }}
+            </div>
             <div class="teacher2-quick-modal__result-class">
               {{ quickLoginResultData.className }}
             </div>
             <div class="teacher2-quick-modal__result-expire">
-              {{ t("teacher.homePage.expireAt") }} {{ quickLoginResultData.expirationDate || "-" }}
+              {{ t("teacher.homePage.expireAt") }}
+              {{ quickLoginResultData.expirationDate || "-" }}
             </div>
 
             <div class="teacher2-quick-modal__result-card">
@@ -513,7 +542,8 @@
                 {{ t("teacher.classCode") }}{{ quickLoginResultData.classCode || "-" }}
               </div>
               <div class="teacher2-quick-modal__result-row">
-                {{ t("teacher.unifiedPassword") }}{{ quickLoginResultData.classCodePwd || "-" }}
+                {{ t("teacher.unifiedPassword")
+                }}{{ quickLoginResultData.classCodePwd || "-" }}
               </div>
               <button
                 type="button"
@@ -819,12 +849,10 @@ const getTeacher2LayoutWidth = () => {
   const pageClientWidth = teacher2PageRef.value?.clientWidth || 0;
   const outerWidth = window.outerWidth || 0;
   const innerWidth = window.innerWidth || 0;
-  const referenceWidth =
-    outerWidth ||
-    innerWidth ||
-    clientWidth ||
-    1360;
-  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(width => width > 0);
+  const referenceWidth = outerWidth || innerWidth || clientWidth || 1360;
+  const visibleWidthCandidates = [clientWidth, pageClientWidth].filter(
+    (width) => width > 0
+  );
   const visibleWidth = visibleWidthCandidates.length
     ? Math.min(...visibleWidthCandidates)
     : referenceWidth;
@@ -1192,11 +1220,21 @@ const buildAdaptiveSelectStyle = (
 };
 
 const classSelectStyle = computed(() =>
-  buildAdaptiveSelectStyle(classOptions.value, t("teacher.homePage.noClassShort"), 180, 240)
+  buildAdaptiveSelectStyle(
+    classOptions.value,
+    t("teacher.homePage.noClassShort"),
+    180,
+    240
+  )
 );
 
 const courseSelectStyle = computed(() =>
-  buildAdaptiveSelectStyle(courseOptions.value, t("teacher.homePage.noCourseShort"), 220, 360)
+  buildAdaptiveSelectStyle(
+    courseOptions.value,
+    t("teacher.homePage.noCourseShort"),
+    220,
+    360
+  )
 );
 
 const selectedClassName = computed(() => {
@@ -1463,12 +1501,16 @@ const handleQuickLoginConfirm = async () => {
     showQuickLoginResultModal.value = true;
   } catch (error) {
     console.error("teacher2 创建快捷登录失败:", error);
-    ElMessage.error(error instanceof Error ? error.message : t("teacher.homePage.createFailed"));
+    ElMessage.error(
+      error instanceof Error ? error.message : t("teacher.homePage.createFailed")
+    );
   }
 };
 
 const copyQuickLoginInfo = async () => {
-  const text = `${t("teacher.classCode")}${quickLoginResultData.value.classCode}\n${t("teacher.unifiedPassword")}${quickLoginResultData.value.classCodePwd}`;
+  const text = `${t("teacher.classCode")}${quickLoginResultData.value.classCode}\n${t(
+    "teacher.unifiedPassword"
+  )}${quickLoginResultData.value.classCodePwd}`;
 
   try {
     await navigator.clipboard.writeText(text);
@@ -1793,7 +1835,9 @@ const handleOpenTool = (toolId: ToolCard["key"]) => {
     showToolIframeModal.value = true;
   })().catch((error) => {
     console.error("teacher2 获取工具SSO登录信息失败:", error);
-    ElMessage.error(error instanceof Error ? error.message : t("teacher.homePage.getAiToolTokenFailed"));
+    ElMessage.error(
+      error instanceof Error ? error.message : t("teacher.homePage.getAiToolTokenFailed")
+    );
   });
 };
 
@@ -2125,10 +2169,11 @@ const handleDeleteAISavedModel = async (item: SavedAITeacherModelListItem) => {
       t("teacher.homePage.deleteModelConfirm", { name: item.name }),
       t("teacher.homePage.prompt"),
       {
-      confirmButtonText: t("teacher.homePage.confirm"),
-      cancelButtonText: t("teacher.homePage.cancel"),
-      type: "warning",
-    });
+        confirmButtonText: t("teacher.homePage.confirm"),
+        cancelButtonText: t("teacher.homePage.cancel"),
+        type: "warning",
+      }
+    );
   } catch {
     return;
   }
@@ -2149,7 +2194,9 @@ const handleDeleteAISavedModel = async (item: SavedAITeacherModelListItem) => {
     ElMessage.success(t("teacher.homePage.deleteSuccess"));
   } catch (error) {
     console.error("teacher2 删除AI模型失败:", error);
-    ElMessage.error(error instanceof Error ? error.message : t("teacher.homePage.deleteFailed"));
+    ElMessage.error(
+      error instanceof Error ? error.message : t("teacher.homePage.deleteFailed")
+    );
   }
 };
 
@@ -2297,7 +2344,9 @@ const handleToolIframeMessage = async (event: MessageEvent) => {
     );
   } catch (error) {
     console.error("teacher2 AI中心保存模型失败:", error);
-    ElMessage.error(error instanceof Error ? error.message : t("teacher.homePage.saveFailed"));
+    ElMessage.error(
+      error instanceof Error ? error.message : t("teacher.homePage.saveFailed")
+    );
   }
 };
 
@@ -2510,6 +2559,7 @@ const aiCards = computed<AICard[]>(() => [
   font-family: "Plus Jakarta Sans", "PingFang SC", sans-serif;
   font-size: clamp(36px, 2.3vw, 44px);
   font-weight: 800;
+  font-size: 38px;
   line-height: 1.1;
 }
 
@@ -3523,7 +3573,9 @@ const aiCards = computed<AICard[]>(() => [
   --teacher2-record-cover-size: clamp(248px, 18vw, 280px);
   --teacher2-record-grid-gap: 8px;
   --teacher2-record-card-height: clamp(150px, 10vw, 164px);
-  --teacher2-record-list-height: calc(var(--teacher2-record-card-height) * 2 + var(--teacher2-record-grid-gap));
+  --teacher2-record-list-height: calc(
+    var(--teacher2-record-card-height) * 2 + var(--teacher2-record-grid-gap)
+  );
   display: grid;
   grid-template-columns: var(--teacher2-record-cover-size) minmax(0, 1fr);
   gap: 24px;

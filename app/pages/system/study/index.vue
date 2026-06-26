@@ -1560,11 +1560,11 @@ const LEGACY_STUDY_OUTER_SCROLL_CLASS = "study-page-use-outer-scroll";
 const SCHOOL_ALL_COURSE_VALUE = "all";
 const SCHOOL_ALL_GRADE_VALUE = "__all_grade__";
 const SCHOOL_ALL_COURSE_OPTION = {
-  label: "全部课程",
+  label: "All Courses",
   value: SCHOOL_ALL_COURSE_VALUE,
 };
 const SCHOOL_ALL_GRADE_OPTION = {
-  label: "全部年级",
+  label: "All Grades",
   value: SCHOOL_ALL_GRADE_VALUE,
 };
 const SCHOOL_AI_LITERACY_RADAR_LINE_COLOR = "#005bc2";
@@ -7800,13 +7800,13 @@ onUnmounted(() => {
 
 .main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.98fr) minmax(0, 0.9fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 18px;
 }
 
 .main-grid-student {
-  grid-template-columns: minmax(0, 1.06fr) minmax(260px, 0.88fr) minmax(280px, 0.94fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .main-grid-school .panel-progress {
@@ -7855,7 +7855,7 @@ onUnmounted(() => {
 
 .bottom-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 

@@ -33,6 +33,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useAuth } from "~/composables/api/useAuth";
 
 definePageMeta({
   layout: "auth",
@@ -76,6 +77,25 @@ const handleSocialCallback = async () => {
     (import.meta.client
       ? localStorage.getItem("social_login_role") || "teacher"
       : "teacher");
+  const clientId = import.meta.client
+    ? localStorage.getItem("social_login_client_id") || ""
+    : "";
+  const oauthError = getQueryValue(route.query.error);
+  const oauthErrorDescription = getQueryValue(route.query.error_description);
+
+  if (oauthError) {
+    status.value = "error";
+    errorMessage.value =
+      oauthErrorDescription ||
+      oauthError ||
+      "The social login request was rejected by the provider.";
+    if (import.meta.client) {
+      localStorage.removeItem("social_login_role");
+      localStorage.removeItem("social_login_source");
+      localStorage.removeItem("social_login_client_id");
+    }
+    return;
+  }
 
   if (!source || !socialCode || !socialState) {
     status.value = "error";
@@ -89,11 +109,13 @@ const handleSocialCallback = async () => {
       socialCode,
       socialState,
       role,
+      clientId || undefined,
     );
 
     if (import.meta.client) {
       localStorage.removeItem("social_login_role");
       localStorage.removeItem("social_login_source");
+      localStorage.removeItem("social_login_client_id");
     }
 
     if (result?.redirectPath) {
@@ -108,6 +130,7 @@ const handleSocialCallback = async () => {
     if (import.meta.client) {
       localStorage.removeItem("social_login_role");
       localStorage.removeItem("social_login_source");
+      localStorage.removeItem("social_login_client_id");
     }
     status.value = "error";
     errorMessage.value =

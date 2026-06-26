@@ -26,16 +26,16 @@
           <section class="ai-service-agreement-dialog__panel">
             <header class="ai-service-agreement-dialog__header">
               <div>
-                <p class="ai-service-agreement-dialog__eyebrow">协议说明</p>
+                <p class="ai-service-agreement-dialog__eyebrow">Agreement Description</p>
                 <h2>{{ AI_SERVICE_AGREEMENT_TITLE }}</h2>
               </div>
               <button
                 type="button"
                 class="ai-service-agreement-dialog__close"
-                aria-label="关闭协议弹窗"
+                aria-label="Close Agreement Dialog"
                 @click="visible = false"
               >
-                <span class="material-symbols-outlined">close</span>
+                ×
               </button>
             </header>
 
@@ -57,8 +57,8 @@
             </div>
 
             <footer class="ai-service-agreement-dialog__footer">
-              <span>更新日期：{{ AI_SERVICE_AGREEMENT_DATES.updatedAt }}</span>
-              <span>生效日期：{{ AI_SERVICE_AGREEMENT_DATES.effectiveAt }}</span>
+              <span>Updated: {{ AI_SERVICE_AGREEMENT_DATES.updatedAt }}</span>
+              <span>Effective: {{ AI_SERVICE_AGREEMENT_DATES.effectiveAt }}</span>
             </footer>
           </section>
         </div>
@@ -82,9 +82,9 @@ withDefaults(
     variant?: "button" | "inline";
   }>(),
   {
-    label: "查看《生成式人工智能服务协议》",
-    inlineLinkText: "《生成式人工智能服务协议》",
-    prefixText: "内容AI生成，仅供参考，请遵守",
+    label: "View Generative AI Service Agreement",
+    inlineLinkText: "Generative AI Service Agreement",
+    prefixText: "Content is AI-generated for reference only. Please comply with the ",
     variant: "button",
   },
 );

@@ -71,7 +71,6 @@
                                         >
                                             <span class="course-sidebar__bullet"></span>
                                             <span class="course-sidebar__item-label">{{ cat.label }}</span>
-                                            <span class="course-sidebar__count">{{ getTopCategoryCount(cat.value) }}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -99,7 +98,6 @@
                                         >
                                             <span class="course-sidebar__bullet"></span>
                                             <span class="course-sidebar__item-label">{{ sub.label }}</span>
-                                            <span class="course-sidebar__count">{{ getSubCategoryCount(sub.value) }}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -129,7 +127,6 @@
                                         >
                                             <span class="course-sidebar__bullet"></span>
                                             <span class="course-sidebar__item-label">{{ third.label }}</span>
-                                            <span class="course-sidebar__count">{{ getThirdCategoryCount(activeSubCategory, third.value) }}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -413,16 +410,12 @@ const loadMenuData = async () => {
             }
             applyMenuData(data)
 
+            // 默认选中第一个分类
             if (mainCategories.value.length > 0 && mainCategories.value[0]) {
                 const firstCategoryValue = mainCategories.value[0].value
                 activeCategory.value = firstCategoryValue
-                const subList = subCategoryMap.value[firstCategoryValue]
-                const firstSelectableSub = subList?.find((sub) => sub.value !== 'all')
-                if (firstSelectableSub) {
-                    activeSubCategory.value = firstSelectableSub.value
-                }
-                await loadCourseList()
             }
+            await loadCourseList()
             initialized.value = true
         }
     } catch (error) {
@@ -505,10 +498,10 @@ const searchKeyword = ref('')
 
 const stageTabs = [
     { label: 'All Courses', value: '' },
-    { label: 'Kindergarten', value: '幼儿园' },
-    { label: 'Primary School', value: '小学' },
-    { label: 'Middle School', value: '初中' },
-    { label: 'High School', value: '高中' },
+    { label: 'Kindergarten', value: 'Kindergarten' },
+    { label: 'Primary School', value: 'Primary School' },
+    { label: 'Middle School', value: 'Middle School' },
+    { label: 'High School', value: 'High School' },
 ]
 
 // 创建课程弹窗
@@ -708,16 +701,9 @@ const getStageCount = (stageValue: string) => {
 
 const clearCourseFilters = () => {
     courseStatus.value = ''
-    const defaultMain = sidebarMainCategories.value[0]
-    if (defaultMain) {
-        activeCategory.value = defaultMain.value
-        return
-    }
-
-    const defaultSub = sidebarSubCategories.value.find((item) => item.value !== 'all') || sidebarSubCategories.value[0]
-    if (defaultSub) {
-        handleSubCategoryClick(defaultSub)
-    }
+    activeCategory.value = ''
+    activeSubCategory.value = ''
+    activeThirdCategory.value = ''
 }
 
 onMounted(() => {
@@ -1501,11 +1487,12 @@ watch(searchKeyword, () => {
 }
 
 .course-card__title {
+    width: 100%;
     color: #18212f;
     font-size: 13px;
     font-weight: 500;
     line-height: 1.45;
-    text-align: left;
+    text-align: center;
     display: -webkit-box;
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;

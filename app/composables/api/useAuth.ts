@@ -266,11 +266,18 @@ export const useAuth = () => {
     socialCode: string,
     socialState: string,
     role: string,
-    clientId: string = "3ad3f52781fd471b86779ca0cf192508",
+    clientId?: string,
   ) => {
     try {
+      const fallbackClientId = "3ad3f52781fd471b86779ca0cf192508";
+      const resolvedClientId =
+        clientId ||
+        (import.meta.client
+          ? localStorage.getItem("social_login_client_id") || fallbackClientId
+          : fallbackClientId);
+
       const requestBody = {
-        clientId,
+        clientId: resolvedClientId,
         grantType: "social",
         source,
         socialCode,
@@ -560,7 +567,10 @@ export const useAuth = () => {
   const getBinding = async (source: string, domain: string) => {
     try {
       const response = await http.get(`/auth/binding/${source}`, { domain });
-      return response;
+      if (response.code !== 200) {
+        throw new Error(response.msg || "获取第三方登录地址失败");
+      }
+      return response.data;
     } catch (error: any) {
       throw new Error(error.msg || "获取第三方登录列表失败");
     }
