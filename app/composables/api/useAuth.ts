@@ -75,6 +75,72 @@ export const useAuth = () => {
       role_name: rawUser.role_name || rawUser.roleName || "",
       roleKey: rawUser.roleKey || rawUser.role_key || "",
       roleName: rawUser.roleName || rawUser.role_name || "",
+      email: String(
+        rawUser.email || rawUser.userEmail || rawUser.mail || "",
+      ).trim(),
+      firstName: String(
+        rawUser.firstName || rawUser.first_name || "",
+      ).trim(),
+      lastName: String(
+        rawUser.lastName || rawUser.last_name || "",
+      ).trim(),
+      countryCode: String(
+        rawUser.countryCode || rawUser.country_code || "",
+      ).trim(),
+      countryName: String(
+        rawUser.countryName || rawUser.country_name || "",
+      ).trim(),
+      cityCode: String(rawUser.cityCode || rawUser.city_code || "").trim(),
+      cityName: String(rawUser.cityName || rawUser.city_name || "").trim(),
+      schoolName: String(
+        rawUser.schoolName || rawUser.orgName || rawUser.school_name || "",
+      ).trim(),
+      profile_completed:
+        rawUser.profile_completed ?? rawUser.profileCompleted ?? true,
+    };
+  };
+
+  const resolveProfileCompleted = (payload: any) => {
+    const candidates = [
+      payload?.profile_completed,
+      payload?.profileCompleted,
+      payload?.user_info?.profile_completed,
+      payload?.user_info?.profileCompleted,
+      payload?.user?.profile_completed,
+      payload?.user?.profileCompleted,
+    ];
+
+    for (const candidate of candidates) {
+      if (typeof candidate === "boolean") return candidate;
+      if (typeof candidate === "number") return candidate === 1;
+      if (typeof candidate === "string") {
+        const normalized = candidate.trim().toLowerCase();
+        if (["true", "1", "yes", "y"].includes(normalized)) return true;
+        if (["false", "0", "no", "n"].includes(normalized)) return false;
+      }
+    }
+
+    return true;
+  };
+
+  const getSocialProfileDraft = (payload: any) => {
+    const rawUser = payload?.user_info || payload?.user || {};
+    const normalizedUser = normalizeUserInfo(rawUser) || {};
+
+    return {
+      firstName: String(normalizedUser.firstName || "").trim(),
+      lastName: String(normalizedUser.lastName || "").trim(),
+      email: String(
+        normalizedUser.email ||
+          normalizedUser.user_name ||
+          normalizedUser.userName ||
+          "",
+      ).trim(),
+      countryCode: String(normalizedUser.countryCode || "").trim(),
+      countryName: String(normalizedUser.countryName || "").trim(),
+      cityCode: String(normalizedUser.cityCode || "").trim(),
+      cityName: String(normalizedUser.cityName || "").trim(),
+      schoolName: String(normalizedUser.schoolName || "").trim(),
     };
   };
 
@@ -311,13 +377,23 @@ export const useAuth = () => {
         userInfo = syncUserInfo(response.data.user_info);
       }
 
-      ElMessage.success(t("auth.loginSuccess"));
+      const profileCompleted = resolveProfileCompleted(response.data);
+      const profileDraft = getSocialProfileDraft(response.data);
 
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (profileCompleted) {
+        ElMessage.success(t("auth.loginSuccess"));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
 
       const redirectPath = getRedirectPathByRole(userInfo?.role_key);
 
-      return { ...response, redirectPath };
+      return {
+        ...response,
+        redirectPath,
+        profileCompleted,
+        profileDraft,
+        userInfo,
+      };
     } catch (error: any) {
       throw error;
     }
@@ -628,6 +704,38 @@ export const useAuth = () => {
       throw error;
     }
   };
+  //第三方登录补全资料
+  const completeTeacherProfile = async (
+    firstName: string,
+    lastName: string,
+    password: string,
+    confirmPassword: string,
+    countryCode: string,
+    countryName: string,
+    cityCode: string,
+    cityName: string,
+    schoolName: string,
+  ) => {
+    try {
+      const response = await http.post(`/auto/profile/complete`, {
+        firstName,
+        lastName,
+        password,
+        confirmPassword,
+        countryCode,
+        countryName,
+        cityCode,
+        cityName,
+        schoolName,
+      });
+      if (response.code !== 200) {
+        throw new Error(response.msg || "补全教师资料失败");
+      }
+      return response.data;
+    } catch (error: any) {
+      throw error;
+    }
+  };
   return {
     token,
     user,
@@ -653,5 +761,6 @@ export const useAuth = () => {
     getLinkTeacherList,
     startTeacherLinkCode,
     startTeacherLink,
+    completeTeacherProfile,
   };
 };
