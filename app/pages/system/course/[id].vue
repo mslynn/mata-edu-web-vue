@@ -310,7 +310,8 @@ const startClassData = reactive({
   initialChapterId: "",
 });
 
-const ongoingClassroomBlockedMessage = "Please end the current course before starting a new one";
+const ongoingClassroomBlockedMessage =
+  "Please end the current course before starting a new one";
 
 const goBack = () => {
   router.push("/system/course");
@@ -611,12 +612,12 @@ onBeforeUnmount(() => {
 .course-detail-page {
   --course-shell-width: 1360px;
   min-height: 100%;
-  background: radial-gradient(
+  /* background: radial-gradient(
       circle at top left,
       rgba(120, 166, 255, 0.18),
       transparent 22%
     ),
-    linear-gradient(180deg, #f8faff 0%, #f4f7fb 100%);
+    linear-gradient(180deg, #f8faff 0%, #f4f7fb 100%); */
 }
 
 .course-detail-shell {

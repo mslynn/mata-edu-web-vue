@@ -892,20 +892,9 @@ const handleThirdPartyBinding = async (source: "google" | "microsoft") => {
     }
     const domain = import.meta.client ? window.location.origin : "";
     const bindingUrl = normalizeSocialBindingUrl(await getBinding(source, domain));
-    const resolvedClientId = import.meta.client
-      ? new URL(String(bindingUrl)).searchParams.get("client_id") || ""
-      : "";
 
     if (!bindingUrl) {
       throw new Error("未获取到第三方登录地址");
-    }
-
-    if (import.meta.client) {
-      if (resolvedClientId) {
-        localStorage.setItem("social_login_client_id", resolvedClientId);
-      } else {
-        localStorage.removeItem("social_login_client_id");
-      }
     }
 
     allowNavigation();
@@ -1297,6 +1286,23 @@ const handleLogin = async () => {
       isNavigating.value = true;
       const result = await login(email, code, "email");
       console.log("邮箱验证码登录结果", result);
+      try {
+        console.log(
+          "📧 邮箱登录回包详情:",
+          JSON.stringify(
+            {
+              redirectPath: result?.redirectPath,
+              profileCompleted: result?.profileCompleted,
+              userInfo: result?.userInfo,
+              rawData: result?.data,
+            },
+            null,
+            2,
+          ),
+        );
+      } catch (error) {
+        console.log("📧 邮箱登录回包详情:", result);
+      }
 
       if (result?.redirectPath) {
         allowNavigation();

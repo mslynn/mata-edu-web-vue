@@ -424,7 +424,6 @@ const clearSocialStorage = () => {
   if (!import.meta.client) return;
   localStorage.removeItem("social_login_role");
   localStorage.removeItem("social_login_source");
-  localStorage.removeItem("social_login_client_id");
 };
 
 const handleBackToLogin = () => {
@@ -638,9 +637,6 @@ const handleSocialCallback = async () => {
       ? localStorage.getItem("social_login_role") || "teacher"
       : "teacher")
   ).toLowerCase() as "teacher" | "student";
-  const clientId = import.meta.client
-    ? localStorage.getItem("social_login_client_id") || ""
-    : "";
   const oauthError = getQueryValue(route.query.error);
   const oauthErrorDescription = getQueryValue(route.query.error_description);
 
@@ -668,7 +664,6 @@ const handleSocialCallback = async () => {
       socialCode,
       socialState,
       currentRole.value,
-      clientId || undefined,
     );
 
     clearSocialStorage();

@@ -634,6 +634,30 @@ import aigcCover1 from "~/assets/images/1.svg";
 import aigcCover2 from "~/assets/images/2.svg";
 import aigcCover3 from "~/assets/images/3.svg";
 import aigcCover4 from "~/assets/images/4.svg";
+import aiPaintingCover from "~/assets/images/ai-practice/huatu.webp";
+import aiStoryCover from "~/assets/images/ai-practice/gushi.webp";
+import aiSongCover from "~/assets/images/ai-practice/gequ.webp";
+import aiVideoCover from "~/assets/images/ai-practice/practice-04-71172075.svg";
+import imageClassModelCover from "~/assets/images/ai-practice/tuxiang.webp";
+import faceRecognitionCover from "~/assets/images/ai-practice/renlian.webp";
+import imageRecognitionCover from "~/assets/images/ai-practice/shibie.webp";
+import handwrittenDigitCover from "~/assets/images/ai-practice/shuzi.webp";
+import doodleRecognitionCover from "~/assets/images/ai-practice/tuya.webp";
+import voiceClassModelCover from "~/assets/images/ai-practice/yuyin.webp";
+import speechSynthesisCover from "~/assets/images/ai-practice/yuyinhecheng.webp";
+import atQACover from "~/assets/images/ai-practice/screen.webp";
+import smartQACover from "~/assets/images/ai-practice/wenda.svg";
+import speechTranscriptionCover from "~/assets/images/ai-practice/zhuanxie.webp";
+import voiceprintRecognitionCover from "~/assets/images/ai-practice/tulin.png";
+import poseClassModelCover from "~/assets/images/ai-practice/zitai.webp";
+import gestureClassModelCover from "~/assets/images/ai-practice/shoushi.webp";
+import poseRecognitionCover from "~/assets/images/ai-practice/zitaishibie.webp";
+import gestureRecognitionCover from "~/assets/images/ai-practice/shoushishibie.webp";
+import emotionRecognitionCover from "~/assets/images/ai-practice/qingxu.webp";
+import mlProcessCover from "~/assets/images/ai-practice/practice-20-9b486d3f.svg";
+import decisionTreeCover from "~/assets/images/ai-practice/practice-21-de26116a.svg";
+import bigDataCover from "~/assets/images/ai-practice/practice-22-2fa0b7b3.svg";
+import turingTestCover from "~/assets/images/ai-practice/tulin.png";
 import { it } from "element-plus/es/locale/index.mjs";
 
 definePageMeta({
@@ -825,54 +849,30 @@ const mlItems = ref<AICardItem[]>([
 ]);
 
 const AI_CARD_COVER_MAP: Record<string, string> = {
-  aiPainting:
-    "/images/ai-practice/huatu.webp",
-  aiStory:
-    "/images/ai-practice/gushi.webp",
-  aiSong:
-    "/images/ai-practice/gequ.webp",
-  aiVideo:
-    "/images/ai-practice/practice-04-71172075.svg",
-  imageClassModel:
-    "/images/ai-practice/tuxiang.webp",
-  faceRecognition:
-    "/images/ai-practice/renlian.webp",
-  imageRecognition:
-    "/images/ai-practice/shibie.webp",
-  handwrittenDigit:
-    "/images/ai-practice/shuzi.webp",
-  doodleRecognition:
-    "/images/ai-practice/tuya.webp",
-  voiceClassModel:
-    "/images/ai-practice/yuyin.webp",
-  speechSynthesis:
-    "/images/ai-practice/yuyinhecheng.webp",
-  atQA:
-    "/images/ai-practice/screen.webp",
-  smartQA:
-    "/images/ai-practice/wenda.svg",
-  speechTranscription:
-    "/images/ai-practice/zhuanxie.webp",
-  voiceprintRecognition:
-    "/images/ai-practice/tulin.webp",
-  poseClassModel:
-    "/images/ai-practice/zitai.webp",
-  gestureClassModel:
-    "/images/ai-practice/shoushi.webp",
-  poseRecognition:
-    "/images/ai-practice/zitaishibie.webp",
-  gestureRecognition:
-    "/images/ai-practice/shoushishibie.webp",
-  emotionRecognition:
-    "/images/ai-practice/qingxu.webp",
-  mlProcess:
-    "/images/ai-practice/practice-20-9b486d3f.svg",
-  decisionTree:
-    "/images/ai-practice/practice-21-de26116a.svg",
-  bigData:
-    "/images/ai-practice/practice-22-2fa0b7b3.svg",
-  turingTest:
-    "/images/ai-practice/tulin.png",
+  aiPainting: aiPaintingCover,
+  aiStory: aiStoryCover,
+  aiSong: aiSongCover,
+  aiVideo: aiVideoCover,
+  imageClassModel: imageClassModelCover,
+  faceRecognition: faceRecognitionCover,
+  imageRecognition: imageRecognitionCover,
+  handwrittenDigit: handwrittenDigitCover,
+  doodleRecognition: doodleRecognitionCover,
+  voiceClassModel: voiceClassModelCover,
+  speechSynthesis: speechSynthesisCover,
+  atQA: atQACover,
+  smartQA: smartQACover,
+  speechTranscription: speechTranscriptionCover,
+  voiceprintRecognition: voiceprintRecognitionCover,
+  poseClassModel: poseClassModelCover,
+  gestureClassModel: gestureClassModelCover,
+  poseRecognition: poseRecognitionCover,
+  gestureRecognition: gestureRecognitionCover,
+  emotionRecognition: emotionRecognitionCover,
+  mlProcess: mlProcessCover,
+  decisionTree: decisionTreeCover,
+  bigData: bigDataCover,
+  turingTest: turingTestCover,
 };
 
 const getAICardCover = (item: AICardItem) =>

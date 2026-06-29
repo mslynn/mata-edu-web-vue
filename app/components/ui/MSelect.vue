@@ -43,7 +43,7 @@
             <input 
               v-model="searchKeyword"
               type="text"
-              placeholder="搜索..."
+              :placeholder="searchPlaceholderText"
               class="w-full px-3 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:border-[#FF9900]"
               @click.stop
             />
@@ -70,7 +70,7 @@
             
             <!-- 无数据 -->
             <div v-if="!filteredOptions.length" class="px-4 py-3 text-sm text-gray-400 text-center">
-              No data available
+              {{ emptyText }}
             </div>
           </div>
         </div>
@@ -81,6 +81,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+
+const { locale } = useI18n()
 
 interface Option {
   [key: string]: any
@@ -137,6 +139,14 @@ const filteredOptions = computed(() => {
     String(o[props.labelKey]).toLowerCase().includes(keyword)
   )
 })
+
+const searchPlaceholderText = computed(() =>
+  locale.value === 'zh' ? '搜索...' : 'Search...'
+)
+
+const emptyText = computed(() =>
+  locale.value === 'zh' ? '暂无数据' : 'No data available'
+)
 
 // 计算下拉框位置
 const updateDropdownPosition = () => {

@@ -1178,6 +1178,17 @@
         "lesson": {
           "gradeLabel": "选择年级",
           "gradePlaceholder": "请选择面向学生所属年级",
+          "grades": {
+            "g1": "一年级",
+            "g2": "二年级",
+            "g3": "三年级",
+            "g4": "四年级",
+            "g5": "五年级",
+            "g6": "六年级",
+            "g7": "七年级",
+            "g8": "八年级",
+            "g9": "九年级"
+          },
           "questionKindLabel": "题目种类",
           "questionKindScene": "情境类",
           "questionKindKnowledge": "知识类",
@@ -1191,6 +1202,18 @@
           "subjectPlaceholder": "请简短描述课程主题方向",
           "scenarioLabel": "情境选择",
           "scenarioPlaceholder": "请选择或自行输入情境",
+          "scenarios": {
+            "home": "家居",
+            "traffic": "交通",
+            "medical": "医疗",
+            "education": "教育",
+            "security": "安防",
+            "robot": "机器人",
+            "food": "饮食",
+            "clothing": "服装",
+            "art": "艺术",
+            "environment": "环保"
+          },
           "questionTypesLabel": "题目类型及数量",
           "questionSingle": "单选题",
           "questionMultiple": "多选题",
@@ -1199,8 +1222,18 @@
           "questionConnect": "连线题",
           "teachToolLabel": "教具选择",
           "teachToolPlaceholder": "请选择教具",
+          "tools": {
+            "vinicBot": "Matatacode（VinicBot）",
+            "nous": "Matatacode（Nous）"
+          },
           "hardwareLabel": "硬件",
           "hardwarePlaceholder": "请选择硬件",
+          "hardwareOptions": {
+            "taleBotPro": "TaleBot Pro",
+            "codingSet": "Coding Set",
+            "vinciBot": "VinciBot",
+            "nousAiSet": "Nous AI Set"
+          },
           "requirementLabel": "特殊需求",
           "commonPrompts": "常用提示词",
           "requirementExamples": "特殊需求示例：",
@@ -1209,6 +1242,8 @@
           "standardPlaceholder": "请选择生成的教案期望以什么标准为依据",
           "standardPlaceholderPpt": "请选择生成的课件期望以什么标准为依据",
           "standardPlaceholderQuiz": "请选择生成的习题期望以什么标准为依据",
+          "selectSearchPlaceholder": "搜索...",
+          "selectNoData": "暂无数据",
           "uploadLabel": "上传文件",
           "submit": "开始生成",
           "requirementTipTags": {

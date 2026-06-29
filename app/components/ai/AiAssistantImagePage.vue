@@ -2939,67 +2939,70 @@ const exerciseGenerationDraft = reactive({
   blankCount: "0",
   connectCount: "0",
 });
-const lessonPlanGradeOptions = [
-  { value: "一年级", label: "一年级" },
-  { value: "二年级", label: "二年级" },
-  { value: "三年级", label: "三年级" },
-  { value: "四年级", label: "四年级" },
-  { value: "五年级", label: "五年级" },
-  { value: "六年级", label: "六年级" },
-  { value: "七年级", label: "七年级" },
-  { value: "八年级", label: "八年级" },
-  { value: "九年级", label: "九年级" },
-];
-const lessonPlanScenarioOptions = [
-  { value: "家居", label: "家居" },
-  { value: "交通", label: "交通" },
-  { value: "医疗", label: "医疗" },
-  { value: "教育", label: "教育" },
-  { value: "安防", label: "安防" },
-  { value: "机器人", label: "机器人" },
-  { value: "饮食", label: "饮食" },
-  { value: "服装", label: "服装" },
-  { value: "艺术", label: "艺术" },
-  { value: "环保", label: "环保" },
-];
-const lessonPlanToolOptions = [
-  { value: "Matatacode（VinicBot）", label: "Matatacode（VinicBot）" },
-  { value: "Matatacode（Nous）", label: "Matatacode（Nous）" },
-];
-const lessonPlanHardwareOptions = [
-  { value: "TaleBot pro", label: "TaleBot pro" },
-  { value: "Coding Set", label: "Coding Set" },
-  { value: "VinciBot", label: "VinciBot" },
-  { value: "Nous AI Set", label: "Nous AI Set" },
-];
+const lessonPlanGradeOptions = computed(() => [
+  { value: "一年级", label: t("ai.homePage.modePages.lesson.grades.g1") },
+  { value: "二年级", label: t("ai.homePage.modePages.lesson.grades.g2") },
+  { value: "三年级", label: t("ai.homePage.modePages.lesson.grades.g3") },
+  { value: "四年级", label: t("ai.homePage.modePages.lesson.grades.g4") },
+  { value: "五年级", label: t("ai.homePage.modePages.lesson.grades.g5") },
+  { value: "六年级", label: t("ai.homePage.modePages.lesson.grades.g6") },
+  { value: "七年级", label: t("ai.homePage.modePages.lesson.grades.g7") },
+  { value: "八年级", label: t("ai.homePage.modePages.lesson.grades.g8") },
+  { value: "九年级", label: t("ai.homePage.modePages.lesson.grades.g9") },
+]);
+const lessonPlanScenarioOptions = computed(() => [
+  { value: "家居", label: t("ai.homePage.modePages.lesson.scenarios.home") },
+  { value: "交通", label: t("ai.homePage.modePages.lesson.scenarios.traffic") },
+  { value: "医疗", label: t("ai.homePage.modePages.lesson.scenarios.medical") },
+  { value: "教育", label: t("ai.homePage.modePages.lesson.scenarios.education") },
+  { value: "安防", label: t("ai.homePage.modePages.lesson.scenarios.security") },
+  { value: "机器人", label: t("ai.homePage.modePages.lesson.scenarios.robot") },
+  { value: "饮食", label: t("ai.homePage.modePages.lesson.scenarios.food") },
+  { value: "服装", label: t("ai.homePage.modePages.lesson.scenarios.clothing") },
+  { value: "艺术", label: t("ai.homePage.modePages.lesson.scenarios.art") },
+  { value: "环保", label: t("ai.homePage.modePages.lesson.scenarios.environment") },
+]);
+const lessonPlanToolOptions = computed(() => [
+  {
+    value: "Matatacode（VinicBot）",
+    label: t("ai.homePage.modePages.lesson.tools.vinicBot"),
+  },
+  { value: "Matatacode（Nous）", label: t("ai.homePage.modePages.lesson.tools.nous") },
+]);
+const lessonPlanHardwareOptions = computed(() => [
+  { value: "TaleBot pro", label: t("ai.homePage.modePages.lesson.hardwareOptions.taleBotPro") },
+  { value: "Coding Set", label: t("ai.homePage.modePages.lesson.hardwareOptions.codingSet") },
+  { value: "VinciBot", label: t("ai.homePage.modePages.lesson.hardwareOptions.vinciBot") },
+  { value: "Nous AI Set", label: t("ai.homePage.modePages.lesson.hardwareOptions.nousAiSet") },
+]);
 const lessonPlanStandardOptions = computed(() => [
   {
-    value: "standard-compulsory-it-2022",
-    label: t("ai.homePage.modePages.lesson.standards.compulsoryIt2022"),
+    value: "AI4K12：Five Big Ideas in Artificial Intelligence",
+    label: "AI4K12：Five Big Ideas in Artificial Intelligence",
   },
   {
-    value: "standard-highschool-it-2017-2020",
-    label: t("ai.homePage.modePages.lesson.standards.highschoolIt20172020"),
+    value: "CSTA K–12 Computer Science Standards",
+    label: "CSTA K–12 Computer Science Standards",
   },
   {
-    value: "standard-ai-guide-primary-secondary",
-    label: t("ai.homePage.modePages.lesson.standards.aiGuidePrimarySecondary"),
+    value: "ISTE Standards",
+    label: "ISTE Standards",
   },
   {
-    value: "standard-compulsory-curriculum-plan-2022",
-    label: t("ai.homePage.modePages.lesson.standards.compulsoryCurriculumPlan2022"),
+    value: "AILit Framework",
+    label: "AILit Framework",
   },
   {
-    value: "standard-ai-literacy-framework",
-    label: t("ai.homePage.modePages.lesson.standards.aiLiteracyFramework"),
+    value: "Microsoft Education AI Toolkit",
+    label: "Microsoft Education AI Toolkit",
   },
   {
-    value: "standard-ai-course-development",
-    label: t("ai.homePage.modePages.lesson.standards.aiCourseDevelopment"),
+    value: "UNESCO AI Competency Framework for Students",
+    label: "UNESCO AI Competency Framework for Students",
   },
   {
-    value: "standard-ai4k12",
-    label: t("ai.homePage.modePages.lesson.standards.ai4k12"),
+    value: "UNESCO AI Competency Framework for Teachers",
+    label: "UNESCO AI Competency Framework for Teachers",
   },
 ]);
 const lessonPlanPeriodOptions = [

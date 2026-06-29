@@ -612,10 +612,10 @@
 import tool1Icon from "~/assets/images/tool1.png";
 import tool2Icon from "~/assets/images/tool2.svg";
 import tool4Icon from "~/assets/images/too4.png";
-const aiCover1 = "/images/ai-practice/tuxiang.webp";
-const aiCover2 = "/images/ai-practice/shoushi.webp";
-const aiCover3 = "/images/ai-practice/yuyin.webp";
-const aiCover4 = "/images/ai-practice/zitai.webp";
+import aiCover1 from "~/assets/images/ai-practice/tuxiang.webp";
+import aiCover2 from "~/assets/images/ai-practice/shoushi.webp";
+import aiCover3 from "~/assets/images/ai-practice/yuyin.webp";
+import aiCover4 from "~/assets/images/ai-practice/zitai.webp";
 import heroBannerIllustration from "~/assets/images/banner.svg";
 import { ElMessageBox } from "element-plus";
 import { aiAdmin } from "~/composables/api/ai";

@@ -227,6 +227,17 @@
         "lesson": {
           "gradeLabel": "Grade",
           "gradePlaceholder": "Select the target student grade",
+          "grades": {
+            "g1": "Grade 1",
+            "g2": "Grade 2",
+            "g3": "Grade 3",
+            "g4": "Grade 4",
+            "g5": "Grade 5",
+            "g6": "Grade 6",
+            "g7": "Grade 7",
+            "g8": "Grade 8",
+            "g9": "Grade 9"
+          },
           "questionKindLabel": "Question Category",
           "questionKindScene": "Scenario-based",
           "questionKindKnowledge": "Knowledge-based",
@@ -240,6 +251,18 @@
           "subjectPlaceholder": "Briefly describe the course topic direction",
           "scenarioLabel": "Scenario",
           "scenarioPlaceholder": "Select or enter a scenario",
+          "scenarios": {
+            "home": "Home",
+            "traffic": "Traffic",
+            "medical": "Medical",
+            "education": "Education",
+            "security": "Security",
+            "robot": "Robot",
+            "food": "Food",
+            "clothing": "Clothing",
+            "art": "Art",
+            "environment": "Environment"
+          },
           "questionTypesLabel": "Question Types and Counts",
           "questionSingle": "Single Choice",
           "questionMultiple": "Multiple Choice",
@@ -248,8 +271,18 @@
           "questionConnect": "Matching",
           "teachToolLabel": "Teaching Tool",
           "teachToolPlaceholder": "Select a teaching tool",
+          "tools": {
+            "vinicBot": "Matatacode (VinicBot)",
+            "nous": "Matatacode (Nous)"
+          },
           "hardwareLabel": "Hardware",
           "hardwarePlaceholder": "Select hardware",
+          "hardwareOptions": {
+            "taleBotPro": "TaleBot Pro",
+            "codingSet": "Coding Set",
+            "vinciBot": "VinciBot",
+            "nousAiSet": "Nous AI Set"
+          },
           "requirementLabel": "Special Requirements",
           "commonPrompts": "Common Prompts",
           "requirementExamples": "Examples:",
@@ -258,6 +291,8 @@
           "standardPlaceholder": "Select the standards to base the lesson plan on",
           "standardPlaceholderPpt": "Select the standards to base the presentation on",
           "standardPlaceholderQuiz": "Select the standards to base the quiz on",
+          "selectSearchPlaceholder": "Search...",
+          "selectNoData": "No data available",
           "uploadLabel": "Upload File",
           "submit": "Start Generating",
           "requirementTipTags": {

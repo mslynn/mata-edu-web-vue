@@ -30,6 +30,14 @@ export const useAuth = () => {
   const http = useHttp();
   const { t } = useI18n();
 
+  const logEmailLoginDetail = (label: string, payload: unknown) => {
+    try {
+      console.log(label, JSON.stringify(payload, null, 2));
+    } catch (error) {
+      console.log(label, payload);
+    }
+  };
+
   const getSmsErrorMessage = (message?: string) => {
     const rawMessage = String(message || "").trim();
 
@@ -294,6 +302,13 @@ export const useAuth = () => {
 
       console.log("登录信息:", response);
 
+      if (grantType === "email") {
+        logEmailLoginDetail("📧 邮箱验证码登录返回信息:", {
+          responseData: response.data,
+          userInfo: response.data?.user_info,
+        });
+      }
+
       // 保存 accessToken
       const accessToken = response.data.access_token;
       if (accessToken) {
@@ -309,6 +324,13 @@ export const useAuth = () => {
         console.warn("获取用户信息失败，使用登录返回的用户信息");
         // 如果 getUser 失败，使用登录接口返回的用户信息
         userInfo = syncUserInfo(response.data.user_info);
+      }
+
+      if (grantType === "email") {
+        logEmailLoginDetail("📧 邮箱验证码登录最终信息:", {
+          userInfo,
+          redirectPath: getRedirectPathByRole(userInfo?.role_key),
+        });
       }
 
       // 登录成功提示
@@ -332,18 +354,12 @@ export const useAuth = () => {
     socialCode: string,
     socialState: string,
     role: string,
-    clientId?: string,
   ) => {
     try {
       const fallbackClientId = "3ad3f52781fd471b86779ca0cf192508";
-      const resolvedClientId =
-        clientId ||
-        (import.meta.client
-          ? localStorage.getItem("social_login_client_id") || fallbackClientId
-          : fallbackClientId);
 
       const requestBody = {
-        clientId: resolvedClientId,
+        clientId: fallbackClientId,
         grantType: "social",
         source,
         socialCode,
@@ -717,7 +733,7 @@ export const useAuth = () => {
     schoolName: string,
   ) => {
     try {
-      const response = await http.post(`/auto/profile/complete`, {
+      const response = await http.post(`/auth/profile/complete`, {
         firstName,
         lastName,
         password,
